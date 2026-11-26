@@ -18,7 +18,8 @@ export type RefusalToken =
   | "E1_PROTOCOL_A_UNAVAILABLE"
   | "E1_FREEZE_UNAVAILABLE"
   | "E1_SYNTHESIS_UNAVAILABLE"
-  | "E2_SHAPE_UNAVAILABLE";
+  | "E2_SHAPE_UNAVAILABLE"
+  | "DXY_COMPASS_UNAVAILABLE";
 
 export class E1Refusal extends Error {
   constructor(readonly token: RefusalToken, readonly detail: string) {

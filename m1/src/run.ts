@@ -21,6 +21,21 @@ import { SCHEMA_M1, SCHEMA_SYNTHESIS } from './card';
 import { E1Refusal } from './refusals';
 import { synthesize } from './synthesis';
 import { buildUnifiedLmvMatrix } from './organs/unifiedLmv';
+import { buildDxyCompass, writeDxyCompass, type DxyCompass } from './dxyCompass';
+import { executeDxyParallelFanOut, type FanOutResult, type IsolatedPairContext } from './fanout';
+import {
+  computeYieldDifferentials,
+  fetchCftcCot,
+  fetchFedH10,
+  fetchMt5Ticks,
+  fetchTvDatafeedBatch,
+  FREE_TV_SYMBOLS,
+  type CotPositionRow,
+  type FeedOutcome,
+  type H10FeedResult,
+  type Mt5TickQuote,
+  type YieldDifferentialSnapshot,
+} from './sources/index';
 import { runE2 } from './e2/index';
 import { runE3 } from './e3/index';
 import type { AnalystStatement } from './sources/analyst';
@@ -29,18 +44,64 @@ import type { Level } from './levels';
 const ROOT = new URL('../../', import.meta.url).pathname;
 export const SCHEMA = SCHEMA_M1;   // M1's card schema, kept for callers; every card this file writes is SCHEMA_SYNTHESIS
 
+export interface FreeMacroFeedsBundle {
+  yieldDiffs?: FeedOutcome<YieldDifferentialSnapshot>;
+  h10?: FeedOutcome<H10FeedResult>;
+  cot?: FeedOutcome<CotPositionRow[]>;
+  mt5?: FeedOutcome<Record<string, Mt5TickQuote>>;
+}
+
+/** Collect live $0 macro feeds (P10-P12 + Fed H.10 + local MT5 :2222). Zero paid API keys. */
+export async function collectFreeMacroFeeds(opts: { timeoutMs?: number } = {}): Promise<FreeMacroFeedsBundle> {
+  const [h10, cot] = await Promise.all([
+    fetchFedH10({ timeoutMs: opts.timeoutMs ?? 8_000 }),
+    fetchCftcCot({ timeoutMs: opts.timeoutMs ?? 5_000 }),
+  ]);
+  const tvBatch = fetchTvDatafeedBatch(
+    [
+      { ...FREE_TV_SYMBOLS.US02Y, interval: '1D', bars: 3 },
+      { ...FREE_TV_SYMBOLS.DE02Y, interval: '1D', bars: 3 },
+      { ...FREE_TV_SYMBOLS.GB02Y, interval: '1D', bars: 3 },
+    ],
+    { timeoutMs: opts.timeoutMs ?? 15_000 },
+  );
+  const yieldDiffs: FeedOutcome<YieldDifferentialSnapshot> =
+    tvBatch.status === 'LIVE'
+      ? computeYieldDifferentials(tvBatch.data)
+      : {
+          status: 'UNVERIFIABLE',
+          source: 'tvDatafeed-P11-2Y-yields',
+          fetchedAtMs: Date.now(),
+          costUsd: 0,
+          code: tvBatch.code,
+          detail: tvBatch.detail,
+        };
+  const mt5 = fetchMt5Ticks(['EURUSD', 'GBPUSD'], { timeoutMs: 5_000 });
+  return { yieldDiffs, h10, cot, mt5 };
+}
+
+export interface RunE1Options {
+  /** Blueprint §4 ACTIVE_PILLAR_NORMALIZED_MODE: allow historical weeks without archived P3/P4 captures. */
+  allowArchiveAbsentMode?: boolean;
+  /** Optional $0 free macro feeds bundle attached when building DXY compass. */
+  freeFeeds?: FreeMacroFeedsBundle;
+  /** Optional immutable DXY compass context received by an isolated pair worker. */
+  dxyCompass?: Readonly<DxyCompass>;
+}
+
 /** One E1 run for (asset, week). outDir defaults to m1/out; a measurement run passes another directory and so never
  *  comes near a frozen card (the freeze guard below applies to m1/out only). */
-export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/out`) {
+export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/out`, opts: RunE1Options = {}) {
   const w = runWindow(asset, monday); const src = fsSource();
   // THE WEEK'S EVIDENCE IS RESOLVED FIRST (the blueprint's R0 -> R1): a week without it refuses before a single
-  // bar is read, by name, with the harvest command as the remedy.
+  // bar is read, by name, with the harvest command as the remedy — unless Blueprint §4 ACTIVE_PILLAR_NORMALIZED_MODE
+  // is explicitly requested for unarchived historical weeks.
   const wk = loadWeekEvidence(ROOT, asset, monday);
-  if (wk === null)
+  if (wk === null && !opts.allowArchiveAbsentMode)
     throw new E1Refusal('E1_WEEK_EVIDENCE_UNAVAILABLE', `no evidence for (${asset}, ${monday}) at ${evidencePath(ROOT, asset, monday)} - harvest it: bun m1/src/harvest.ts --asset ${asset} --week ${monday} --tool-run <e1-tool run dir> [--analysts <capture.json>]`);
-  const ev = wk.evidence;
-  if (!ev.protocol_a)
-    throw new E1Refusal('E1_PROTOCOL_A_UNAVAILABLE', `${wk.path} carries no Protocol A extraction - rebuild it: bun m1/src/harvest.ts --asset ${asset} --week ${monday} --tool-run <e1-tool run dir>`);
+  const ev = wk?.evidence ?? null;
+  if (ev && !ev.protocol_a && !opts.allowArchiveAbsentMode)
+    throw new E1Refusal('E1_PROTOCOL_A_UNAVAILABLE', `${wk!.path} carries no Protocol A extraction - rebuild it: bun m1/src/harvest.ts --asset ${asset} --week ${monday} --tool-run <e1-tool run dir>`);
   const unit = unitFor(asset), pip = pipFor(asset);   // pip-parity scale for the canon's absolute constants (m1/src/units.ts)
   const from = w.openUtc - 400 * 86_400_000;
   const h1 = await loadBars(src, asset, '1H', from, w.renderToUtc); const h4 = await loadBars(src, asset, '4H', from, w.renderToUtc);
@@ -71,25 +132,31 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
   // ONE EVIDENCE PATH: every run reads the week's evidence file (m1/evidence/weeks/<asset>/<monday>.json), built by
   // m1/src/harvest.ts from e1-tool's acquisition, or for a week M1 measured before the harvest existed from M1's own
   // fixture (bun m1/src/harvest.ts --fixture). It was resolved at the top of this function; nothing here reads a file.
-  const x = ev.protocol_a.extraction; const evRelPath = wk.path.slice(ROOT.length); const evSha = wk.sha256;
-  const h = ev.h10;
-  const spotSource = h ? `Fed H.10 release of record ${h.release} (column ${h.column}, published ${h.published_at})` : x.spots_basis;
-  const h10Status = h ? `release of record ${h.release}, column ${h.column}` : 'no H.10 release of record in the week evidence';
-  const statements: AnalystStatement[] = ev.analysts?.statements ?? [];   // no capture -> no statements, and p4.missing names it in the card
-  const p4 = pillar4(statements, asset, w.cutoffUtc);
+  const x = ev?.protocol_a?.extraction ?? null;
+  const evRelPath = wk ? wk.path.slice(ROOT.length) : 'ARCHIVE_ABSENT_P3_P4';
+  const evSha = wk ? wk.sha256 : 'archive-absent';
+  const h = ev?.h10 ?? null;
+  const statements: AnalystStatement[] = ev?.analysts?.statements ?? [];   // no capture -> no statements, and p4.missing names it in the card
+  const p4 = pillar4(statements, asset as 'DXY' | 'EURUSD' | 'GBPUSD', w.cutoffUtc);
   let p7Arena: { lo: number; hi: number; basis: string; ice: 'MISSING'; cme: 'MISSING' } | null = null; let p7Levels: Level[] = [];
-  const pubT = Date.parse(x.published_at);
-  // DXY_ref only exists for the DXY map (P3 converts component strikes to DXY); native maps take their own pair's
-  // strikes at face value and never load a DXY reference.
-  let dxyRef: number | null = null; let dxyRefAt = 'n/a (native strike map)';
-  if (asset === 'DXY') {
-    const dxy15 = await loadBars(src, 'DXY', '15m', pubT - 86_400_000, pubT + 900_000);
-    const ref = [...dxy15].reverse().find(b => b.time <= pubT)!;
-    dxyRef = ref.open; dxyRefAt = `TVC:DXY 15m bar ${new Date(ref.time).toISOString()} open (publication ${x.published_at})`;
+  let opt: { K: number | null; conversions: ReturnType<typeof pillar3and8>['conversions']; levels: Level[]; audit: string[] };
+  if (x) {
+    const spotSource = h ? `Fed H.10 release of record ${h.release} (column ${h.column}, published ${h.published_at})` : x.spots_basis;
+    const h10Status = h ? `release of record ${h.release}, column ${h.column}` : 'no H.10 release of record in the week evidence';
+    const pubT = Date.parse(x.published_at);
+    let dxyRef: number | null = null; let dxyRefAt = 'n/a (native strike map)';
+    if (asset === 'DXY') {
+      const dxy15 = await loadBars(src, 'DXY', '15m', pubT - 86_400_000, pubT + 900_000);
+      const ref = [...dxy15].reverse().find(b => b.time <= pubT)!;
+      dxyRef = ref.open; dxyRefAt = `TVC:DXY 15m bar ${new Date(ref.time).toISOString()} open (publication ${x.published_at})`;
+    }
+    opt = pillar3and8({ extraction: x, asset, unit, dxyRef, dxyRefAt, spotSource, h10Status });
+    if (asset !== 'DXY' && !opt.conversions.length) missing.push({ protocol: 'P3/P8 options', reason: `no ${asset} strikes in the ${x.published_at} Protocol A post`, impact: 'options dimension = 0 for every level' });
+    if (!h) missing.push({ protocol: 'P3/P8 spot', reason: 'no Fed H.10 release of record in the week evidence', impact: 'the extraction publication spots are used as they are; confidence bands widened +0.03 (:1115)' });
+  } else {
+    opt = { K: null, conversions: [], levels: [], audit: ['ARCHIVE_ABSENT_P3_P4: ACTIVE_PILLAR_NORMALIZED_MODE (bar-driven pillars + UnifiedLMV active)'] };
+    missing.push({ protocol: 'ARCHIVE_ABSENT_P3_P4', reason: `no archived Protocol A capture for (${asset}, ${monday})`, impact: 'ACTIVE_PILLAR_NORMALIZED_MODE active (P1/P2/P5/P6/P9 + UnifiedLMV)' });
   }
-  const opt = pillar3and8({ extraction: x, asset, unit, dxyRef, dxyRefAt, spotSource, h10Status });
-  if (asset !== 'DXY' && !opt.conversions.length) missing.push({ protocol: 'P3/P8 options', reason: `no ${asset} strikes in the ${x.published_at} Protocol A post`, impact: 'options dimension = 0 for every level' });
-  if (!h) missing.push({ protocol: 'P3/P8 spot', reason: 'no Fed H.10 release of record in the week evidence', impact: 'the extraction publication spots are used as they are; confidence bands widened +0.03 (:1115)' });
   // P4: a week with no explicit pre-cutoff analyst levels is named here with its impact
   missing.push(...p4.missing);
   // P5
@@ -100,12 +167,19 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
   // P7: the exchange arena when the attempt acquired one; otherwise the exchange source's own named missing token and
   // resolveP7, whose option-wall arena is the canon's rule at :1432 and is recorded in the card with that token.
   p7Arena = null; p7Levels = [];
-  {
-    const ex = ev.exchange;
+  if (ev?.exchange.arena || opt.conversions.length > 0) {
+    const ex = ev?.exchange ?? { arena: null, missing: 'P7_EXCHANGE_SOURCE_MISSING' as const, attempts: [], reason: 'ARCHIVE_ABSENT_P3_P4: no archived exchange wall capture' };
     const attempt = ex.arena ? pillar7Exchange({ source: ex.arena.source, published_at: ex.arena.published_at, walls: ex.arena.walls }, asset, w.cutoffUtc) : p7ExchangeSourceMissing(ex.reason);
     const resolved = resolveP7(attempt, opt.conversions);
     p7Arena = resolved.arena; p7Levels = resolved.levels;
     if (resolved.missingToken) missing.push({ protocol: 'P7 ICE/CME', reason: `${resolved.missingToken}: ${ex.reason}`, impact: 'arena from the 9-pillar primary mapping fallback (:1432)' });
+  } else if (opts.allowArchiveAbsentMode) {
+    missing.push({ protocol: 'P7 ICE/CME', reason: 'P7_EXCHANGE_SOURCE_MISSING: ARCHIVE_ABSENT_P3_P4 (no archived options or exchange capture)', impact: 'ACTIVE_PILLAR_NORMALIZED_MODE uses 4-week realized range arena' });
+  } else {
+    const ex = ev!.exchange;
+    const attempt = p7ExchangeSourceMissing(ex.reason);
+    const resolved = resolveP7(attempt, opt.conversions);
+    p7Arena = resolved.arena; p7Levels = resolved.levels;
   }
   // P9 regime
   const ema200 = p2.levels.find(l => l.id === 'P2|EMA200')!.price;
@@ -138,8 +212,8 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
     schema_version: SCHEMA_SYNTHESIS, asset, week_monday: monday,
     window: { open: new Date(w.openUtc).toISOString(), cutoff: new Date(w.cutoffUtc).toISOString(), end: new Date(w.endUtc).toISOString(), render_from: new Date(w.renderFromUtc).toISOString(), render_to: new Date(w.renderToUtc).toISOString() },
     spot_at_cutoff: spot, regime, unit, pip,
-    source_manifest: { bars: asset === 'DXY' ? `TradingView store ${asset} 1H/4H/15m` : `TradingView store ${asset} 1H/4H`, prior_week: priorWeek, prior_days: priorDays, protocol_a: { path: evRelPath, sha256: evSha, image_sha256: x.image.sha256 },
-      week_evidence: { path: evRelPath, sha256: evSha, h10: ev.h10, analysts: ev.analysts ? { statements: statements.length, sources: ev.analysts.sources.length, capture_sha256: ev.analysts.capture_sha256 } : null, exchange: ev.exchange.missing } },
+    source_manifest: { bars: asset === 'DXY' ? `TradingView store ${asset} 1H/4H/15m` : `TradingView store ${asset} 1H/4H`, prior_week: priorWeek, prior_days: priorDays, protocol_a: { path: evRelPath, sha256: evSha, image_sha256: x?.image.sha256 ?? 'archive-absent' },
+      week_evidence: { path: evRelPath, sha256: evSha, h10: ev?.h10 ?? null, analysts: ev?.analysts ? { statements: statements.length, sources: ev.analysts.sources.length, capture_sha256: ev.analysts.capture_sha256 } : null, exchange: ev?.exchange.missing ?? 'P7_EXCHANGE_SOURCE_MISSING' } },
     pillars: {
       P1: { sets: p1.sets.length, audit: p1.audit }, P2: { asOf: p2.asOf, clusters: p2.clusters, recaptures: p2.recaptures },
       P3P8: { K: opt.K, audit: opt.audit }, P4: { dimension: p4.dimension, statements: statements.length, groups: p4.groups.length, missing: p4.missing, audit: p4.audit }, P5: { scanDays: p5.scanDays, audit: p5.audit, sd: p5.sd.filter(z => !z.rejected), orderBlocks: p5.orderBlocks, magnets: p5.magnets, lsz: p5.lsz },
@@ -171,19 +245,90 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
   const e3Path = `${outDir}/e3-card-${asset}-${monday}.json`;
   if (outDir === `${ROOT}m1/out`) assertNotFrozen(`${ROOT}m1/out/frozen-shas.json`, e3Path, ROOT);
   writeFileSync(e3Path, JSON.stringify({ sha256: e3Sha, card: e3 }, null, 1) + '\n');
-  return { path, sha, card, e2: { path: e2Path, sha256: e2Sha, current: e2.current.shape, chain: e2.primary.shapes }, e3: { path: e3Path, sha256: e3Sha, setups: e3.setups.length, candidates: e3.counts.candidates } };
+  let compass: DxyCompass | null = null;
+  let compassPath: string | null = null;
+  if (asset === 'DXY') {
+    compass = buildDxyCompass({
+      dxyCard: card as unknown as Parameters<typeof buildDxyCompass>[0]['dxyCard'],
+      dxyE2: e2,
+      dxyE1Sha: sha,
+      dxyE2Sha: e2Sha,
+      yieldDiffs: opts.freeFeeds?.yieldDiffs,
+      h10: opts.freeFeeds?.h10,
+      cot: opts.freeFeeds?.cot,
+    });
+    compassPath = writeDxyCompass(`${outDir}/dxy-compass-${monday}.json`, compass);
+  }
+  return {
+    path,
+    sha,
+    card,
+    compass,
+    compassPath,
+    e2: { path: e2Path, sha256: e2Sha, current: e2.current.shape, chain: e2.primary.shapes },
+    e3: { path: e3Path, sha256: e3Sha, setups: e3.setups.length, candidates: e3.counts.candidates },
+  };
+}
+
+export type RunE1Result = Awaited<ReturnType<typeof runE1>>;
+
+/**
+ * ParallelFanoutCoordinator (Blueprint §4): executes Stage A (DXY E1/E2/E3 + coordinate-free dxy-compass.json)
+ * strictly BEFORE launching isolated concurrent Stage B workers [EURUSD || GBPUSD].
+ */
+export async function runFanOutWeek(
+  monday: string,
+  outDir = `${ROOT}m1/out`,
+  opts: { allowArchiveAbsentMode?: boolean; liveFeeds?: boolean } = {},
+): Promise<FanOutResult<RunE1Result, RunE1Result, RunE1Result>> {
+  const freeFeeds = opts.liveFeeds ? await collectFreeMacroFeeds() : undefined;
+  return executeDxyParallelFanOut<RunE1Result, RunE1Result, RunE1Result>({
+    compassOutPath: `${outDir}/dxy-compass-${monday}.json`,
+    runDxy: async () => {
+      const dxyOut = await runE1('DXY', monday, outDir, {
+        allowArchiveAbsentMode: opts.allowArchiveAbsentMode,
+        freeFeeds,
+      });
+      if (!dxyOut.compass) {
+        throw new E1Refusal('DXY_COMPASS_UNAVAILABLE', `DXY run for ${monday} failed to emit coordinate-free dxy-compass.json`);
+      }
+      return { compass: dxyOut.compass, output: dxyOut };
+    },
+    runEurUsd: async (ctx: IsolatedPairContext) =>
+      runE1('EURUSD', monday, outDir, {
+        allowArchiveAbsentMode: opts.allowArchiveAbsentMode,
+        dxyCompass: ctx.compass,
+      }),
+    runGbpUsd: async (ctx: IsolatedPairContext) =>
+      runE1('GBPUSD', monday, outDir, {
+        allowArchiveAbsentMode: opts.allowArchiveAbsentMode,
+        dxyCompass: ctx.compass,
+      }),
+  });
 }
 
 if (import.meta.main) {
   // No default week: the week is an input, never a literal in the code (blueprint 4.1).
-  const args = process.argv.slice(2); const oi = args.indexOf('--out');
+  const rawArgs = process.argv.slice(2);
+  const archiveAbsent = rawArgs.includes('--archive-absent');
+  const liveFeeds = rawArgs.includes('--live-feeds');
+  const args = rawArgs.filter(a => a !== '--archive-absent' && a !== '--live-feeds');
+  const oi = args.indexOf('--out');
   const [asset, monday] = oi === -1 ? args : args.slice(0, oi);
   const outDir = oi === -1 ? undefined : args[oi + 1];
   if (!asset || !monday || (oi !== -1 && !outDir)) {
-    console.error('usage: bun m1/src/run.ts <DXY|EURUSD|GBPUSD> <monday YYYY-MM-DD> [--out <dir>]');
+    console.error('usage: bun m1/src/run.ts <DXY|EURUSD|GBPUSD|FANOUT> <monday YYYY-MM-DD> [--out <dir>] [--archive-absent] [--live-feeds]');
     process.exit(2);
   }
-  const { path, sha, card, e2, e3 } = await runE1(asset, monday, outDir);
+  if (asset === 'FANOUT') {
+    const res = await runFanOutWeek(monday, outDir, { allowArchiveAbsentMode: archiveAbsent, liveFeeds });
+    console.log(`FANOUT ${monday} compass=${res.compassPath} macro_bias=${res.compass.macro_bias} dxy_preceded=${res.invariants.dxyPrecededBothPairs}`);
+    console.log(`  DXY    card=${res.dxyOutput.path} e2=${res.dxyOutput.e2.current} e3=${res.dxyOutput.e3.setups}`);
+    console.log(`  EURUSD card=${res.eurusd.result.path} e2=${res.eurusd.result.e2.current} e3=${res.eurusd.result.e3.setups}`);
+    console.log(`  GBPUSD card=${res.gbpusd.result.path} e2=${res.gbpusd.result.e2.current} e3=${res.gbpusd.result.e3.setups}`);
+    process.exit(0);
+  }
+  const { path, sha, card, e2, e3 } = await runE1(asset, monday, outDir, { allowArchiveAbsentMode: archiveAbsent });
   console.log(`card ${path} sha256 ${sha}`);
   console.log(`e2 card ${e2.path} sha256 ${e2.sha256} | current shape ${e2.current} | chain ${e2.chain.join('->') || '-'}`);
   console.log(`e3 card ${e3.path} sha256 ${e3.sha256} | ${e3.setups} setup(s) of ${e3.candidates} candidate(s)`);
