@@ -205,7 +205,15 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
   // (the synthesis view). The plan is written beside the card whatever it holds - a classified chain, or the typed
   // gaps of a week no row of the matrix matched: nothing is fabricated to fill it (D-18).
   const drawn = new Set(synthesis.zones.filter(s => s.drawn).map(s => s.id));
-  const e2 = runE2(cardZones.filter(z => drawn.has(z.id)), preH1, h4.filter(b => b.time < w.cutoffUtc), unit, w.cutoffUtc, spot);
+  const macroBiasDirection: 'up' | 'down' | 'range' | undefined =
+    opts.dxyCompass && (asset === 'EURUSD' || asset === 'GBPUSD')
+      ? opts.dxyCompass.pair_bias[asset] === 'LONG'
+        ? 'up'
+        : opts.dxyCompass.pair_bias[asset] === 'SHORT'
+          ? 'down'
+          : 'range'
+      : undefined;
+  const e2 = runE2(cardZones.filter(z => drawn.has(z.id)), preH1, h4.filter(b => b.time < w.cutoffUtc), unit, w.cutoffUtc, spot, { weekMonday: monday, pip, macroBiasDirection });
   const e2Body = JSON.stringify(e2, null, 1) + '\n';
   const e2Sha = createHash('sha256').update(e2Body).digest('hex');
   const card = {

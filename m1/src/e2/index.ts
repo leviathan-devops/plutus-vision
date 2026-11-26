@@ -13,7 +13,9 @@ import { readCard, type CardZone } from '../card';
 import { classify, LOOKBACK_SESSIONS, SESSION_BARS, type Classification } from './classify';
 import { alternativeOf, dayMap, extend, DAYS, type ShapeChain, type ShapeDayZone, type Gap } from './chain';
 import { isRecord } from '../guard';
-import { touchesOf, zoneTouches, type ZoneSide } from './events';
+import { touchesOf, zoneTouches } from './events';
+import type { ZoneSide } from '../organs/candlePressure';
+import { buildRollingE2Trajectory, type RollingE2Trajectory } from './rollingWindow';
 
 export const E2_SCHEMA = 'pv-e2-card/1';
 export type Alternative = { decisionZoneId: string | null; decisionZfp: number | null; threshold: string; chain: ShapeChain; audit: string } | { unavailable: Gap };
@@ -25,6 +27,8 @@ export interface E2Plan {
   alternative: Alternative | null;
   days: ShapeDayZone[];
   pairs: Record<'EURUSD' | 'GBPUSD', ShapeDayZone[]>;
+  /** Wave W3 3-week rolling context trajectory (W-2 realized, W-1 realized -> W0 projected, #E85D04 2px solid). */
+  rolling_trajectory?: RollingE2Trajectory;
 }
 const invert = (d: ShapeDayZone['direction']): ShapeDayZone['direction'] => d === 'up' ? 'down' : d === 'down' ? 'up' : 'range';
 /** Read an E2 card. A file that is not a sealed E2 plan of this schema is refused by name, never read loosely. */
@@ -37,9 +41,26 @@ export function readE2Card(text: string, what: string): { sha256: string; plan: 
 /** the side a zone's own cascade rule reads: a support zone's floor, anything else its ceiling */
 const sideOf = (role: string): ZoneSide => role === 'support' ? 'demand' : 'supply';
 
+/** Derive UTC Monday YYYY-MM-DD from a cutoff timestamp when not explicitly supplied. */
+function mondayFromCutoff(cutoff: number): string {
+  const d = new Date(cutoff);
+  const utcDay = d.getUTCDay();
+  const delta = (utcDay + 6) % 7;
+  const mon = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - delta);
+  return new Date(mon).toISOString().slice(0, 10);
+}
+
 /** The plan for (zones, pre-cutoff bars). The zones are Engine 1's output for the week - which set of them is the
  *  caller's decision (the synthesis view by default); every bar at or after the cutoff is refused by the organ. */
-export function runE2(zones: readonly CardZone[], h1: readonly Bar[], h4: readonly Bar[], unit: number, cutoff: number, spot: number): E2Plan {
+export function runE2(
+  zones: readonly CardZone[],
+  h1: readonly Bar[],
+  h4: readonly Bar[],
+  unit: number,
+  cutoff: number,
+  spot: number,
+  opts: { weekMonday?: string; pip?: number; macroBiasDirection?: 'up' | 'down' | 'range' } = {},
+): E2Plan {
   const current = classify(zones, h1, h4, unit, cutoff);
   const win = h1.filter(b => b.time < cutoff).slice(-LOOKBACK_SESSIONS * SESSION_BARS);
   const T = zoneTouches(zones.filter(z => z.score >= 6), win, unit, cutoff, win[0]?.time ?? cutoff);
@@ -49,9 +70,25 @@ export function runE2(zones: readonly CardZone[], h1: readonly Bar[], h4: readon
   const primary = extend(current, ctx);
   const alternative = alternativeOf(current, primary, ctx);
   const days = dayMap(current, primary, ctx);
+  const weekMonday = opts.weekMonday ?? mondayFromCutoff(cutoff);
+  const pip = opts.pip ?? (unit >= 0.5 ? 0.01 : 0.0001);
+  const rollingRes = buildRollingE2Trajectory({
+    zones,
+    h1: h1.filter(b => b.time < cutoff),
+    h4: h4.filter(b => b.time < cutoff),
+    unit,
+    pip,
+    cutoffMs: cutoff,
+    spot,
+    weekMonday,
+    w0Days: days,
+    w0Current: current,
+    macroBiasDirection: opts.macroBiasDirection,
+  });
   return {
     schema: E2_SCHEMA, statement: 'Primary Timeframe: 1H | Structural Validation: 4H', current, primary, alternative, days,
     pairs: { EURUSD: days.map(d => ({ ...d, direction: invert(d.direction) })), GBPUSD: days.map(d => ({ ...d, direction: invert(d.direction) })) },
+    ...(rollingRes.ok ? { rolling_trajectory: rollingRes.value } : {}),
   };
 }
 

@@ -1,31 +1,27 @@
-# Commit Review Brief — Wave W2 (Plutus Vision v5.3 Matrix Vision)
+# Commit Review Brief — Wave W3 (Plutus Vision v5.3 Matrix Vision)
 
 ## Milestone Token
-`PlutusVision-W2-FreeDataStack-And-DxyFanout`
+`PlutusVision-W3-E2-ThreeWeekChain-BlacksmithOrange`
 
 ## Blueprint Sections
-- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md`: §2 Wave W2, §4 MPSE Dialect-P Seam 2 (Coordinate-Free DXY Compass & Parallel Isolated Fan-Out `DXY -> [EURUSD || GBPUSD]`), §5.1 Wave W2 (zero-cost `$0` Free Data Stack `P10-P12`, owned file `m1/src/run.ts`), §8 AP-A2 / AP-B5, `ST-04`, Family B (`B3-POS`).
-- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md`: §4 Plane L0 Data & Parallel Fan-Out (`ParallelFanoutCoordinator` in `m1/src/run.ts`, `ACTIVE_PILLAR_NORMALIZED_MODE` / `ARCHIVE_ABSENT_P3_P4`, exact `dxy-compass.json` schema at lines 143-159).
+- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md`: §2 Wave W3, §4 MPSE Dialect-P Seam 3 (3-Week Rolling Causal Context Window `W-2, W-1 -> W0`), §5.1 Wave W3, §6 `SC-03` (Blacksmith Orange `#E85D04` 2px solid polyline) & `SC-05` (3-week rolling shape forecast accuracy `+-30m` candle / `+-5m` scheduled clock, `0` `UNCLASSIFIED`), `ST-05`.
+- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md`: §6 Plane L2 Engine 2 (3-week rolling window `W-2, W-1 -> W0`, zero future-bar leakage, Blacksmith Orange `#E85D04` RGB `232, 93, 4` `2px` solid).
 
 ## What Was Accomplished
-Resolved all 4 Blocking defects and all 3 Warnings from prior review (`conv=77e6a796`):
-1. **Blocking #1 (`m1/src/run.ts` End-to-End Wiring):**
-   - Wired `buildDxyCompass`, `writeDxyCompass`, `executeDxyParallelFanOut`, and `$0` free macro feeds (`collectFreeMacroFeeds`: Fed H.10, Python `tvDatafeed` P10/P11 2Y yields, CFTC COT, local MT5 `:2222`) directly into `m1/src/run.ts`.
-   - Whenever `runE1('DXY', monday, outDir)` completes, it emits coordinate-free `dxy-compass-<monday>.json` carrying live `sha256:${sha}` and `sha256:${e2Sha}`.
-   - Implemented Blueprint §4 `ACTIVE_PILLAR_NORMALIZED_MODE` (`ARCHIVE_ABSENT_P3_P4` badge when `allowArchiveAbsentMode: true` on unarchived historical weeks, preserving strict `E1_WEEK_EVIDENCE_UNAVAILABLE` refusal by default).
-   - Exported `runFanOutWeek(monday, outDir, opts)` + CLI `bun m1/src/run.ts FANOUT <monday>` executing real `DXY -> [EURUSD || GBPUSD]` end-to-end.
-   - Added `test_real_run_ts_fanout_end_to_end` in `st04_w2_free_data_and_fanout.test.ts` running real `runFanOutWeek('2026-11-09', tmpDir, { allowArchiveAbsentMode: true })` on real TradingView bars.
-2. **Blocking #2 (`dxyCompass.ts` D7 `spot_at_cutoff` Validation):**
-   - Added strict `Number.isFinite(spot) && spot > 0` check throwing `DXY_COMPASS_INVALID_SPOT`, plus finite `z.hi >= z.lo` zone validation (`DXY_COMPASS_INVALID_ZONE`). Verified by unit tests.
-3. **Blocking #3 (`dxyCompass.ts` Session UTC Clock Map):**
-   - Added complete `SESSION_UTC_MAP` covering all 6 `SessionWindow` values including `'London Mid' -> '09:30-12:00 UTC'` (`['09:30Z', '11:00Z']`). Verified by unit test.
-4. **Blocking #4 (`dxyCompass.ts` Exact §4 Contract Schema):**
-   - Aligned `pv-dxy-compass/1` verbatim to `DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md:143-159`: `week_monday`, `cutoff_utc`, `dxy_e1_sha`, `dxy_e2_sha`, `macro_bias`, `regime_state`, `energy_recovery_lock`, `day_shapes`, `pair_polarity: { EURUSD: -1, GBPUSD: -1 }`, plus coordinate-free `hard_walls`, `nearest_macro_wall_distance_pips`, `sweep_clocks`, and `free_feeds`.
-5. **Warnings #1, #2, #3 Fixed:**
-   - `tvApi.ts`: wired real free `tvDatafeed` WebSocket fallback when `allowLiveFallback: true` and removed dead `'mathieu2301-tv-api'` label.
-   - `mt5Ticks.ts`: returns `UNVERIFIABLE` when ANY requested symbol fails or is absent (never silently skips errored symbols).
-   - Commit summary quoted with single quotes so bash never expands `$0`.
+1. **3-Week Rolling Causal Context Engine (`m1/src/e2/rollingWindow.ts`):**
+   - Implemented total Dialect-P `buildRollingE2Trajectory` (`Checked<RollingE2Trajectory>`) refusing any bar with `time >= cutoffMs` (`POST_CUTOFF`), non-finite OHLC, or non-positive `pip`/`unit`/`spot` without throwing.
+   - Extracts chronological realized swing waypoints from `W-2` and `W-1` snapped to 30-minute candle boundaries (`UNSCHEDULED_30M`), and projects `W0` forward from `cutoffMs` across Monday–Friday using E1 zones, E2 day shapes, optional coordinate-free `dxyCompass` macro polarity (`macroBiasDirection`), and scheduled `14:00 UTC` FX Option Cut checkpoints (`SCHEDULED_5M`).
+   - Added blind post-hoc `gradeRollingE2Forecast` strictly grading forward `Monday..Friday` projected waypoints ONLY (excluding the `W0 CUTOFF` anchor at spot).
+2. **End-to-End Pipeline Wiring (`m1/src/e2/index.ts`, `m1/src/run.ts`):**
+   - Added `rolling_trajectory?: RollingE2Trajectory` to `E2Plan` and computed it inside `runE2(...)` (also fixing pre-existing TS2459 `ZoneSide` import).
+   - Wired `weekMonday`, `pip`, and coordinate-free `dxyCompass.pair_bias` macro polarity from `m1/src/run.ts` into `runE2(...)`.
+3. **Blacksmith Orange `#E85D04` `2px` Solid Polyline in Pine v6 (`m1/src/compose.ts`):**
+   - Added `e2ShowPoly` toggle and emitted `e2pK/T1/P1/T2/P2` trajectory segments rendered with `color = color.rgb(232, 93, 4), width = 2, style = line.style_solid` (0 dashed, 0 dotted, 0 yellow).
+   - Extended `lintPineLineGrammar` with `hasBlacksmithOrange` verification (`#E85D04` + `color.rgb(232, 93, 4)`).
+4. **Contract & Benchmark Verification (`m1/scripts/tests/st05_w3_e2_rolling_chain.test.ts`):**
+   - Verified `POST_CUTOFF` refusal, NaN OHLC totality, bit-identical zero-leakage invariance under mutated post-cutoff bars, `0/9` `UNCLASSIFIED` across `2026-07-06`, `2026-10-05`, and `2026-11-09` (`DXY`, `EURUSD`, `GBPUSD`), honest forward-only blind grading (`>= 7/9` direction alignment & `<= 3p` forward waypoint accuracy), and end-to-end `compose()` Blacksmith Orange emission.
 
 ## Verification Evidence
-- `bun test m1/scripts/tests/`: **19 pass, 0 fail, 570 expect() calls** — including live `$0` Federal Reserve H.10, live MT5 `:2222`, live Python `tvDatafeed` P10/P11, and real end-to-end `m1/src/run.ts:runFanOutWeek('2026-11-09')` across `DXY`, `EURUSD`, and `GBPUSD`.
-- Immutable baseline SHA untouched (`baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine` = `82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43`).
+- `bun test m1/scripts/tests/`: ALL 21 tests passing across W0 + W1 + W2 + W3 (`ST-01..ST-05`, `ST-07`), **0 failures**.
+- Zero TypeScript errors in `rollingWindow.ts`, `e2/index.ts`, and `compose.ts`.
+- Immutable baseline SHA untouched (`82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43`).
