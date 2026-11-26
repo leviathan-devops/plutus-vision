@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Enforce semantic milestone commit tokens and ban garbage/WIP commits."""
+import re
+import sys
+from pathlib import Path
+
+MSG_FILE = Path(sys.argv[1])
+first_line = ""
+for ln in MSG_FILE.read_text(encoding="utf-8", errors="replace").splitlines():
+    s = ln.strip()
+    if s and not s.startswith("#"):
+        first_line = s
+        break
+
+if not first_line:
+    print("COMMIT_MSG_REJECTED: empty commit message.", file=sys.stderr)
+    sys.exit(1)
+
+BANNED_HEADS = {
+    "wip", "fix", "fixes", "update", "updates", "temp", "tmp", "misc",
+    "test", "tests", "save", "checkpoint", "commit", "changes", "cleanup",
+    "stuff", "asdf", "minor", "quick", "patch", "draft",
+}
+HEX_SLOP_RE = re.compile(r"^[0-9a-f]{6,40}$", re.I)
+
+# Accepted formats:
+#   1) checkpoint(<Semantic-Token>): <summary >= 16 chars>
+#   2) <Semantic-Token>: <summary >= 16 chars>
+m = re.match(
+    r"^(?:checkpoint\(([A-Za-z][A-Za-z0-9._-]{7,96})\)|([A-Za-z][A-Za-z0-9._-]{7,96})):\s+(.+)$",
+    first_line,
+)
+if not m:
+    print(
+        "COMMIT_MSG_REJECTED: commit title must follow "
+        "`checkpoint(<Semantic-Milestone-Token>): <milestone summary >= 16 chars>` "
+        "or `<Semantic-Milestone-Token>: <milestone summary >= 16 chars>`.\n"
+        f"  Got: {first_line!r}\n"
+        "  Example: checkpoint(PlutusVision-Phase0-EightLiveBugs-Fixed): Fix all 8 live m1/src defects with green regression suite",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+token = (m.group(1) or m.group(2) or "").strip()
+summary = (m.group(3) or "").strip()
+
+if token.lower() in BANNED_HEADS or HEX_SLOP_RE.match(token) or ("-" not in token and "_" not in token):
+    print(
+        f"COMMIT_MSG_REJECTED: token {token!r} is not a multi-part semantic milestone token "
+        "(must contain hyphens/underscores naming domain+milestone, never generic slop or hex).",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+if len(summary) < 16 or summary.lower() in BANNED_HEADS:
+    print(
+        f"COMMIT_MSG_REJECTED: summary {summary!r} is too short/vague (< 16 chars). "
+        "Describe the verified milestone accomplished.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+print(f"[commit-msg] PASS token={token}")
+sys.exit(0)

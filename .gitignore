@@ -1,0 +1,15 @@
+# Runtime caches & transient state
+__pycache__/
+*.py[cod]
+*.sqlite-wal
+*.sqlite-shm
+.DS_Store
+node_modules/
+.venv/
+dist-tmp/
+*.tmp
+*.log
+# Large raw renders (keep visual/*.png checkpoints; exclude raw .mp4/.wav)
+*.mp4
+*.mov
+*.wav

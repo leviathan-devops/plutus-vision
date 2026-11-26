@@ -1,0 +1,110 @@
+/**
+ * pine.ts - L2 DELIVER: Part X of the 5.3.3 prompt over the approved baseline (blueprint section 6).
+ * The first 1214 lines are the operator's approved baseline, pinned by sha256, with one declared
+ * edit (PG6, the drawing limits). The E1 block follows the 10.2 order and carries prices only:
+ * no formula, no conversion, no arithmetic between levels (PG2).
+ */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { DAY_MS, STRIKE_LABEL_BEFORE_DAYS, BASELINE_FILE, BASELINE_LINES, BASELINE_SHA256, BASELINE_TITLE, BORDER_WIDTH, TSLBL_AFTER_TSL_HOURS, BORDER_TRANSPARENCY, FILL_TRANSPARENCY, LADDER, LADDER_TIERS, LSZ_COLORS, PINE_LIMITS, HOUR_MS, STRIKE_COLOR, STRIKE_WIDE_USD, TSR_FORWARD_DAYS, TSL_BACK_DAYS } from "./constants.ts";
+import type { Lsz, ScoredLevel, Strike, Zone } from "./types.ts";
+import { refuse } from "./refusal.ts";
+import { boundaries, plusDays } from "./boundary.ts";
+
+const USD_PER_BN = 1e9;
+const MS_PER_SECOND = 1000;
+const ACTIVE_BORDER_WIDTH = 2;
+const STANDARD_BORDER_WIDTH = 1;
+const LSZ_ACTIVE_TRANSPARENCY = 60; // C-19: 10.5 - LSZ Active is 40% opacity against 30%
+const TIER_TOP = 0; // C-19: the ladder runs from EXTREME at 0 to MINIMAL at 5
+
+/** A number as Pine writes a float: always with a decimal point. */
+const pineFloat = (x: number): string => (Number.isInteger(x) ? `${x}.0` : String(x));
+const r3 = (x: number): number => Math.round((x + 1e-12) * MS_PER_SECOND) / MS_PER_SECOND;
+
+/** The last instant of a data week's Friday, as 10.4's tsR (23:59:59). */
+function weekEnd(monday: string): number {
+  const d = new Date(Date.parse(`${plusDays(monday, 4)}T00:00:00Z`));
+  d.setUTCHours(23, 59, 59, 0);
+  return d.getTime();
+}
+
+export interface PineInput {
+  readonly weekMonday: string;
+  readonly zones: readonly Zone[];
+  readonly lsz: readonly Lsz[];
+  readonly strikes: readonly Strike[];
+}
+
+export interface Pine {
+  readonly text: string;
+  readonly e1Block: string;
+  readonly baselineCounts: { readonly boxes: number; readonly labels: number; readonly lines: number };
+}
+
+/** The approved baseline with the PG6 edit. Its identity is proved before anything is appended. */
+export function baselinePart(): string {
+  const all = readFileSync(BASELINE_FILE, "utf8").split("\n");
+  const head = all.slice(0, BASELINE_LINES).join("\n") + "\n";
+  const sha = createHash("sha256").update(head).digest("hex");
+  if (sha !== BASELINE_SHA256) refuse("BASELINE_SHA_MISMATCH", `the first ${BASELINE_LINES} lines of ${BASELINE_FILE} hash to ${sha}, not to the approved ${BASELINE_SHA256}`, "restore the approved baseline; the E1 layer is never composed on a changed baseline");
+  if (head.split(BASELINE_TITLE).length !== 2) refuse("BASELINE_TITLE_MISSING", `the indicator() declaration of the baseline is not found exactly once in ${BASELINE_FILE}`, "the baseline changed; re-point the PG6 edit");
+  const pg6 = BASELINE_TITLE.replace(/500/g, String(PINE_LIMITS));
+  return head.replace(BASELINE_TITLE, pg6);
+}
+
+/** Count the drawing calls a Pine text makes outside comments (the readback the card is compared with). */
+export function drawingCounts(text: string): { boxes: number; labels: number; lines: number } {
+  const code = text.split("\n").filter((l) => !l.trimStart().startsWith("//")).join("\n");
+  return { boxes: (code.match(/\bbox\.new\(/g) ?? []).length, labels: (code.match(/\blabel\.new\(/g) ?? []).length, lines: (code.match(/\bline\.new\(/g) ?? []).length };
+}
+
+export function composePine(input: PineInput): Pine {
+  const baseline = baselinePart();
+  const b = boundaries(input.weekMonday, "FRIDAY_17_ET");
+  const tsL = Date.parse(`${input.weekMonday}T00:00:00Z`) - TSL_BACK_DAYS * DAY_MS;
+  const tsR = weekEnd(input.weekMonday) + TSR_FORWARD_DAYS * DAY_MS;
+  const tsMid = Math.floor((tsL + tsR) / 2);
+  const tsLbl = tsL + TSLBL_AFTER_TSL_HOURS * HOUR_MS; // inside the visible chart: tsMid lies beyond the newest bar
+  const rendered = input.zones.filter((z) => z.rendered).sort((x, y) => y.top - x.top); // PG4
+  const names = ["e1ShowIP", "e1ShowLsz", "e1ShowOpt", "e1Ticker", "e1IsDXY", "e1TsL", "e1TsR", "e1TsMid", "e1TsLbl", "e1Zfill", "e1Zbord", "e1Tier", "e1VolLbl", "dxy_zTp", "dxy_zBt", "dxy_zCat", "dxy_zDeg", "dxy_zTir", "dxy_zNm", "dxy_zZfp", "dxy_xTp", "dxy_xBt", "dxy_xPri", "dxy_oPr", "dxy_oVol"];
+  const clash = names.filter((n) => new RegExp(`\\b${n}\\b`).test(baseline));
+  if (clash.length > 0) refuse("PINE_GENERATION_FAILED", `the E1 block's identifiers collide with the baseline: ${clash.join(", ")}`, "rename the E1 identifiers; the baseline is not edited");
+  const stamp = new Date(b.reportAsOfMs).toISOString().slice(0, 16).replace("T", " ");
+  const out: string[] = [];
+  out.push("", "// ====================================================================================================", "// E1 LAYER - Engine 1 IP zone map. Trident 5.3.3 Protocol B (9 pillars) + Synthesis, generated by e1-zone-render - do not edit.", `// Data week ${input.weekMonday}..${plusDays(input.weekMonday, 4)} (DXY) | Data As-Of: ${stamp} UTC (Friday 17:00 ET)`, "// Chart contents: IP zones (pressure ladder), liquidity sweep zones (toggle, off by default), option strike targets.", "// No info table: Engine 2 and Engine 3 are absent (TABLE_OMITTED_E2_E3_ABSENT). S/D zones are never mapped (PG9).", "// Prices only: the Pine code carries no formula and no conversion (PG2). Every drawing uses xloc = xloc.bar_time (Principle 5).", "// ====================================================================================================");
+  const list = (values: readonly number[]): string => values.map(pineFloat).join(", ");
+  out.push(`e1ShowIP  = input.bool(true, "IP Zones", group = "E1 - Trident 5.3.3")`, `e1ShowLsz = input.bool(false, "Liquidity Sweep Zones", group = "E1 - Trident 5.3.3")`, `e1ShowOpt = input.bool(true, "Option Strikes", group = "E1 - Trident 5.3.3")`);
+  out.push(`int e1TsL   = ${tsL}   // ${new Date(tsL).toISOString().slice(0, 16).replace("T", " ")} UTC  data week Monday minus ${TSL_BACK_DAYS} days`, `int e1TsR   = ${tsR}   // ${new Date(tsR).toISOString().slice(0, 19).replace("T", " ")} UTC  data week Friday plus ${TSR_FORWARD_DAYS} days`, `int e1TsMid = ${tsMid}   // ${new Date(tsMid).toISOString().slice(0, 16).replace("T", " ")} UTC  midpoint (10.4)`, `int e1TsLbl = ${tsLbl}   // ${new Date(tsLbl).toISOString().slice(0, 16).replace("T", " ")} UTC  label anchor, inside the visible chart`);
+  out.push("// pressure ladder (10.5): dark to light as pressure decreases, EXTREME to MINIMAL");
+  for (const [cat, [base, light]] of Object.entries(LADDER) as [keyof typeof LADDER, readonly (readonly [number, number, number])[]][]) out.push(`color e1Base_${cat} = color.rgb(${base.join(", ")})`, `color e1Light_${cat} = color.rgb(${light.join(", ")})`);
+  out.push(`int e1Tier(string deg) => deg == "EXTREME" ? 0 : deg == "HEAVY" ? 1 : deg == "MODERATE-HEAVY" ? 2 : deg == "MODERATE" ? 3 : deg == "LIGHT" ? 4 : 5`, `color e1Zfill(color c) => color.new(c, ${FILL_TRANSPARENCY})`, `color e1Zbord(color c) => color.new(c, ${BORDER_TRANSPARENCY})`, `color e1ZoneColor(string cat, string deg) =>`, `    color base = cat == "RES" ? e1Base_RES : cat == "MID" ? e1Base_MID : e1Base_SUP`, `    color light = cat == "RES" ? e1Light_RES : cat == "MID" ? e1Light_MID : e1Light_SUP`, `    color.from_gradient(e1Tier(deg), ${TIER_TOP}, ${LADDER_TIERS - 1}, base, light)`);
+  out.push(`color e1LszStd = color.rgb(${LSZ_COLORS.STANDARD})`, `color e1LszAct = color.rgb(${LSZ_COLORS.ACTIVE})`);
+  out.push("string e1Ticker = str.upper(str.replace(syminfo.ticker, \"/\", \"\"))", "bool e1IsDXY = e1Ticker == \"DXY\" or e1Ticker == \"DX-Y.NYB\" or str.contains(e1Ticker, \"DXY\")", "bool e1IsEU  = e1Ticker == \"EURUSD\" or e1Ticker == \"EURUSD=X\" or str.contains(e1Ticker, \"EURUSD\")", "bool e1IsGU  = e1Ticker == \"GBPUSD\" or e1Ticker == \"GBPUSD=X\" or str.contains(e1Ticker, \"GBPUSD\")", "bool e1IsAU  = e1Ticker == \"AUDUSD\" or e1Ticker == \"AUDUSD=X\" or str.contains(e1Ticker, \"AUDUSD\")", "bool e1IsKnown = e1IsDXY or e1IsEU or e1IsGU or e1IsAU");
+  out.push("// data arrays (10.6), var so they initialise once (PG7). This build maps DXY only; the pair translation of the other three is a later phase.", `var array<float> dxy_zTp = array.from(${list(rendered.map((z) => z.top))})`, `var array<float> dxy_zBt = array.from(${list(rendered.map((z) => z.bottom))})`, `var array<string> dxy_zCat = array.from(${rendered.map((z) => `"${z.category}"`).join(", ")})`, `var array<string> dxy_zDeg = array.from(${rendered.map((z) => `"${z.degree}"`).join(", ")})`, `var array<string> dxy_zTir = array.from(${rendered.map((z) => `"T${z.tier}"`).join(", ")})`, `var array<string> dxy_zNm = array.from(${rendered.map((z) => `"${z.name}"`).join(", ")})`, `var array<string> dxy_zZfp = array.from(${rendered.map((z) => `"${z.zfpText}"`).join(", ")})`);
+  out.push(`var array<float> dxy_xTp = array.from(${list(input.lsz.map((x) => x.top))})`, `var array<float> dxy_xBt = array.from(${list(input.lsz.map((x) => x.bottom))})`, `var array<string> dxy_xPri = array.from(${input.lsz.map((x) => `"${x.priority}"`).join(", ")})`);
+  const strikes = [...input.strikes].sort((x, y) => x.dxy - y.dxy);
+  const volumes = strikes.map((s) => `$${(s.usd / USD_PER_BN).toFixed(1)}B`);
+  out.push(`var array<float> dxy_oPr = array.from(${list(strikes.map((s) => r3(s.dxy)))})`, `var array<string> dxy_oVol = array.from(${volumes.map((v) => `"${v}"`).join(", ")})`);
+  for (const pair of ["eu", "gu", "au"]) out.push(`// ${pair}: not mapped in this build`, `var array<float> ${pair}_zTp = array.new<float>()`, `var array<float> ${pair}_zBt = array.new<float>()`);
+  out.push(`string e1VolLbl(float usd) => "$" + str.tostring(usd / ${USD_PER_BN}.0, "#.#") + "B"`);
+  out.push("if barstate.islast and e1IsDXY");
+  out.push("    if e1ShowIP");
+  rendered.forEach((z, i) => {
+    out.push(`        box.new(e1TsL, array.get(dxy_zTp, ${i}), e1TsR, array.get(dxy_zBt, ${i}), bgcolor = e1Zfill(e1ZoneColor("${z.category}", "${z.degree}")), border_color = e1Zbord(e1ZoneColor("${z.category}", "${z.degree}")), border_width = ${BORDER_WIDTH}, border_style = line.style_solid, xloc = xloc.bar_time)`);
+    out.push(`        label.new(e1TsLbl, ${pineFloat(r3((z.top + z.bottom) / 2))}, "${z.name}\\n${z.degree}\\n${z.zfpText}", xloc = xloc.bar_time, style = label.style_none, textcolor = color.white, size = size.small) // ZoneName, PressureDegree, ZFP: one field per line (10.7)`);
+  });
+  out.push("    if e1ShowLsz");
+  input.lsz.forEach((x, i) => {
+    const active = x.priority === "ACTIVE SL TRIGGER";
+    out.push(`        box.new(e1TsL, array.get(dxy_xTp, ${i}), e1TsR, array.get(dxy_xBt, ${i}), bgcolor = color.new(${active ? "e1LszAct" : "e1LszStd"}, ${active ? LSZ_ACTIVE_TRANSPARENCY : FILL_TRANSPARENCY}), border_color = ${active ? "e1LszAct" : "e1LszStd"}, border_width = ${active ? ACTIVE_BORDER_WIDTH : STANDARD_BORDER_WIDTH}, border_style = line.style_solid, xloc = xloc.bar_time)`);
+  });
+  out.push("    if e1ShowOpt");
+  strikes.forEach((s, i) => {
+    out.push(`        line.new(e1TsL, array.get(dxy_oPr, ${i}), e1TsR, array.get(dxy_oPr, ${i}), xloc = xloc.bar_time, color = color.rgb(${STRIKE_COLOR}), width = ${s.usd >= STRIKE_WIDE_USD ? 2 : 1}, style = line.style_solid)`);
+    out.push(`        label.new(e1TsL - ${STRIKE_LABEL_BEFORE_DAYS} * ${DAY_MS}, array.get(dxy_oPr, ${i}), "${volumes[i]} Option Strike Target", xloc = xloc.bar_time, style = label.style_none, textcolor = color.rgb(${STRIKE_COLOR}), size = size.small) // anchored before the boxes: its text must not cover a zone label`);
+  });
+  out.push("// an unknown ticker renders nothing (10.2 item 15)");
+  const e1Block = out.join("\n") + "\n";
+  return { text: baseline + e1Block, e1Block, baselineCounts: drawingCounts(baseline) };
+}

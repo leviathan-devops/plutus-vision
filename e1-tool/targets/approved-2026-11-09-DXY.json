@@ -1,0 +1,14 @@
+{
+  "asset": "DXY",
+  "week": "2026-11-09",
+  "source": "The operator's verdict on the render of 2026-11-09-DXY (e1/runs/2026-11-09-DXY/render-2026-11-24-final.png), recorded in FULL_BUILD_CONTEXT.md section 3: 'DO NOT ADD ANY MORE FUCKING ZONES THESE 6 ARE CORRECT ... ZONES 3 4 AND 5 NEED REFINEMENT. 1 2 AND 6 ARE CORRECT'. Ranges are the approved render's. A REFINE zone must come out narrower; its core is the level cluster it must contain, read from that run's level list (zone 3 had no tight cluster).",
+  "matchRule": "Q-11: a card zone matches a target when its centre is within 0.05 of the target centre and its width is not larger; a REFINE target must also contain its core; only a rendered card zone matches.",
+  "targets": [
+    { "id": 1, "bottom": 102.437, "top": 102.535, "degree": "HEAVY", "verdict": "CORRECT", "core": null },
+    { "id": 2, "bottom": 102.205, "top": 102.354, "degree": "MODERATE-HEAVY", "verdict": "CORRECT", "core": null },
+    { "id": 3, "bottom": 101.700, "top": 101.840, "degree": "MODERATE-HEAVY", "verdict": "REFINE", "core": null },
+    { "id": 4, "bottom": 101.933, "top": 102.061, "degree": "MODERATE-HEAVY", "verdict": "REFINE", "core": [101.97, 102.01] },
+    { "id": 5, "bottom": 101.453, "top": 101.601, "degree": "MODERATE-HEAVY", "verdict": "REFINE", "core": [101.49, 101.53] },
+    { "id": 6, "bottom": 100.986, "top": 101.099, "degree": "MODERATE-HEAVY", "verdict": "CORRECT", "core": null }
+  ]
+}
