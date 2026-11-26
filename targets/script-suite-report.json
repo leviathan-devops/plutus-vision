@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-11-26T23:18:26.672Z",
+  "strict": true,
+  "allPassed": true,
+  "immutableLocks": {
+    "ok": true,
+    "v1Sha": "82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43",
+    "v10Sha": "431bef9368b691adabbd551088663625d596cda7827d7418a147e68b943d62ff"
+  },
+  "unitTests": {
+    "ok": true,
+    "exitCode": 0
+  },
+  "organChecks": {
+    "ok": true,
+    "results": [
+      {
+        "script": "checkAssembly.ts",
+        "ok": true
+      },
+      {
+        "script": "checkObcv.ts",
+        "ok": true
+      },
+      {
+        "script": "checkLmv.ts",
+        "ok": true
+      },
+      {
+        "script": "checkPressure.ts",
+        "ok": true
+      },
+      {
+        "script": "checkCandlePressure.ts",
+        "ok": true
+      }
+    ]
+  },
+  "benchmark": {
+    "ok": true,
+    "totalAssetWeeks": 12,
+    "unclassifiedCount": 0,
+    "directionHits": 11,
+    "priceHitsWithin3p": 12,
+    "totalE3Setups": 196,
+    "allSetupsCompliant": true,
+    "pinePath": "targets/plutus-vision-v5.3-matrix.pine",
+    "pineSha256": "d65c848ec28865469c7a1c3495c6b3b2270b76fc37b8d7b167e82e4bc5c38f7e",
+    "pineStats": {
+      "zones": 33,
+      "ulmv": 33,
+      "sd": 28,
+      "polylineSegments": 459,
+      "fableBoxes": 24,
+      "polylineHex": "#E85D04"
+    },
+    "pineLint": {
+      "ok": true,
+      "dashedCount": 0,
+      "dottedCount": 0,
+      "legacyLszCount": 0,
+      "yellowPolylineCount": 0,
+      "hasBlacksmithOrange": true,
+      "violations": []
+    }
+  },
+  "mutationKills": {
+    "total": 5,
+    "killed": 5,
+    "results": [
+      {
+        "id": "M1_OBCV_POLARITY_FLIP",
+        "killed": true,
+        "exitCode": 1
+      },
+      {
+        "id": "M2_SWEEP_BROKEN_REVERT",
+        "killed": true,
+        "exitCode": 1
+      },
+      {
+        "id": "M3_HARDCODE_001_PIP",
+        "killed": true,
+        "exitCode": 1
+      },
+      {
+        "id": "M4_INJECT_DASHED_LINE",
+        "killed": true,
+        "exitCode": 1
+      },
+      {
+        "id": "M5_RELAX_RRR_FLOOR_35",
+        "killed": true,
+        "exitCode": 1
+      }
+    ]
+  },
+  "adversarialLedger": {
+    "ok": true,
+    "rowsWritten": 12,
+    "path": "targets/deep-ct-throw-ledger.jsonl"
+  },
+  "pineboxHealth": {
+    "stationUp": true,
+    "railUp": true,
+    "engine": "pinets 0.10.0"
+  },
+  "visualReceipts": [
+    {
+      "file": "visual/pinebox-v5.3-EURUSD.png",
+      "present": true,
+      "sha16": "adc628afa15a670e"
+    },
+    {
+      "file": "visual/pinebox-v5.3-GBPUSD.png",
+      "present": true,
+      "sha16": "1203755d4ccd8a4b"
+    },
+    {
+      "file": "visual/pinebox-v5.3-DXY.png",
+      "present": true,
+      "sha16": "22aeaf6bc7fdeddc"
+    }
+  ]
+}

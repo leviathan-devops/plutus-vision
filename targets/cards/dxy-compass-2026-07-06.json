@@ -1,0 +1,179 @@
+{
+  "schema": "pv-dxy-compass/1",
+  "week_monday": "2026-07-06",
+  "cutoff_utc": "2026-07-06T08:00:00.000Z",
+  "dxy_e1_sha": "sha256:61e451b4e29fa105327c4715b1089863fc583664342053712269fc8dd799bd1d",
+  "dxy_e2_sha": "sha256:27e14b303f8e919de6f0f127f3c94097ca8afba92dd2757bb146499946c529fb",
+  "generated_at_ms": 1795735099363,
+  "macro_bias": "down",
+  "regime_state": "consolidation",
+  "energy_recovery_lock": true,
+  "day_shapes": [
+    {
+      "day": "Monday",
+      "shape": "RWL",
+      "dir": "down",
+      "clock_anchors_utc": [
+        "15:00Z",
+        "16:30Z"
+      ]
+    },
+    {
+      "day": "Tuesday",
+      "shape": "SS",
+      "dir": "range",
+      "clock_anchors_utc": [
+        "07:00Z",
+        "08:00Z"
+      ]
+    },
+    {
+      "day": "Wednesday",
+      "shape": "SS",
+      "dir": "range",
+      "clock_anchors_utc": [
+        "07:00Z",
+        "08:00Z"
+      ]
+    },
+    {
+      "day": "Thursday",
+      "shape": "SS",
+      "dir": "range",
+      "clock_anchors_utc": [
+        "07:00Z",
+        "08:00Z"
+      ]
+    },
+    {
+      "day": "Friday",
+      "shape": "BS",
+      "dir": "down",
+      "clock_anchors_utc": [
+        "12:30Z",
+        "14:00Z"
+      ]
+    }
+  ],
+  "pair_polarity": {
+    "EURUSD": -1,
+    "GBPUSD": -1
+  },
+  "pair_bias": {
+    "EURUSD": "LONG",
+    "GBPUSD": "LONG"
+  },
+  "active_e2_shape": {
+    "current_shape": "RWL",
+    "base": "RWL",
+    "direction": "down",
+    "chain": [
+      "RWL",
+      "SS",
+      "BS"
+    ],
+    "confidence": 0.75
+  },
+  "hard_walls": [
+    {
+      "id": "Z14",
+      "role": "resistance",
+      "degree": "MODERATE-HEAVY",
+      "zfp": 5,
+      "direction_from_spot": "ABOVE",
+      "distance_pips": 26.5
+    },
+    {
+      "id": "Z13",
+      "role": "resistance",
+      "degree": "MODERATE-HEAVY",
+      "zfp": 5,
+      "direction_from_spot": "ABOVE",
+      "distance_pips": 35.9
+    },
+    {
+      "id": "Z12",
+      "role": "resistance",
+      "degree": "HEAVY",
+      "zfp": 32.4,
+      "direction_from_spot": "ABOVE",
+      "distance_pips": 45.5
+    },
+    {
+      "id": "Z10",
+      "role": "resistance",
+      "degree": "MODERATE",
+      "zfp": 5,
+      "direction_from_spot": "ABOVE",
+      "distance_pips": 74
+    },
+    {
+      "id": "Z31",
+      "role": "support",
+      "degree": "HEAVY",
+      "zfp": 31.8,
+      "direction_from_spot": "BELOW",
+      "distance_pips": 141.3
+    },
+    {
+      "id": "Z32",
+      "role": "support",
+      "degree": "HEAVY",
+      "zfp": 32.4,
+      "direction_from_spot": "BELOW",
+      "distance_pips": 156.1
+    }
+  ],
+  "nearest_macro_wall_distance_pips": 141.3,
+  "sweep_clocks": [
+    {
+      "day": "Monday",
+      "session": "NY Mid",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "15:00-17:30 UTC",
+      "catalyst": "E2 RWL (down)"
+    },
+    {
+      "day": "Tuesday",
+      "session": "London Open",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "07:00-09:30 UTC",
+      "catalyst": "E2 SS (range)"
+    },
+    {
+      "day": "Wednesday",
+      "session": "London Open",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "07:00-09:30 UTC",
+      "catalyst": "E2 SS (range)"
+    },
+    {
+      "day": "Thursday",
+      "session": "London Open",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "07:00-09:30 UTC",
+      "catalyst": "E2 SS (range)"
+    },
+    {
+      "day": "Friday",
+      "session": "NY Overlap",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "12:00-15:00 UTC",
+      "catalyst": "E2 BS (down)"
+    },
+    {
+      "day": "Daily Mon-Fri",
+      "session": "NY Option Cut",
+      "clock_type": "SCHEDULED_5M",
+      "utc_window": "14:00 UTC (+/-5m)",
+      "catalyst": "FX Option Expiry Cut ($850M+ strikes)"
+    }
+  ],
+  "free_feeds": {
+    "cost_usd": 0,
+    "yield_diffs_bps": null,
+    "h10_date": null,
+    "cot_status": "UNVERIFIABLE",
+    "missing_tokens": []
+  }
+}

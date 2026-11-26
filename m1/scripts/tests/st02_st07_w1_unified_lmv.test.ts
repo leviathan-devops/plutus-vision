@@ -240,8 +240,8 @@ describe('ST-07 Pine Line-Grammar Enforcement (0 Dashed, 0 Dotted, 0 e1ShowLsz, 
 
       // Blocking #2: e1ShowIntra is OFF by default and excludes synthetic fibs / round numbers
       expect(composed.text).toMatch(/e1ShowIntra\s*=\s*input\.bool\(false/);
-      const e1iPxLine = composed.text.split('\n').find(l => l.startsWith('var e1iPx =')) ?? '';
-      expect(e1iPxLine).toBe('var e1iPx = array.from(1.09140)');
+      const e1iPxLine = (composed.text.split('\n').find(l => l.trim().startsWith('e1iPx =') || l.trim().startsWith('var e1iPx =')) ?? '').trim();
+      expect(e1iPxLine).toContain('e1iPx = array.from(1.09140)');
       expect(e1iPxLine).not.toContain('1.09100');
       expect(e1iPxLine).not.toContain('1.09000');
 

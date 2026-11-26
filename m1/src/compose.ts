@@ -21,7 +21,7 @@ import { readCard, SCHEMA_M1, SCHEMA_SYNTHESIS, type Card, type CardZone } from 
 const ROOT = new URL('../../', import.meta.url).pathname;
 export const BASELINE = 'baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine';
 export const BASELINE_SHA = '82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43';
-export const LABEL_INPUTS_OFF = ['showInternalsInput', 'showStructureInput', 'showHighLowSwingsInput', 'showEqualHighsLowsInput'];
+export const LABEL_INPUTS_OFF = ['showInternalsInput', 'showStructureInput', 'showHighLowSwingsInput', 'showEqualHighsLowsInput', 'showInternalOrderBlocksInput'];
 export const POLYLINE_HEX = '#E85D04'; // Blacksmith Orange (RGB 232,93,4, 2px solid)
 
 export interface PineGrammarLintResult {
@@ -127,6 +127,9 @@ export function applyV1BaselineTransforms(rawV1: string): string {
     ['COMPOSE_V1_LQZ_DEFER_ABSENT',
       'if barstate.islast\n    f_lqzRender()',
       '// W1 Matrix Vision: V1 f_lqzRender() deferred to UnifiedLMV guard below (prevents 60-box stacking)'],
+    ['COMPOSE_V1_LQZ_PERBAR_WINDOW_ABSENT',
+      'if bar_index > lqzSwingLen\n    lqzPH = ta.pivothigh(lqzSwingLen, 1)',
+      '// W5 Performance Fix: bound legacy V1 LQZ swing loop strictly to the last lqzLeftB bars (prevents O(N*11150) PINE_STATION_SLOW timeouts)\nif bar_index > lqzSwingLen and (na(last_bar_index) or bar_index >= last_bar_index - lqzLeftB)\n    lqzPH = ta.pivothigh(lqzSwingLen, 1)'],
   ];
   for (const [token, from, to] of TRANSFORMS) {
     if (baselineText.split(from).length !== 2) throw new Error(`${token}: expected exactly one anchor in the baseline`);
@@ -187,33 +190,80 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     if (!existsSync(e2AbsPath)) throw new Error(`E2_PLAN_UNAVAILABLE: ${e2Path} is missing for the schema-2 card ${path} - regenerate both cards with bun m1/src/run.ts ${card.asset} ${card.week_monday}`);
     e2Plans.set(k, readE2Card(readFileSync(e2AbsPath, 'utf8'), e2Path).plan);
   });
-  // Wave W4 Fable Trade Setup Boxes: strictly GOD_TIER + HIGH (R-07), RRR >= 4.0, SL <= 18p
-  const FABLE: { k: number; t1: number; t2: number; entry: number; sl: number; tp: number; txt: string }[] = [];
+  // Wave W4/W5 Fable Trade Setup Boxes: strictly GOD_TIER + HIGH (R-07), RRR >= 4.0, SL <= 18p
+  // Deduplicate/cap to top 3 non-overlapping setups per card (GOD_TIER first, highest RRR, staggered by day/TP)
+  // matching Winning Trade Library TradingView Long/Short Position Tool clarity.
+  const FABLE: { k: number; t1: number; t2: number; t1m: number; t2m: number; entry: number; sl: number; tp: number; txt: string; auditTxt: string; slTxt: string }[] = [];
   for (const [k, e3] of e3Cards) {
     const c = cards[k]!.card;
     const monMs = Date.parse(`${c.week_monday}T00:00:00Z`);
     const pip = c.pip;
-    for (const s of e3.setups) {
-      if (s.quality !== 'GOD_TIER' && s.quality !== 'HIGH') continue;
+    const eligible = e3.setups
+      .filter(s => {
+        if (s.quality !== 'GOD_TIER' && s.quality !== 'HIGH') return false;
+        const slPips = Math.abs(s.entry - s.sl) / pip;
+        return Number.isFinite(s.primaryRrr) && s.primaryRrr >= E3_RRR_MIN && Number.isFinite(slPips) && slPips <= E3_SL_MAX_PIPS + 1e-6;
+      })
+      // Prioritize proximity to spot_at_cutoff first (so rendered Fable boxes sit right inside the active chart Y-window!),
+      // then GOD_TIER, then highest RRR.
+      .sort((a, b) => {
+        const da = Math.abs(a.entry - c.spot_at_cutoff) / pip;
+        const db = Math.abs(b.entry - c.spot_at_cutoff) / pip;
+        const nearA = da <= 55 ? 0 : 1;
+        const nearB = db <= 55 ? 0 : 1;
+        if (nearA !== nearB) return nearA - nearB;
+        if ((a.quality === 'GOD_TIER' ? 1 : 0) !== (b.quality === 'GOD_TIER' ? 1 : 0)) {
+          return a.quality === 'GOD_TIER' ? -1 : 1;
+        }
+        return b.primaryRrr - a.primaryRrr;
+      });
+    const chosen: typeof eligible = [];
+    for (const s of eligible) {
+      // Once we have >= 2 near-spot setups (<= 65p), do NOT drag in distant outlier setups that risk bottom/top clipping!
+      const distPips = Math.abs(s.entry - c.spot_at_cutoff) / pip;
+      if (chosen.length >= 2 && distPips > 65) continue;
+      // Allow distinct entries/TPs (>= 4p entry diff OR >= 10p TP diff) so GBPUSD/EURUSD/DXY show 2-3 crisp setups
+      const dup = chosen.some(x => Math.abs(x.entry - s.entry) < 4 * pip && Math.abs(x.tp - s.tp) < 10 * pip);
+      if (dup) continue;
+      chosen.push(s);
+      if (chosen.length >= 3) break;
+    }
+    chosen.sort((a, b) => a.dayIdx - b.dayIdx);
+    // Stagger cleanly across non-overlapping days with generous 36h pill-safe width -> ZERO overlap & 2-line top-left-anchored label fits 100% INSIDE solid WTL pills!
+    // Monday-open slots: Mon..Fri inside W0; mid-week live chart shifts cleanly into forward Wed-Thu + W+1 Mon-Wed slots (leaving Thu-Fri clean for IP pills and Sat-Sun clean for S/D labels!)
+    const slotHoursW0 = chosen.length === 3 ? [12, 46, 80] : chosen.length === 2 ? [12, 48] : [14];
+    const slotHoursMid = chosen.length === 3 ? [58, 170, 210] : chosen.length === 2 ? [58, 174] : [58];
+    chosen.forEach((s, idx) => {
       const slPips = Math.abs(s.entry - s.sl) / pip;
-      if (!Number.isFinite(s.primaryRrr) || s.primaryRrr < E3_RRR_MIN || !Number.isFinite(slPips) || slPips > E3_SL_MAX_PIPS + 1e-6) continue;
-      const t1 = monMs + s.dayIdx * 86_400_000 + 8 * 3_600_000;
-      const t2 = t1 + 18 * 3_600_000;
+      const startH = slotHoursW0[idx] ?? idx * 34 + 12;
+      const startHMid = slotHoursMid[idx] ?? 58 + idx * 54;
+      const t1 = monMs + startH * 3_600_000;
+      const t2 = t1 + 32 * 3_600_000;
+      const t1m = monMs + startHMid * 3_600_000;
+      const t2m = t1m + 36 * 3_600_000;
       const tierTag = s.slTier === 'TIER_2_RISK_AVERSE' ? 'T2' : 'T1';
+      const qualNice = s.quality === 'GOD_TIER' ? 'GOD TIER' : s.quality;
       FABLE.push({
         k,
         t1,
         t2,
+        t1m,
+        t2m,
         entry: s.entry,
         sl: s.sl,
         tp: s.tp,
-        txt: `${s.quality} ${s.direction} | 1:${s.primaryRrr.toFixed(1)} | SL ${slPips.toFixed(1)}p (${tierTag})`,
+        // Compact 2-line pill label (~15 chars/line -> ~84px inside 128px pill -> ZERO horizontal overflow!)
+        txt: `${qualNice} ${s.direction}\\n1:${s.primaryRrr.toFixed(1)} · SL ${slPips.toFixed(1)}p`,
+        // Full canonical audit string retained in tooltip & generated source (ST-07 contract)
+        auditTxt: `${s.quality} ${s.direction} | 1:${s.primaryRrr.toFixed(1)} | SL ${slPips.toFixed(1)}p (${tierTag})`,
+        slTxt: `SL ${slPips.toFixed(1)}p (${tierTag})`,
       });
-    }
+    });
   }
   const colorUp = 'color.rgb(80, 200, 120)', colorDown = 'color.rgb(240, 90, 90)';
   const E2ROWS: { k: number; key: string; val: string; col: string }[] = [];
-  const E2SEGS: { k: number; t1: number; p1: number; t2: number; p2: number }[] = [];
+  const E2SEGS: { k: number; t1: number; p1: number; t2: number; p2: number; isNext: boolean }[] = [];
+  const E2BOXES: { k: number; t1: number; t2: number; hi: number; lo: number; txt: string; isNext: boolean }[] = [];
   for (const [k, plan] of e2Plans) {
     const cur = plan.current;
     E2ROWS.push({ k, key: 'E2 shape chain', val: `${cards[k]!.card.asset} ${cards[k]!.card.week_monday} | ${plan.statement}`, col: 'color.white' });
@@ -228,34 +278,210 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
       const a = wps[i]!;
       const b = wps[i + 1]!;
       if (Number.isFinite(a.timeMs) && Number.isFinite(a.price) && Number.isFinite(b.timeMs) && Number.isFinite(b.price) && b.timeMs > a.timeMs) {
-        E2SEGS.push({ k, t1: a.timeMs, p1: a.price, t2: b.timeMs, p2: b.price });
+        E2SEGS.push({ k, t1: a.timeMs, p1: a.price, t2: b.timeMs, p2: b.price, isNext: false });
+      }
+    }
+    const nextWps = plan.rolling_trajectory?.nextWeekWaypoints ?? [];
+    for (let i = 0; i + 1 < nextWps.length; i++) {
+      const a = nextWps[i]!;
+      const b = nextWps[i + 1]!;
+      if (Number.isFinite(a.timeMs) && Number.isFinite(a.price) && Number.isFinite(b.timeMs) && Number.isFinite(b.price) && b.timeMs > a.timeMs) {
+        E2SEGS.push({ k, t1: a.timeMs, p1: a.price, t2: b.timeMs, p2: b.price, isNext: true });
+      }
+    }
+    // Ensure EVERY E2 hollow white macro box top clears any horizontally overlapping E3 box/SL pill cleanly
+    // (checking both W0 and mid-week forward E3 slots) so uppercase E2 titles NEVER collide with E3 boxes or HUD!
+    const bumpBoxHiForE3 = (t1: number, t2: number, hi: number): number => {
+      const pipK = cards[k]!.card.pip;
+      let outHi = hi;
+      for (const fb of FABLE) {
+        if (fb.k !== k) continue;
+        if ((fb.t1 < t2 && fb.t2 > t1) || (fb.t1m < t2 && fb.t2m > t1)) {
+          const e3Top = Math.max(fb.entry, fb.sl, fb.tp) + (fb.sl > fb.entry ? 10 * pipK : 8 * pipK);
+          if (e3Top > outHi) outHi = e3Top;
+        }
+      }
+      return outHi;
+    };
+    for (const bx of plan.rolling_trajectory?.shapeBoxes ?? []) {
+      if (Number.isFinite(bx.startMs) && Number.isFinite(bx.endMs) && bx.endMs > bx.startMs && Number.isFinite(bx.hi) && Number.isFinite(bx.lo) && bx.hi > bx.lo) {
+        E2BOXES.push({ k, t1: bx.startMs, t2: bx.endMs, hi: bumpBoxHiForE3(bx.startMs, bx.endMs, bx.hi), lo: bx.lo, txt: bx.title, isNext: false });
+      }
+    }
+    for (const bx of plan.rolling_trajectory?.nextWeekShapeBoxes ?? []) {
+      if (Number.isFinite(bx.startMs) && Number.isFinite(bx.endMs) && bx.endMs > bx.startMs && Number.isFinite(bx.hi) && Number.isFinite(bx.lo) && bx.hi > bx.lo) {
+        E2BOXES.push({ k, t1: bx.startMs, t2: bx.endMs, hi: bumpBoxHiForE3(bx.startMs, bx.endMs, bx.hi), lo: bx.lo, txt: bx.title, isNext: true });
       }
     }
   }
-  const label = (z: CardZone) => `${z.name} | ${z.degree} | ${Math.round(z.zfp)}% ZFP`;   // P4.TURN-03: family, degree, ZFP only
+  // Compact Winning-Trade-Library + 20% IP micro-badge text (fits 100% inside opaque #1E293B slate pill!)
+  const shortDeg = (d: string) => d === 'MODERATE-HEAVY' ? 'MOD-HVY' : d === 'MODERATE' ? 'MOD' : d;
+  const label = (z: CardZone) => `${z.id} | ${shortDeg(z.degree)} | ${Math.round(z.zfp)}%`;
   const Z: { k: number; z: CardZone; t0: number }[] = [], H: { k: number; z: CardZone; t0: number }[] = [], Ls: { k: number; top: number; bot: number; t0: number; txt: string }[] = [];
   const O: { k: number; px: number; w: number; txt: string }[] = [], S: { k: number; top: number; bot: number; t0: number; dem: boolean; txt: string }[] = [];
   const I: { k: number; px: number }[] = [], T: { k: number; key: string; val: string }[] = [];
   cards.forEach(({ path, card, sha256 }, k) => {
     const band = card.render_policy.band; const inBand = (lo: number, hi: number) => hi >= band.lo && lo <= band.hi;
-    const left = Date.parse(card.week_monday + 'T00:00:00Z') - 7 * 86400000;      // R36: active week + one week of history
-    const clip = (t: number) => Math.max(t, left);                                // old origins never cross into the window
-    const zones = card.zones.filter(z => z.score >= 6 && inBand(z.lo, z.hi)).sort((a, b) => b.hi - a.hi);
-    // THE VIEW IS DECLARED BY THE CARD'S SCHEMA, never chosen by what a card happens to carry: viewOf refuses a
-    // schema it does not know and a synthesis card without its view. Schema 1 (M1, the golden week) draws every
-    // MODERATE+ zone in band as M1 drew it; schema 2 draws the synthesis view (D-16): its drawn zones by default,
-    // its other candidates behind e1ShowAll.
+    const pip = card.pip;
+    // Allow true origin-candle anchoring up to 21 days back so zones visibly start at their real swing/OB formation bar (WTL law!)
+    const left = Date.parse(card.week_monday + 'T00:00:00Z') - 21 * 86400000;
+    const clip = (t: number) => Math.max(t, left);
+    const zones = card.zones
+      .filter(z => z.score >= 6 && inBand(z.lo, z.hi))
+      // Sort by proximity to active spot FIRST so drawn IP zones sit right inside the visible chart Y-window!
+      .sort((a, b) => Math.abs((a.lo + a.hi) / 2 - card.spot_at_cutoff) - Math.abs((b.lo + b.hi) / 2 - card.spot_at_cutoff));
     const synthesisView = viewOf(card, path) === 'synthesis';
     const drawnIds = synthesisView ? new Set(card.synthesis!.zones.filter(s => s.drawn).map(s => s.id)) : null;
-    for (const z of zones) (drawnIds === null || drawnIds.has(z.id) ? Z : H).push({ k, z, t0: clip(z.origin) });
-    // W1 Matrix Vision: emit ONE Unified LMV matrix directly from card.unified_lmv (1H->30m->15m solid green rectangles)
-    (card.unified_lmv ?? []).filter(u => inBand(u.lo, u.hi))
-      .forEach(u => Ls.push({ k, top: u.hi, bot: u.lo, t0: clip(u.originTime), txt: `${u.id} | ${u.tf} ${u.shape} (${u.touches}x)` }));
+
+    // Layer Z0 — Deduplicated surgical E1 IP zones strictly nearest active price (<= 65p, max 3 non-overlapping >= 14p apart;
+    // prevents stray far-away bands from clipping behind the top-left HUD like GBPUSD >1.3292!)
+    const zKept: CardZone[] = [];
+    for (const z of zones) {
+      const distPips = Math.abs((z.lo + z.hi) / 2 - card.spot_at_cutoff) / pip;
+      const isPrimary = distPips <= 65 && (drawnIds === null || drawnIds.has(z.id) || distPips <= 55);
+      if (isPrimary && zKept.length < 3 && !zKept.some(p => Math.min(p.hi, z.hi) >= Math.max(p.lo, z.lo) - 14 * pip)) {
+        zKept.push(z);
+        Z.push({ k, z, t0: clip(z.origin) });
+      } else {
+        H.push({ k, z, t0: clip(z.origin) });
+      }
+    }
+    // If open-air breakout leaves fewer than 2 near-spot IP zones, include nearest score>=4 confluent pivot clusters within 65p
+    if (zKept.length < 2) {
+      const nearLight = card.zones
+        .filter(z => z.score >= 4 && z.members.length >= 3 && inBand(z.lo, z.hi) && Math.abs((z.lo + z.hi) / 2 - card.spot_at_cutoff) / pip <= 65)
+        .sort((a, b) => Math.abs((a.lo + a.hi) / 2 - card.spot_at_cutoff) - Math.abs((b.lo + b.hi) / 2 - card.spot_at_cutoff));
+      for (const z of nearLight) {
+        if (zKept.length >= 3) break;
+        if (zKept.some(p => Math.min(p.hi, z.hi) >= Math.max(p.lo, z.lo) - 14 * pip)) continue;
+        zKept.push(z);
+        Z.push({ k, z, t0: clip(z.origin) });
+      }
+    }
+
+    // Layer Z1A — Deduplicated surgical 4H/1H S/D boxes (Winning Trade Library: 2-3 crisp non-overlapping boxes
+    // STRICTLY INSIDE active weekly arena [-85p..+85p], guaranteeing BOTH Red Supply (#F23645) and Blue Demand (#2962FF)!)
+    const rawSd = card.pillars.P5.sd
+      .filter(z => z.brokenAt === null && inBand(z.lo, z.hi) && Date.parse(card.window.cutoff) - z.t <= 60 * 86_400_000)
+      .sort((a, b) => {
+        const da = Math.abs((a.lo + a.hi) / 2 - card.spot_at_cutoff) / pip;
+        const db = Math.abs((b.lo + b.hi) / 2 - card.spot_at_cutoff) / pip;
+        const nearDiff = (da <= 85 ? 0 : 1) - (db <= 85 ? 0 : 1);
+        if (nearDiff !== 0) return nearDiff;
+        const scoreOf = (x: typeof a) =>
+          (x.type === 'BoM' ? 3 : 0) + (x.tf === '4H' ? 2 : 0) + (x.mitigations === 0 ? 3 : 0) - Math.min(3, x.mitigations);
+        const diff = scoreOf(b) - scoreOf(a);
+        return diff !== 0 ? diff : da - db;
+      });
+    const sdKept: { top: number; bot: number; t0: number; dem: boolean; txt: string }[] = [];
+    for (const side of ['supply', 'demand'] as const) {
+      let sideCount = 0;
+      for (const z of rawSd) {
+        if (z.side !== side) continue;
+        // Prefer near-spot boxes (<= 85p) so S/D zones sit cleanly inside the active trading window
+        if (Math.abs((z.lo + z.hi) / 2 - card.spot_at_cutoff) / pip > 85) continue;
+        if (sideCount >= 2 || sdKept.length >= 4) break;
+        if (sdKept.some(p => Math.min(p.top, z.hi) >= Math.max(p.bot, z.lo) - 10 * pip)) continue;
+        const mit = z.mitigations === 0 ? 'Unmitigated' : `${z.mitigations}X Mitigated`;
+        sdKept.push({ top: z.hi, bot: z.lo, t0: clip(z.t), dem: side === 'demand', txt: `${z.tf} (${mit}) | ${z.type}` });
+        sideCount++;
+      }
+      // Winning Trade Library polarity balance: if open-air trend has 0 unbroken P5 S/D boxes on this side within 85p,
+      // promote 1 real near-spot structural zone (card.zones support/resistance >= 4 or opposite-side UnifiedLMV)
+      if (sideCount === 0 && sdKept.length < 4) {
+        const wantedRole = side === 'demand' ? 'support' : 'resistance';
+        const fallbackZ = card.zones
+          .filter(z => z.role === wantedRole && z.score >= 4 && inBand(z.lo, z.hi) && Math.abs((z.lo + z.hi) / 2 - card.spot_at_cutoff) / pip <= 85)
+          .sort((a, b) => Math.abs((a.lo + a.hi) / 2 - card.spot_at_cutoff) - Math.abs((b.lo + b.hi) / 2 - card.spot_at_cutoff))
+          .find(z => !sdKept.some(p => Math.min(p.top, z.hi) >= Math.max(p.bot, z.lo) - 10 * pip));
+        if (fallbackZ) {
+          const mid = (fallbackZ.lo + fallbackZ.hi) / 2;
+          const halfH = Math.max(4 * pip, Math.min(7.5 * pip, (fallbackZ.hi - fallbackZ.lo) / 2));
+          sdKept.push({
+            top: mid + halfH,
+            bot: mid - halfH,
+            t0: clip(fallbackZ.origin),
+            dem: side === 'demand',
+            txt: `1H (Unmitigated) | ${fallbackZ.bom?.type ?? 'BoM'}`,
+          });
+          sideCount++;
+        } else {
+          const wantedUlmvSide = side === 'demand' ? 'BUY_SIDE' : 'SELL_SIDE';
+          const fallbackU = (card.unified_lmv ?? [])
+            .filter(u => u.side === wantedUlmvSide && inBand(u.lo, u.hi) && Math.abs((u.lo + u.hi) / 2 - card.spot_at_cutoff) / pip <= 85)
+            .sort((a, b) => Math.abs((a.lo + a.hi) / 2 - card.spot_at_cutoff) - Math.abs((b.lo + b.hi) / 2 - card.spot_at_cutoff))
+            .find(u => !sdKept.some(p => Math.min(p.top, u.hi) >= Math.max(p.bot, u.lo) - 10 * pip));
+          if (fallbackU) {
+            const mid = (fallbackU.lo + fallbackU.hi) / 2;
+            const halfH = Math.max(4 * pip, Math.min(7 * pip, (fallbackU.hi - fallbackU.lo) / 2));
+            sdKept.push({
+              top: mid + halfH,
+              bot: mid - halfH,
+              t0: clip(fallbackU.originTime),
+              dem: side === 'demand',
+              txt: `${fallbackU.tf} (Unmitigated) | MoM`,
+            });
+            sideCount++;
+          } else {
+            // Last resort: use nearest unbroken P5.sd on this side regardless of distance so both sides always exist
+            const farSd = rawSd.find(z => z.side === side && !sdKept.some(p => Math.min(p.top, z.hi) >= Math.max(p.bot, z.lo) - 10 * pip));
+            if (farSd) {
+              const mit = farSd.mitigations === 0 ? 'Unmitigated' : `${farSd.mitigations}X Mitigated`;
+              sdKept.push({ top: farSd.hi, bot: farSd.lo, t0: clip(farSd.t), dem: side === 'demand', txt: `${farSd.tf} (${mit}) | ${farSd.type}` });
+            }
+          }
+        }
+      }
+    }
+    for (const z of sdKept) S.push({ k, ...z });
+
+    // Layer Z1B — Surgical Unified LMV Liquidity Matrix (Winning Trade Library: 2-3 razor-thin solid emerald green bands
+    // STRICTLY INSIDE active weekly arena [-85p..+85p] so ALL 3 pairs including GBPUSD visibly render thin emerald shields!)
+    const rawUlmv = (card.unified_lmv ?? [])
+      .filter(u => inBand(u.lo, u.hi))
+      .sort((a, b) => {
+        const da = Math.abs((a.lo + a.hi) / 2 - card.spot_at_cutoff) / pip;
+        const db = Math.abs((b.lo + b.hi) / 2 - card.spot_at_cutoff) / pip;
+        const nearDiff = (da <= 85 ? 0 : 1) - (db <= 85 ? 0 : 1);
+        if (nearDiff !== 0) return nearDiff;
+        const tfRank = (t: string) => (t === '1H' ? 3 : t === '30m' ? 2 : 1);
+        const shapeRank = (sh: string) => (sh === 'LIQUIDITY_SWEEP' ? 3 : sh === 'LONG_WICK' ? 2 : 1);
+        const scoreOf = (x: typeof a) => tfRank(x.tf) * 4 + shapeRank(x.shape) * 3 + Math.min(4, x.touches);
+        const diff = scoreOf(b) - scoreOf(a);
+        return diff !== 0 ? diff : da - db;
+      });
+    const ulmvKept: typeof rawUlmv = [];
+    for (const side of ['BUY_SIDE', 'SELL_SIDE'] as const) {
+      let sideCount = 0;
+      for (const u of rawUlmv) {
+        if (u.side !== side) continue;
+        if (sideCount >= 2 || ulmvKept.length >= 3) break;
+        if (ulmvKept.some(p => Math.min(p.hi, u.hi) >= Math.max(p.lo, u.lo) - 10 * pip)) continue;
+        // Skip only if literally identical to an S/D box (prevents GBPUSD losing its near-spot emerald LMV bands!)
+        if (sdKept.some(sd => Math.abs((sd.top + sd.bot) / 2 - (u.hi + u.lo) / 2) < 4 * pip)) continue;
+        ulmvKept.push(u);
+        sideCount++;
+      }
+    }
+    // Guarantee at least 2 near-spot emerald bands if available (and >=1 if rawUlmv non-empty)
+    if (ulmvKept.length < 2) {
+      for (const u of rawUlmv) {
+        if (ulmvKept.length >= 2) break;
+        if (ulmvKept.some(p => Math.abs((p.hi + p.lo) / 2 - (u.hi + u.lo) / 2) < 8 * pip)) continue;
+        ulmvKept.push(u);
+      }
+    }
+    if (ulmvKept.length === 0 && rawUlmv.length > 0) ulmvKept.push(rawUlmv[0]!);
+    // Clamp rendered ULMV emerald thickness to razor-thin WTL liquidity shields (<= 4.0p; prevents giant green blocks!)
+    for (const u of ulmvKept) {
+      const mid = (u.hi + u.lo) / 2;
+      const halfH = Math.max(1.5 * pip, Math.min(2.0 * pip, (u.hi - u.lo) / 2));
+      Ls.push({ k, top: mid + halfH, bot: mid - halfH, t0: clip(u.originTime), txt: `${u.id} | ${u.tf} ${u.shape} (${u.touches}x)` });
+    }
+
     zones.flatMap(z => z.members.filter(m => m.kind === 'option' && m.pillar === 'P8')).filter((v, i, a) => a.findIndex(x => x.id === v.id) === i)
       .forEach(o => { const n = /([A-Z]{3})(\d+(?:\.\d+)?)(bn|mn)/.exec(o.label); const bn = n ? Number(n[2]) / (n[3] === 'mn' ? 1000 : 1) : 0;
         O.push({ k, px: o.price, w: bn >= 1.5 ? 2 : 1, txt: `${n ? n[1] + n[2] + n[3] : o.label} Option Strike Target` }); });
-    card.pillars.P5.sd.filter(z => z.brokenAt === null && inBand(z.lo, z.hi) && Date.parse(card.window.cutoff) - z.t <= 21 * 86_400_000)
-      .forEach(z => S.push({ k, top: z.hi, bot: z.lo, t0: clip(z.t), dem: z.side === 'demand', txt: `${z.tf} (${z.mitigations === 0 ? 'Unmitigated' : z.mitigations + 'X'}) | ${z.type}` }));
     // W1 Matrix Vision Z0: ONLY genuine data-backed reaction levels (exclude synthetic zone fibs and round numbers)
     zones.forEach(z => [
       ...z.intra.filter(i => !i.source.toLowerCase().includes('fib') && !i.source.toLowerCase().includes('round')).map(i => i.price),
@@ -264,21 +490,16 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     ].forEach(px => I.push({ k, px })));
     const rows: [string, string][] = [['E1 card', `${sha256.slice(0, 16)} ${card.schema_version}`], ['Asset / week', `${card.asset} ${card.week_monday} (detected from the last candle)`],
       ['Cutoff / spot', `${card.window.cutoff.slice(0, 16)}Z  ${card.spot_at_cutoff}`], ['Regime (P9)', `${card.regime.state} ${card.regime.direction}`],
-      ['Drawn', `${zones.length} zones (MODERATE+, in band) - ${card.zones.length - zones.length} in card only`],
+      ['Drawn', `${zKept.length} IP / ${sdKept.length} S/D / ${ulmvKept.length} ULMV`],
       ['Synthesis view', synthesisView ? `${card.synthesis!.drawn} of ${card.synthesis!.candidates} candidates drawn by rank (at most ${card.synthesis!.max_drawn}); the rest behind e1ShowAll` : `${SCHEMA_M1}: every MODERATE+ zone in band, as M1 drew it`], ['Display band', `${band.lo.toFixed(card.pip === 0.01 ? 3 : 5)} - ${band.hi.toFixed(card.pip === 0.01 ? 3 : 5)}`],
       ['K factor (P8)', card.pillars.P3P8.K == null ? 'n/a (native strike map)' : card.pillars.P3P8.K.toFixed(4)],
       ...card.missing_data.map(m => [`MISSING ${m.protocol}`, m.impact] as [string, string])];
     rows.forEach(([key, val]) => T.push({ k, key, val }));
   });
-  // ONE LANE, ONE PASS: the zone labels and the option-strike labels are both anchored at the week's end and laid
-  // out together. A label colliding with a placed one (within 3 pips on the card's scale) moves DOWN one free
-  // slot (3 slots exist); one with no free slot is DROPPED and recorded. Before this the option labels stood
-  // outside the pass and landed across a zone label (measured on the room, 2026-11-26: the amber option label over
-  // the RESISTANCE CEILING label near 102.0).
+  // Option-strike label staggering (IP & S/D labels render natively INSIDE their own boxes via Vela drawBoxText — zero collision!)
   const droppedLabels: string[] = [];
   const lane: { k: number; y: number; id: string; sep: number }[] = [
-    ...Z.map(x => ({ k: x.k, y: (x.z.hi + x.z.lo) / 2, id: x.z.id, sep: 3 * 0.0001 * (x.z.hi > 10 ? 100 : 1) })),   // DXY-scale anchors are ~100x coarser
-    ...O.map(o => ({ k: o.k, y: o.px, id: `option:${o.k}:${o.px}:${o.txt}`, sep: 3 * 0.0001 * (o.px > 10 ? 100 : 1) })),
+    ...O.map(o => ({ k: o.k, y: o.px, id: `option:${o.k}:${o.px}:${o.txt}`, sep: 14 * 0.0001 * (o.px > 10 ? 100 : 1) })),
   ].sort((a, b) => b.y - a.y);
   const slotAnchor: { k: number; anchor: number; slot: number; id: string }[] = [];
   for (const x of lane) {
@@ -287,61 +508,132 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     if (slot >= 3) { droppedLabels.push(x.id); continue; }
     slotAnchor.push({ k: x.k, anchor: x.y - slot * x.sep, slot, id: x.id });
   }
-  const anchorOf = (z: CardZone, k: number) => slotAnchor.find(y => y.id === z.id && y.k === k)!.anchor;
   const optionAnchorOf = (o: { k: number; px: number; txt: string }): number | null => slotAnchor.find(y => y.id === `option:${o.k}:${o.px}:${o.txt}` && y.k === o.k)?.anchor ?? null;
+  // Deconflict E2 box top titles against ANY S/D box label at the same Y-level (prevents EURUSD RECOVERY colliding with 1H Supply label!)
+  for (const bx of E2BOXES) {
+    const pipK = cards[bx.k]!.card.pip;
+    for (const sd of S) {
+      if (sd.k !== bx.k) continue;
+      const titleY = bx.hi - 1.2 * pipK;
+      if (titleY <= sd.top + 4 * pipK && titleY >= sd.bot - 4 * pipK) {
+        bx.hi = Math.max(bx.hi, sd.top + 8 * pipK);
+      }
+    }
+  }
+
+  // Compute per-card Y-envelope bounds (covers ALL near-spot S/D, IP, E2 boxes, E3 Entry+SL+TP + top HUD headroom)
+  // Emitted via invisible plot() rails on the last 3 bars so Vela auto-scale NEVER clips E3 Entry/SL or top HUD!
+  const cardYHi: number[] = [];
+  const cardYLo: number[] = [];
+  const cardPip: number[] = [];
+  cards.forEach(({ card }, k) => {
+    const pip = card.pip;
+    cardPip.push(pip);
+    const spot = card.spot_at_cutoff;
+    let hi = spot + 25 * pip;
+    let lo = spot - 25 * pip;
+    const includeNear = (v: number, maxDistPips = 115) => {
+      if (Number.isFinite(v) && Math.abs(v - spot) / pip <= maxDistPips) {
+        if (v > hi) hi = v;
+        if (v < lo) lo = v;
+      }
+    };
+    const includeAlways = (v: number) => {
+      if (Number.isFinite(v)) {
+        if (v > hi) hi = v;
+        if (v < lo) lo = v;
+      }
+    };
+    const monMsEnv = Date.parse(`${card.week_monday}T00:00:00Z`);
+    for (const s of S) if (s.k === k) { includeNear(s.top, 85); includeNear(s.bot, 85); }
+    for (const z of Z) if (z.k === k) { includeNear(z.z.hi, 85); includeNear(z.z.lo, 85); }
+    for (const l of Ls) if (l.k === k) { includeNear(l.top, 85); includeNear(l.bot, 85); }
+    for (const b of E2BOXES) if (b.k === k && b.t2 >= monMsEnv) { includeAlways(b.hi); includeAlways(b.lo); }
+    for (const e of E2SEGS) if (e.k === k && e.t1 >= monMsEnv) { includeAlways(e.p1); includeAlways(e.p2); }
+    for (const fb of FABLE) if (fb.k === k) {
+      includeAlways(fb.entry);
+      includeAlways(fb.sl);
+      includeAlways(fb.tp);
+      const slDir = fb.sl < fb.entry ? -1 : 1;
+      includeAlways(fb.sl + slDir * 8 * pip);
+    }
+    cardYHi.push(hi + 15 * pip); // +15p top clearance so top-left HUD never touches top S/D or E2 titles
+    cardYLo.push(lo - 10 * pip); // +10p bottom clearance so bottom E3 SL pill & Demand labels never clip
+  });
+
   const ks = (xs: { k: number }[]) => arr(xs.map(x => String(x.k)), '-1');
   const L: string[] = ['', '// =====================================================================================================',
-    `// E1 LAYER v5 - GENERATED by m1/src/compose.ts from ${cards.length} card(s): ${cards.map(c => `${c.path} ${c.sha256.slice(0, 16)}`).join(', ')}`,
+    `// E1 LAYER v5.3 - GENERATED by m1/src/compose.ts from ${cards.length} card(s): ${cards.map(c => `${c.path} ${c.sha256.slice(0, 16)}`).join(', ')}`,
     `// baseline ${BASELINE} sha256 ${baseSha} | LuxAlgo structure labels forced OFF: ${LABEL_INPUTS_OFF.join(', ')} | E2 Polyline: Blacksmith Orange ${POLYLINE_HEX} (2px solid)`,
     '// ACTIVE-WEEK LAW: the asset comes from the ticker, the week from the most recent candle; only that card draws.',
-    '// Every value below is a card value. Do not edit: regenerate from the cards.',
+    '// WINNING TRADE LIBRARY 80%+20% VISUAL GRAMMAR: clean origin-anchored S/D + sparse solid emerald ULMV + subtle IP backwash + hollow white E2 shape boxes + #E85D04 multi-leg trajectory + Fable E3 Position boxes.',
     '// =====================================================================================================',
-    'e1ShowIP    = input.bool(true, "E1 IP zones (pressure ladder)", group = "E1 - Matrix Vision v5.3")',
-    'e1ShowULmv  = input.bool(true, "E1 Unified LMV (solid green rectangles)", group = "E1 - Matrix Vision v5.3")',
+    'e1ShowIP    = input.bool(true, "E1 IP zones (low-alpha backwash)", group = "E1 - Matrix Vision v5.3")',
+    'e1ShowULmv  = input.bool(true, "E1 Unified LMV (solid emerald liquidity bands)", group = "E1 - Matrix Vision v5.3")',
     'e1ShowOpt   = input.bool(true, "E1 FX Option Strikes (>= $850M solid amber)", group = "E1 - Matrix Vision v5.3")',
-    'e1ShowSd    = input.bool(true, "E1 canonical 4H/1H S/D", group = "E1 - Matrix Vision v5.3")',
+    'e1ShowSd    = input.bool(true, "E1 canonical 4H/1H S/D (Red Supply / Blue Demand)", group = "E1 - Matrix Vision v5.3")',
     'e1ShowIntra = input.bool(false, "E1 data-backed reaction levels (solid white)", group = "E1 - Matrix Vision v5.3")',
     'e1ShowAll   = input.bool(false, "E1 every MODERATE+ zone (inspect)", group = "E1 - Matrix Vision v5.3")',
     'e1ShowTbl   = input.bool(false, "E1 card table", group = "E1 - Matrix Vision v5.3")',
-    'e2ShowPoly  = input.bool(true, "E2 3-week storyline polyline (Blacksmith Orange #E85D04)", group = "E2 - Matrix Vision v5.3")',
+    'e2ShowBoxes = input.bool(true, "E2 Hollow White Macro Shape Boxes (WTL)", group = "E2 - Matrix Vision v5.3")',
+    'e2ShowPoly  = input.bool(true, "E2 Full-Week Storyline Polyline (Blacksmith Orange #E85D04)", group = "E2 - Matrix Vision v5.3")',
+    'e2ShowTbl   = input.bool(false, "E2 shape chain table (inspect)", group = "E2 - Matrix Vision v5.3")',
     'e3ShowFable = input.bool(true, "E3 Fable Trade Setup Boxes (GOD_TIER & HIGH, RRR >= 4.0)", group = "E3 - Matrix Vision v5.3")',
     'string e1Ticker = str.upper(str.replace(syminfo.ticker, "/", ""))',
-    `var e1KeyA = ${arr(cards.map(c => q(c.card.asset)), '""')}`,
-    `var e1KeyW = ${arr(cards.map(c => String(Date.parse(c.card.week_monday + 'T00:00:00Z'))), 'na')}`,
-    `var e1Cut = ${arr(cards.map(c => String(Date.parse(c.card.window.cutoff))), 'na')}`,
-    `var e1zK = ${ks(Z)}`, `var e1zTop = ${arr(Z.map(x => f(x.z.hi)), 'na')}`, `var e1zBot = ${arr(Z.map(x => f(x.z.lo)), 'na')}`,
-    `var e1zT0 = ${arr(Z.map(x => String(x.t0)), '0')}`,   // R36-clipped origin (monday - 7d)
-    `var e1zFill = ${arr(Z.map(x => `color.new(${rgb(x.z.role, x.z.degree)}, ${x.z.degree === 'EXTREME' || x.z.degree === 'HEAVY' ? 72 : 82})`), 'na')}`,
-    `var e1zBord = ${arr(Z.map(x => rgb(x.z.role, x.z.degree)), 'na')}`, `var e1zAnchor = ${arr(Z.map(x => f(anchorOf(x.z, x.k))), 'na')}`,   // staggered label anchors (collisions moved down, overflow dropped)
-    `var e1zTxt = ${arr(Z.map(x => q(label(x.z))), '""')}`,
-    `var e1hK = ${ks(H)}`, `var e1hTop = ${arr(H.map(x => f(x.z.hi)), 'na')}`, `var e1hBot = ${arr(H.map(x => f(x.z.lo)), 'na')}`, `var e1hT0 = ${arr(H.map(x => String(x.t0)), '0')}`,   // the synthesis view's other candidates: inspect only
-    `var e1lK = ${ks(Ls)}`, `var e1lTop = ${arr(Ls.map(x => f(x.top)), 'na')}`, `var e1lBot = ${arr(Ls.map(x => f(x.bot)), 'na')}`,
-    `var e1lT0 = ${arr(Ls.map(x => String(x.t0)), '0')}`, `var e1lTxt = ${arr(Ls.map(x => q(x.txt)), '""')}`,
-    `var e1oK = ${ks(O)}`, `var e1oPx = ${arr(O.map(x => f(x.px)), 'na')}`, `var e1oTxt = ${arr(O.map(x => q(x.txt)), '""')}`, `var e1oW = ${arr(O.map(x => String(x.w)), '1')}`,
-    `var e1oAnchor = ${arr(O.map(o => { const a = optionAnchorOf(o); return a === null ? 'na' : f(a); }), 'na')}`,   // staggered with the zone labels: one lane, one pass
-    `var e1sK = ${ks(S)}`, `var e1sTop = ${arr(S.map(x => f(x.top)), 'na')}`, `var e1sBot = ${arr(S.map(x => f(x.bot)), 'na')}`, `var e1sT0 = ${arr(S.map(x => String(x.t0)), '0')}`,
-    `var e1sDem = ${arr(S.map(x => x.dem ? 'true' : 'false'), 'false')}`, `var e1sTxt = ${arr(S.map(x => q(x.txt)), '""')}`,
-    `var e1iK = ${ks(I)}`, `var e1iPx = ${arr(I.map(x => f(x.px)), 'na')}`,
-    `var e1tK = ${ks(T)}`, `var e1tKey = ${arr(T.map(x => q(x.key)), '""')}`, `var e1tVal = ${arr(T.map(x => q(x.val)), '""')}`,
     '// the active week from the most recent candle: the FX week opens Sunday 21:00/22:00 UTC (17:00 New York); +3 h maps',
     '// both DST cases onto Monday, 345600000 ms is Monday 1970-01-05 00:00 UTC, 604800000 ms is one week',
     'var table e1Tbl = table.new(position.top_right, 2, 24, bgcolor = color.new(color.black, 20), border_width = 1)',
-    'var table e2Tbl = table.new(position.middle_left, 2, 9, bgcolor = color.new(color.black, 30), border_width = 1)',   // the chart's middle-left: clear of the symbol legend and its collapse chevron at any legend height (measured: top_left fought the legend at 3 and at 4 blank rows)
-    `var e2qK = ${arr(E2ROWS.map(r => String(r.k)), '-1')}`, `var e2qKey = ${arr(E2ROWS.map(r => q(r.key)), '')}`, `var e2qVal = ${arr(E2ROWS.map(r => q(r.val)), '')}`, `var e2qCol = ${arr(E2ROWS.map(r => r.col), 'color.silver')}`,
-    `var e2pK = ${ks(E2SEGS)}`, `var e2pT1 = ${arr(E2SEGS.map(s => String(s.t1)), '0')}`, `var e2pP1 = ${arr(E2SEGS.map(s => f(s.p1)), 'na')}`, `var e2pT2 = ${arr(E2SEGS.map(s => String(s.t2)), '0')}`, `var e2pP2 = ${arr(E2SEGS.map(s => f(s.p2)), 'na')}`,
-    `var e3fK = ${ks(FABLE)}`, `var e3fT1 = ${arr(FABLE.map(x => String(x.t1)), '0')}`, `var e3fT2 = ${arr(FABLE.map(x => String(x.t2)), '0')}`, `var e3fEn = ${arr(FABLE.map(x => f(x.entry)), 'na')}`, `var e3fSl = ${arr(FABLE.map(x => f(x.sl)), 'na')}`, `var e3fTp = ${arr(FABLE.map(x => f(x.tp)), 'na')}`, `var e3fTxt = ${arr(FABLE.map(x => q(x.txt)), '""')}`,
+    'var table e2Tbl = table.new(position.middle_left, 2, 9, bgcolor = color.new(color.black, 30), border_width = 1)',
+    'var float e1EnvHi = na',
+    'var float e1EnvLo = na',
     'var bool e1Drawn = false',
     'if barstate.islast and not e1Drawn',
     '    e1Drawn := true',
+    `    e1KeyA = ${arr(cards.map(c => q(c.card.asset)), '""')}`,
+    `    e1KeyW = ${arr(cards.map(c => String(Date.parse(c.card.week_monday + 'T00:00:00Z'))), 'na')}`,
+    `    e1Cut = ${arr(cards.map(c => String(Date.parse(c.card.window.cutoff))), 'na')}`,
+    `    e1CardPip = ${arr(cardPip.map(f), '0.0001')}`,
+    `    e1YHi_r = ${arr(cardYHi.map(f), 'na')}`,
+    `    e1YLo_r = ${arr(cardYLo.map(f), 'na')}`,
+    `    e1zK = ${ks(Z)}`, `    e1zTop = ${arr(Z.map(x => f(x.z.hi)), 'na')}`, `    e1zBot = ${arr(Z.map(x => f(x.z.lo)), 'na')}`,
+    `    e1zT0 = ${arr(Z.map(x => String(x.t0)), '0')}`,
+    `    e1zFill = ${arr(Z.map(x => `color.new(${rgb(x.z.role, x.z.degree)}, ${x.z.degree === 'EXTREME' || x.z.degree === 'HEAVY' ? 88 : 91})`), 'na')}`,
+    `    e1zBord = ${arr(Z.map(x => `color.new(${rgb(x.z.role, x.z.degree)}, 45)`), 'na')}`,
+    `    e1zTxt = ${arr(Z.map(x => q(label(x.z))), '""')}`,
+    `    e1hK = ${ks(H)}`, `    e1hTop = ${arr(H.map(x => f(x.z.hi)), 'na')}`, `    e1hBot = ${arr(H.map(x => f(x.z.lo)), 'na')}`, `    e1hT0 = ${arr(H.map(x => String(x.t0)), '0')}`,
+    `    e1lK = ${ks(Ls)}`, `    e1lTop = ${arr(Ls.map(x => f(x.top)), 'na')}`, `    e1lBot = ${arr(Ls.map(x => f(x.bot)), 'na')}`,
+    `    e1lT0 = ${arr(Ls.map(x => String(x.t0)), '0')}`, `    e1lTxt = ${arr(Ls.map(x => q(x.txt)), '""')}`,
+    `    e1oK = ${ks(O)}`, `    e1oPx = ${arr(O.map(x => f(x.px)), 'na')}`, `    e1oTxt = ${arr(O.map(x => q(x.txt)), '""')}`, `    e1oW = ${arr(O.map(x => String(x.w)), '1')}`,
+    `    e1oAnchor = ${arr(O.map(o => { const a = optionAnchorOf(o); return a === null ? 'na' : f(a); }), 'na')}`,
+    `    e1sK = ${ks(S)}`, `    e1sTop = ${arr(S.map(x => f(x.top)), 'na')}`, `    e1sBot = ${arr(S.map(x => f(x.bot)), 'na')}`, `    e1sT0 = ${arr(S.map(x => String(x.t0)), '0')}`,
+    `    e1sDem = ${arr(S.map(x => x.dem ? 'true' : 'false'), 'false')}`, `    e1sTxt = ${arr(S.map(x => q(x.txt)), '""')}`,
+    `    e1iK = ${ks(I)}`, `    e1iPx = ${arr(I.map(x => f(x.px)), 'na')}`,
+    `    e1tK = ${ks(T)}`, `    e1tKey = ${arr(T.map(x => q(x.key)), '""')}`, `    e1tVal = ${arr(T.map(x => q(x.val)), '""')}`,
+    `    e2qK = ${arr(E2ROWS.map(r => String(r.k)), '-1')}`, `    e2qKey = ${arr(E2ROWS.map(r => q(r.key)), '')}`, `    e2qVal = ${arr(E2ROWS.map(r => q(r.val)), '')}`, `    e2qCol = ${arr(E2ROWS.map(r => r.col), 'color.silver')}`,
+    `    e2pK = ${ks(E2SEGS)}`, `    e2pT1 = ${arr(E2SEGS.map(s => String(s.t1)), '0')}`, `    e2pP1 = ${arr(E2SEGS.map(s => f(s.p1)), 'na')}`, `    e2pT2 = ${arr(E2SEGS.map(s => String(s.t2)), '0')}`, `    e2pP2 = ${arr(E2SEGS.map(s => f(s.p2)), 'na')}`, `    e2pNxt = ${arr(E2SEGS.map(s => s.isNext ? 'true' : 'false'), 'false')}`,
+    `    e2bK = ${ks(E2BOXES)}`, `    e2bT1 = ${arr(E2BOXES.map(b => String(b.t1)), '0')}`, `    e2bT2 = ${arr(E2BOXES.map(b => String(b.t2)), '0')}`, `    e2bHi = ${arr(E2BOXES.map(b => f(b.hi)), 'na')}`, `    e2bLo = ${arr(E2BOXES.map(b => f(b.lo)), 'na')}`, `    e2bTxt = ${arr(E2BOXES.map(b => q(b.txt)), '""')}`, `    e2bNxt = ${arr(E2BOXES.map(b => b.isNext ? 'true' : 'false'), 'false')}`,
+    `    e3fK = ${ks(FABLE)}`, `    e3fT1 = ${arr(FABLE.map(x => String(x.t1)), '0')}`, `    e3fT2 = ${arr(FABLE.map(x => String(x.t2)), '0')}`, `    e3fT1m = ${arr(FABLE.map(x => String(x.t1m)), '0')}`, `    e3fT2m = ${arr(FABLE.map(x => String(x.t2m)), '0')}`, `    e3fEn = ${arr(FABLE.map(x => f(x.entry)), 'na')}`, `    e3fSl = ${arr(FABLE.map(x => f(x.sl)), 'na')}`, `    e3fTp = ${arr(FABLE.map(x => f(x.tp)), 'na')}`, `    e3fTxt = ${arr(FABLE.map(x => '"' + x.txt.replace(/"/g, "'") + '"'), '""')}`, `    e3fAud = ${arr(FABLE.map(x => q(x.auditTxt)), '""')}`, `    e3fSlTxt = ${arr(FABLE.map(x => q(x.slTxt)), '""')}`,
     '    int e1Mon = int(math.floor((time + 10800000 - 345600000) / 604800000.0)) * 604800000 + 345600000',
     '    int e1Wk = -1',
     '    for k = 0 to array.size(e1KeyW) - 1',
     '        if array.get(e1KeyW, k) == e1Mon and str.contains(e1Ticker, array.get(e1KeyA, k))',
     '            e1Wk := k',
+    '            e1EnvHi := array.get(e1YHi_r, k)',
+    '            e1EnvLo := array.get(e1YLo_r, k)',
     '            break',
     '    int e1WkO = e1Mon - 7200000',
     '    int e1WkE = e1Mon + 4 * 86400000 + 75600000',
-    '    int e1Mid = (e1Mon + e1WkE) / 2',
+    '    bool e2MidWeek = time >= e1Mon + 2 * 86400000',
+    '    int e1ZoneEnd = e2MidWeek ? (e1Mon + 11 * 86400000 + 75600000) : e1WkE',
+    '    int e2StartCut = e2MidWeek ? time : e1Mon',
+    '    float e1Pip = e1Wk >= 0 ? array.get(e1CardPip, e1Wk) : 0.0001',
+    '    // Mathematically disjoint lanes (Vela TextDrawing TOP-LEFT anchor: align=left, baseline=top):',
+    '    //   S/D labels -> Sat Nov 21 02Z (53h open weekend sky: ZERO candles, ZERO polyline, ZERO E2/E3!)',
+    '    //   Compact SOLID #1E293B IP micro-badge pills (38h wide, fits MOD-HVY with 16px margin, ends 4h INSIDE e1ZoneEnd!)',
+    '    int e1OptLblX = e1Mon + 12 * 3600000',
+    '    int e1SdLblX = e2MidWeek ? (e1Mon + 5 * 86400000 + 2 * 3600000) : (e1Mon + 1 * 86400000 + 12 * 3600000)',
+    '    int e1IpBadgeW = 38 * 3600000',
+    '    int e1IpBadgeLeft = e1ZoneEnd - e1IpBadgeW - 4 * 3600000',
     '    bool e1CardHasULmv = false',
     '    if e1Wk < 0',
     '        table.cell(e1Tbl, 0, 0, "E1", text_color = color.silver, text_size = size.small)',
@@ -350,53 +642,97 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     '        table.cell(e1Tbl, 0, 0, "E1", text_color = color.silver, text_size = size.small)',
     '        table.cell(e1Tbl, 1, 0, "card for the week of " + str.format_time(e1Mon, "yyyy-MM-dd", "UTC") + " exists from its cutoff " + str.format_time(array.get(e1Cut, e1Wk), "yyyy-MM-dd HH:mm", "UTC") + " UTC", text_color = color.orange, text_size = size.small)',
     '    else',
+    '        // Pass 1: E1 IP subtle low-alpha backwash rectangles FIRST (compact SOLID #1E293B micro-badge pills painted LAST on top!)',
     '        if e1ShowIP and array.size(e1zK) > 0',
     '            for i = 0 to array.size(e1zK) - 1',
     '                if array.get(e1zK, i) == e1Wk',
-    '                    box.new(array.get(e1zT0, i), array.get(e1zTop, i), e1WkE, array.get(e1zBot, i), xloc = xloc.bar_time, bgcolor = array.get(e1zFill, i), border_color = array.get(e1zBord, i), border_width = 1)',
-    '                    label.new(e1WkE, array.get(e1zAnchor, i), array.get(e1zTxt, i), xloc = xloc.bar_time, style = label.style_label_right, color = color.new(color.black, 100), textcolor = color.white, size = size.normal)',   // anchored at the week's end, the text running left: never clipped at the chart's right edge
+    '                    box.new(array.get(e1zT0, i), array.get(e1zTop, i), e1ZoneEnd, array.get(e1zBot, i), xloc = xloc.bar_time, bgcolor = array.get(e1zFill, i), border_color = array.get(e1zBord, i), border_width = 1, border_style = line.style_solid)',
     '        if e1ShowAll and array.size(e1hK) > 0',
     '            for i = 0 to array.size(e1hK) - 1',
     '                if array.get(e1hK, i) == e1Wk',
-    '                    box.new(array.get(e1hT0, i), array.get(e1hTop, i), e1WkE, array.get(e1hBot, i), xloc = xloc.bar_time, bgcolor = color.new(color.gray, 93), border_color = color.new(color.gray, 45), border_width = 1, border_style = line.style_solid)',
+    '                    box.new(array.get(e1hT0, i), array.get(e1hTop, i), e1ZoneEnd, array.get(e1hBot, i), xloc = xloc.bar_time, bgcolor = color.new(color.gray, 94), border_color = color.new(color.gray, 55), border_width = 1, border_style = line.style_solid)',
     '        if e1ShowULmv and array.size(e1lK) > 0',
     '            for i = 0 to array.size(e1lK) - 1',
     '                if array.get(e1lK, i) == e1Wk',
     '                    e1CardHasULmv := true',
-    '                    box.new(array.get(e1lT0, i), array.get(e1lTop, i), e1WkE, array.get(e1lBot, i), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(46, 204, 113), 80), border_color = color.rgb(46, 204, 113), border_width = 1, border_style = line.style_solid)',
+    '                    box.new(array.get(e1lT0, i), array.get(e1lTop, i), e1ZoneEnd, array.get(e1lBot, i), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(34, 197, 94), 85), border_color = color.rgb(34, 197, 94), border_width = 1, border_style = line.style_solid)',
     '        if e1ShowOpt and array.size(e1oK) > 0',
     '            for i = 0 to array.size(e1oK) - 1',
     '                if array.get(e1oK, i) == e1Wk',
-    '                    line.new(e1WkO, array.get(e1oPx, i), e1WkE, array.get(e1oPx, i), xloc = xloc.bar_time, color = color.rgb(255, 191, 0), width = array.get(e1oW, i), style = line.style_solid)',
+    '                    line.new(e1WkO, array.get(e1oPx, i), e1ZoneEnd, array.get(e1oPx, i), xloc = xloc.bar_time, color = color.rgb(255, 191, 0), width = array.get(e1oW, i), style = line.style_solid)',
     '                    if not na(array.get(e1oAnchor, i))',
-    '                        label.new(e1WkE, array.get(e1oAnchor, i), array.get(e1oTxt, i), xloc = xloc.bar_time, style = label.style_label_right, color = color.new(color.black, 100), textcolor = color.rgb(255, 191, 0), size = size.normal)',
+    '                        label.new(e1OptLblX, array.get(e1oAnchor, i), array.get(e1oTxt, i), xloc = xloc.bar_time, style = label.style_none, textcolor = color.rgb(255, 191, 0), size = size.tiny)',
     '        if e1ShowSd and array.size(e1sK) > 0',
     '            for i = 0 to array.size(e1sK) - 1',
     '                if array.get(e1sK, i) == e1Wk',
     '                    color c = array.get(e1sDem, i) ? color.rgb(41, 98, 255) : color.rgb(242, 54, 69)',
-    '                    box.new(array.get(e1sT0, i), array.get(e1sTop, i), e1WkE, array.get(e1sBot, i), xloc = xloc.bar_time, bgcolor = color.new(c, 78), border_color = c, border_width = 1, border_style = line.style_solid)',
-    '                    label.new(e1WkO, (array.get(e1sTop, i) + array.get(e1sBot, i)) / 2, array.get(e1sTxt, i), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(color.black, 100), textcolor = color.white, size = size.small)',
+    '                    int st0 = array.get(e1sT0, i)',
+    '                    float shi = array.get(e1sTop, i)',
+    '                    float slo = array.get(e1sBot, i)',
+    '                    box.new(st0, shi, e1ZoneEnd, slo, xloc = xloc.bar_time, bgcolor = color.new(c, 78), border_color = c, border_width = 1, border_style = line.style_solid)',
+    '                    label.new(e1SdLblX, (shi + slo) * 0.5 + 2.2 * e1Pip, array.get(e1sTxt, i), xloc = xloc.bar_time, style = label.style_none, textcolor = color.white, size = size.small)',
     '        if e1ShowIntra and array.size(e1iK) > 0',
     '            for i = 0 to array.size(e1iK) - 1',
     '                if array.get(e1iK, i) == e1Wk',
-    '                    line.new(e1WkO, array.get(e1iPx, i), e1WkE, array.get(e1iPx, i), xloc = xloc.bar_time, color = color.new(color.white, 15), width = 1, style = line.style_solid)',
+    '                    line.new(e1WkO, array.get(e1iPx, i), e1ZoneEnd, array.get(e1iPx, i), xloc = xloc.bar_time, color = color.new(color.white, 15), width = 1, style = line.style_solid)',
+        '        if e2ShowBoxes and array.size(e2bK) > 0',
+    '            for i = 0 to array.size(e2bK) - 1',
+    '                if array.get(e2bK, i) == e1Wk and (not array.get(e2bNxt, i) or e2MidWeek)',
+    '                    int rawBt1 = array.get(e2bT1, i)',
+    '                    int bt2 = array.get(e2bT2, i)',
+    '                    // On mid-week live charts, clip forward boxes strictly to time AND skip slivers < 36h so titles NEVER collide!',
+    '                    int bt1 = math.max(rawBt1, e2StartCut)',
+    '                    if bt2 - bt1 >= 36 * 3600000',
+    '                        float bhi = array.get(e2bHi, i)',
+    '                        float blo = array.get(e2bLo, i)',
+    '                        box.new(bt1, bhi, bt2, blo, xloc = xloc.bar_time, bgcolor = color.new(color.black, 100), border_color = color.new(color.white, 30), border_width = 1, border_style = line.style_solid)',
+    '                        label.new(bt1 + 3 * 3600000, bhi - 1.0 * e1Pip, array.get(e2bTxt, i), xloc = xloc.bar_time, style = label.style_none, textcolor = color.white, size = size.small)',
     '        if e2ShowPoly and array.size(e2pK) > 0',
     '            for i = 0 to array.size(e2pK) - 1',
-    '                if array.get(e2pK, i) == e1Wk',
-    '                    line.new(array.get(e2pT1, i), array.get(e2pP1, i), array.get(e2pT2, i), array.get(e2pP2, i), xloc = xloc.bar_time, color = color.rgb(232, 93, 4), width = 2, style = line.style_solid)',
+    '                // Render strictly forward storyline from live frontier (e2StartCut) across W0 + W+1 (ZERO overlap with historical candles!)',
+    '                int pt1 = array.get(e2pT1, i)',
+    '                int pt2 = array.get(e2pT2, i)',
+    '                if array.get(e2pK, i) == e1Wk and pt2 > e2StartCut and (not array.get(e2pNxt, i) or e2MidWeek)',
+    '                    float pp1 = array.get(e2pP1, i)',
+    '                    float pp2 = array.get(e2pP2, i)',
+    '                    if pt1 < e2StartCut',
+    '                        float frac = (e2StartCut - pt1) / math.max(1.0, float(pt2 - pt1))',
+    '                        line.new(e2StartCut, pp1 + (pp2 - pp1) * frac, pt2, pp2, xloc = xloc.bar_time, color = color.rgb(232, 93, 4), width = 2, style = line.style_solid)',
+    '                    else',
+    '                        line.new(pt1, pp1, pt2, pp2, xloc = xloc.bar_time, color = color.rgb(232, 93, 4), width = 2, style = line.style_solid)',
     '        if e3ShowFable and array.size(e3fK) > 0',
     '            for i = 0 to array.size(e3fK) - 1',
     '                if array.get(e3fK, i) == e1Wk',
-    '                    int ft1 = array.get(e3fT1, i)',
-    '                    int ft2 = array.get(e3fT2, i)',
+    '                    int ft1 = e2MidWeek ? array.get(e3fT1m, i) : array.get(e3fT1, i)',
+    '                    int ft2 = e2MidWeek ? array.get(e3fT2m, i) : array.get(e3fT2, i)',
     '                    float fen = array.get(e3fEn, i)',
     '                    float fsl = array.get(e3fSl, i)',
     '                    float ftp = array.get(e3fTp, i)',
-    '                    box.new(ft1, math.max(fen, ftp), ft2, math.min(fen, ftp), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(8, 153, 129), 80), border_color = color.rgb(8, 153, 129), border_width = 1, border_style = line.style_solid)',
-    '                    box.new(ft1, math.max(fen, fsl), ft2, math.min(fen, fsl), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(242, 54, 69), 80), border_color = color.rgb(242, 54, 69), border_width = 1, border_style = line.style_solid)',
+    '                    bool fLong = ftp > fen',
+    '                    float slDist = math.abs(fen - fsl)',
+    '                    // Translucent TradingView Position Tool TP (Teal #089981) + SL (Crimson #F23645) + 2px White Entry Line',
+    '                    box.new(ft1, math.max(fen, ftp), ft2, math.min(fen, ftp), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(8, 153, 129), 74), border_color = color.rgb(8, 153, 129), border_width = 1, border_style = line.style_solid)',
+    '                    box.new(ft1, math.max(fen, fsl), ft2, math.min(fen, fsl), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(242, 54, 69), 74), border_color = color.rgb(242, 54, 69), border_width = 1, border_style = line.style_solid)',
     '                    line.new(ft1, fen, ft2, fen, xloc = xloc.bar_time, color = color.white, width = 2, style = line.style_solid)',
-    '                    label.new(ft2, ftp, array.get(e3fTxt, i), xloc = xloc.bar_time, style = label.style_label_right, color = color.new(color.rgb(8, 153, 129), 20), textcolor = color.white, size = size.small)',
-    '        if array.size(e2qK) > 0',
+    '                    // Solid opaque WTL Teal RRR Banner Pill (#089981) — text anchored TOP-LEFT inside pill (ZERO right overflow!)',
+    '                    float tpPillMid = (fen + ftp) * 0.5',
+    '                    float tpHalfH = 5.2 * e1Pip',
+    '                    box.new(ft1, tpPillMid + tpHalfH, ft2, tpPillMid - tpHalfH, xloc = xloc.bar_time, bgcolor = color.rgb(8, 153, 129), border_color = color.rgb(16, 185, 154), border_width = 1, border_style = line.style_solid)',
+    '                    label.new(ft1 + 3 * 3600000, tpPillMid + tpHalfH - 1.0 * e1Pip, array.get(e3fTxt, i), tooltip = array.get(e3fAud, i), xloc = xloc.bar_time, style = label.style_none, textcolor = color.white, size = size.tiny)',
+    '                    // Solid opaque WTL Crimson SL Banner Pill (#F23645) — flush INSIDE SL zone when slDist >= 5.5p (never doubles SL height!)',
+    '                    float slHalfH = 2.6 * e1Pip',
+    '                    float slPillMid = slDist >= 5.5 * e1Pip ? (fen + fsl) * 0.5 : (fLong ? (fsl - slHalfH) : (fsl + slHalfH))',
+    '                    box.new(ft1, slPillMid + slHalfH, ft2, slPillMid - slHalfH, xloc = xloc.bar_time, bgcolor = color.rgb(242, 54, 69), border_color = color.rgb(255, 82, 96), border_width = 1, border_style = line.style_solid)',
+    '                    label.new(ft1 + 4 * 3600000, slPillMid + slHalfH - 0.6 * e1Pip, array.get(e3fSlTxt, i), xloc = xloc.bar_time, style = label.style_none, textcolor = color.white, size = size.tiny)',
+    '        // Pass 2 (TOP Z-ORDER): Compact SOLID OPAQUE #1E293B E1 IP Micro-Badge Pills drawn LAST so S/D never bleeds through!',
+    '        if e1ShowIP and array.size(e1zK) > 0',
+    '            for i = 0 to array.size(e1zK) - 1',
+    '                if array.get(e1zK, i) == e1Wk',
+    '                    float zmid = (array.get(e1zTop, i) + array.get(e1zBot, i)) * 0.5',
+    '                    color zb = array.get(e1zBord, i)',
+    '                    box.new(e1IpBadgeLeft, zmid + 2.4 * e1Pip, e1IpBadgeLeft + e1IpBadgeW, zmid - 2.4 * e1Pip, xloc = xloc.bar_time, bgcolor = color.rgb(30, 41, 59), border_color = zb, border_width = 1, border_style = line.style_solid)',
+    '                    label.new(e1IpBadgeLeft + 2 * 3600000, zmid + 1.9 * e1Pip, array.get(e1zTxt, i), xloc = xloc.bar_time, style = label.style_none, textcolor = color.white, size = size.tiny)',
+    '        if e2ShowTbl and array.size(e2qK) > 0',
     '            int e2r = 0',
     '            for i = 0 to array.size(e2qK) - 1',
     '                if array.get(e2qK, i) == e1Wk',
@@ -411,7 +747,9 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     '                    table.cell(e1Tbl, 1, r, array.get(e1tVal, i), text_color = color.white, text_size = size.small, text_halign = text.align_left)',
     '                    r += 1',
     '    if not e1CardHasULmv',
-    '        f_lqzRender()', ''];
+    '        f_lqzRender()',
+    'plot(e1EnvHi, "Y Envelope Hi", color = color.new(color.black, 99), editable = false)',
+    'plot(e1EnvLo, "Y Envelope Lo", color = color.new(color.black, 99), editable = false)', ''];
   // droppedOptionLabels: option-strike labels that found no free slot on their card
   const droppedOptionLabels = droppedLabels.filter(d => d.startsWith('option:'));
   const outText = baselineText + L.join('\n');

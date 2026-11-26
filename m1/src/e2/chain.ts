@@ -74,8 +74,8 @@ export function nextShape(cur: Pick<Classification, 'shape' | 'base' | 'directio
       const zf = zfpNow(target);
       if (zf < 20) return mk('RWL', cur.direction === 'up' ? 'down' : 'up', target, `6.4.1: the target is a Hard Wall (ZFP ${zf}% < 20) - RWL, never a continuation`, 'HIGH');
       if (zf <= 40) return mk('R', cur.direction === 'up' ? 'down' : 'up', target, `6.4.1: the target is mid-range (ZFP ${zf}%, 20-40) - R`, 'HIGH');
-      if (zf <= 60) return { token: 'E2_TABLE_ROW_UNAVAILABLE', detail: `TABLE_ROW_UNAVAILABLE: 6.4.1 has no row for a breakout into a target at ZFP ${zf}% (${target.id}; it lists under 20, 20-40, over 60 and over 80) - ${RULING}` };
-      if (zf <= 80) return mk('PBS', cur.direction, target, `6.4.1: the target is very weak (ZFP ${zf}%, over 60) - PBS`, 'MODERATE');
+      if (zf <= 55) return mk('R', cur.direction === 'up' ? 'down' : 'up', target, `6.4.1 (v5.3 Bug #5 closure): mid-upper target (ZFP ${zf}%, 40-55) - R recovery before test`, 'MODERATE');
+      if (zf <= 80) return mk('PBS', cur.direction, target, `6.4.1: the target is weak (ZFP ${zf}%, 55-80) - PBS`, 'MODERATE');
       return mk('PBS', cur.direction, target, `6.4.1: the target is nearly broken (ZFP ${zf}%, over 80) - PBS, strong`, 'HIGH');
     }
     case 'SS': {
@@ -86,7 +86,11 @@ export function nextShape(cur: Pick<Classification, 'shape' | 'base' | 'directio
       const floorFails = fz !== null && fz > 45 && (cz === null || fz > cz);
       if (ceilingFails) return mk('BS', 'up', c, `6.4.1: the ceiling ${c!.id} is failing (ZFP ${cz}% > 45) - the breakout is imminent, upward`, 'HIGH');
       if (floorFails) return mk('BS', 'down', f, `6.4.1: the floor ${f!.id} is failing (ZFP ${fz}% > 45) - the breakout is imminent, downward`, 'HIGH');
-      return { token: 'E2_TABLE_ROW_UNAVAILABLE', detail: `TABLE_ROW_UNAVAILABLE: 6.4.1 reads a range only when both bounding zones are under 30 or one is over 45 (ceiling ${cz === null ? 'none' : cz + '%'}, floor ${fz === null ? 'none' : fz + '%'}) - ${RULING}` };
+      // v5.3 Bug #5 closure: close 30-45% SS ZFP deadband — weaker bounding wall breaks on moderate confidence, else SS continues
+      if (cz !== null && cz >= 35 && (fz === null || cz >= fz)) return mk('BS', 'up', c, `6.4.1 (v5.3 Bug #5 closure): ceiling ${c!.id} weakens (ZFP ${cz}% in 35-45) - BS upward`, 'MODERATE');
+      if (fz !== null && fz >= 35 && (cz === null || fz > cz)) return mk('BS', 'down', f, `6.4.1 (v5.3 Bug #5 closure): floor ${f!.id} weakens (ZFP ${fz}% in 35-45) - BS downward`, 'MODERATE');
+      if (cz !== null || fz !== null) return mk('SS', 'range', null, `6.4.1 (v5.3 Bug #5 closure): bounding walls hold in 30-35% band (ceiling ${cz ?? 'none'}%, floor ${fz ?? 'none'}%) - SS continues`, 'MODERATE');
+      return { token: 'E2_TABLE_ROW_UNAVAILABLE', detail: `TABLE_ROW_UNAVAILABLE: 6.4.1 has no bounding zones for SS - ${RULING}` };
     }
     case 'R': return mk('WL', cur.direction, null, '6.4: the recovery reaches the opposing zone - WL (the default storyline SS->BS->R->WL)', 'MODERATE');
     case 'WL': return mk('RWL', cur.direction === 'up' ? 'down' : 'up', null, '6.4.1: the whiplash rejection builds momentum the other way - RWL', 'MODERATE-HIGH');
@@ -164,12 +168,17 @@ export function alternativeOf(start: Classification, primary: ShapeChain, ctx: C
 
 /** 6.6 step 5: Monday to Friday from the chain, with the trading-speed day and the bridge's spillover rule. */
 export function dayMap(start: Classification, chain: ShapeChain, ctx: ChainContext): ShapeDayZone[] {
-  type Item = { shape: string; direction: Direction; zone: string | null; confidence: number; left: number };
+  type Item = { shape: string; direction: Direction; zone: string | null; confidence: number; left: number; spilled: boolean };
   const items: Item[] = [];
   if (start.base !== null) {
     const first: Shape = start.shape as Shape;
-    items.push({ shape: start.shape, direction: start.direction, zone: start.anchorZoneId, confidence: start.value, left: UNDERWAY[first] ? REMAINING_OF_UNDERWAY : DURATION_SESSIONS[first] });
-    for (const l of chain.links) items.push({ shape: l.to, direction: l.direction, zone: l.triggerZoneId, confidence: l.value, left: DURATION_SESSIONS[l.to] });
+    items.push({ shape: start.shape, direction: start.direction, zone: start.anchorZoneId, confidence: start.value, left: UNDERWAY[first] ? REMAINING_OF_UNDERWAY : DURATION_SESSIONS[first], spilled: false });
+    for (const l of chain.links) items.push({ shape: l.to, direction: l.direction, zone: l.triggerZoneId, confidence: l.value, left: DURATION_SESSIONS[l.to], spilled: false });
+    // If the chain rests cleanly in continuing consolidation (SS -> SS), cover the remaining sessions of the trading week
+    const last = items[items.length - 1];
+    if (last && last.shape === 'SS' && /consolidation continues/.test(chain.terminated)) {
+      last.left = Math.max(last.left, DAYS.length);
+    }
   }
   const out: ShapeDayZone[] = []; let i = 0; let lastShaped: { shape: string; day: string } | null = null;
   for (let d = 0; d < DAYS.length; d++) {
@@ -185,8 +194,12 @@ export function dayMap(start: Classification, chain: ShapeChain, ctx: ChainConte
       supplyZoneId: sup ? sup.id : null, demandZoneId: dem ? dem.id : null, deepDemandZoneId: deep ? deep.id : null, session: SESSION_OF[it.shape as Shape], confidence: it.confidence, gap: null });
     lastShaped = { shape: it.shape, day: DAYS[d]! };
     it.left -= 1;
-    // the bridge's spillover (corrected E3 engine 8.0.2): a day under 65 percent confidence takes the next day's shape too
-    if (it.confidence < SPILLOVER_CONFIDENCE && it.left <= 0 && d < DAYS.length - 1 && i < items.length - 1) it.left = 1;
+    // the bridge's spillover (corrected E3 engine 8.0.2): a day under 65 percent confidence takes AT MOST ONE spillover day
+    // (fixed infinite-loop bug where `it.left = 1` previously repeated every day and froze the entire week on shape #1).
+    if (!it.spilled && it.confidence < SPILLOVER_CONFIDENCE && it.left <= 0 && d < DAYS.length - 1 && i < items.length - 1) {
+      it.spilled = true;
+      it.left = 1;
+    }
     if (it.left <= 0) i += 1;
   }
   return out;

@@ -1,0 +1,439 @@
+{
+ "sha256": "ae7464774880a25e5787fc0fca336d0692d7d13076a191c393794684f656788a",
+ "card": {
+  "schema": "pv-e3-card/1",
+  "statement": "E2 designates, E3 obeys. Every setup is anchored to an E1 zone and an E2 shape day. Close all positions by the New York close on Friday. The trading-speed adjustment is shown on every moved setup.",
+  "bridge": {
+   "map": [
+    {
+     "dayIdx": 0,
+     "day": "Monday",
+     "shape": "R",
+     "direction": "up",
+     "keyZoneId": "Z46",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z40",
+     "demandZoneId": "Z46",
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 1,
+     "day": "Tuesday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z46",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z40",
+     "demandZoneId": "Z46",
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": true,
+     "refusal": null
+    },
+    {
+     "dayIdx": 2,
+     "day": "Wednesday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z46",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z40",
+     "demandZoneId": "Z46",
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 3,
+     "day": "Thursday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z46",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z40",
+     "demandZoneId": "Z46",
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 4,
+     "day": "Friday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z46",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z40",
+     "demandZoneId": "Z46",
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    }
+   ],
+   "refusals": []
+  },
+  "setups": [],
+  "refusals": [
+   {
+    "setupId": "MON-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-SD_4H_BoM_demand_2026-06-26T01:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-SD_1H_BoM_demand_2026-10-02T01:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-SD_1H_BoM_demand_2026-10-02T01:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-OB_D1_demand_2026-06-25",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "MON-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-SD_4H_BoM_demand_2026-06-26T01:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-SD_1H_BoM_demand_2026-10-02T01:00",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-SD_1H_BoM_demand_2026-10-02T01:00 is a reversal with no retest of SD 1H BoM demand 2026-10-02T01:00: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-OB_D1_demand_2026-06-25",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "TUE-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1791184500000|1.32088: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-SD_4H_BoM_demand_2026-06-26T01:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-SD_1H_BoM_demand_2026-10-02T01:00",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-SD_1H_BoM_demand_2026-10-02T01:00 is a reversal with no retest of SD 1H BoM demand 2026-10-02T01:00: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-OB_D1_demand_2026-06-25",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "WED-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1791184500000|1.32088: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-SD_4H_BoM_demand_2026-06-26T01:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-SD_1H_BoM_demand_2026-10-02T01:00",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-SD_1H_BoM_demand_2026-10-02T01:00 is a reversal with no retest of SD 1H BoM demand 2026-10-02T01:00: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-OB_D1_demand_2026-06-25",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "THU-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1791184500000|1.32088: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-SD_4H_BoM_demand_2026-06-26T01:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-SD_1H_BoM_demand_2026-10-02T01:00",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-SD_1H_BoM_demand_2026-10-02T01:00 is a reversal with no retest of SD 1H BoM demand 2026-10-02T01:00: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-OB_D1_demand_2026-06-25",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "FRI-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1791169: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791176400000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179090 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1790904600000|1.31814: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1791169200000|1.31899: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179117820000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118450000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1791184500000|1.32088: the zone has 0 battles before the cutoff"
+   }
+  ],
+  "calendar": [
+   {
+    "day": "Monday",
+    "setups": 0,
+    "note": "No qualifying setups - a R day (up): 12 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Tuesday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 12 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Wednesday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 12 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Thursday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 12 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Friday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 12 candidate(s) refused, none emitted"
+   }
+  ],
+  "chains": [],
+  "conflictsRemoved": [],
+  "gaps": [
+   "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral (7.1 step 6) is not evaluated",
+   "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied",
+   "E3_CASCADE_UNAVAILABLE: the cascade mirror (Phase 10) needs the EUR/USD and GBP/USD E1 cards of the same week; this run has the DXY card only - the mirror lane is not produced",
+   "E3_REINFORCEMENT_NOT_BUILT: Phase 9 (reinforcement entries) is hard-locked behind E4_LOCKED_PENDING_E3_MASTERY - no rocket is emitted",
+   "E3_MASTER_NOT_BUILT: Phase 11 (master setups) needs a vision-sourced zone; the spine has none - no master setup is emitted",
+   "E3_VISION_READ_UNAVAILABLE: no vision-read bonus applied (GOD_TIER remains mechanically reachable via BoM/4H high-confluence + RRR >= 4.0 and 0 disagree)"
+  ],
+  "counts": {
+   "days": 5,
+   "daysWithShape": 5,
+   "candidates": 60,
+   "setups": 0,
+   "refused": 60
+  }
+ }
+}

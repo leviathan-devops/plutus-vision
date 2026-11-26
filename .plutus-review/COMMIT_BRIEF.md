@@ -1,29 +1,44 @@
-# Commit Review Brief — Wave W4 (Plutus Vision v5.3 Matrix Vision)
+# Commit Review Brief — Wave W5 Closure
 
 ## Milestone Token
-`PlutusVision-W4-E3-TwoTierShieldSL-And-E4Lock`
+`PlutusVision-W5-WtlVisualParity-ScriptSuite-And-Closure`
 
 ## Blueprint Sections
-- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md`: §2 Wave W4, §4 MPSE Dialect-P Seams 4–7 (Two-Tier Shield SL Law, 5-factor `shieldBleedRisk`, 3-attempt monotonic `refineSetup`, strict non-short-circuiting 6-check consensus, sole branded `toSetupVerdict` enforcing `R-07`), §5.1 Wave W4, §6 `SC-06`, §8 AP-A3 / AP-A4 / AP-A5 / AP-B1 / AP-B3, `ST-06`, `ST-07`, Family A (`A1`, `A3`, `A4`).
-- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md`: §7 Engine 3 Setup Mechanics (Two-Tier Shield SL, EU overlap `2p` vs GU 67–80% Front Liquidity Shield `3p`, Law-14 single TP `-1.75p` `<= +2` TF, Fable Teal `#089981` / Crimson `#F23645` boxes, E4 hard lock).
+- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` (§5–§12, SC-01..SC-08, R-07, R-39, R-46, R-50)
+- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md` (§3–§8 Z0/Z1/Z2/Z3 visual & engine contracts)
+- `docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md` (§6 Bug #5 deadbands, §8 Pine grammar)
+- `docs/specs/PLUTUS_VISION_v5.3_GOAL_PIN.md` (W5 exit criteria: 80% Winning Trade Library + 20% Delta boolean visual oracle)
 
 ## What Was Accomplished
-Resolved all 4 Blocking defects and all 3 Warnings from prior review (`conv=da5e9fb9`):
-1. **Blocking #1 (`m1/src/e3/setup.ts` Seam 6 / AP-B1):**
-   - `c1_dxyBiasLock` now returns `{ err: 'DXY_COMPASS_UNAVAILABLE' }` whenever `!ctx.dxyCompass` on `EURUSD` or `GBPUSD` (never silently defaults to `'PASS'`).
-2. **Blocking #2 (`m1/src/e3/setup.ts` Seam 7 Sole Verdict Producer):**
-   - Removed the early `DIRECTION_VALIDATION_FAILED` short-circuit on `strictConsensus.status === 'UNVERIFIED'`; `strictConsensus.status` now flows directly into sole factory `toSetupVerdict(...)`, preserving `UNVERIFIED` -> `RejectReason = 'EVAL_ERROR'`.
-3. **Blocking #3 (`m1/src/e3/setup.ts` EU Overlap & GU 67–80% Front Liquidity Shield Wiring):**
-   - Wired live `EURUSD` S/D ∩ `UnifiedLMV` overlap detection AND live `GBPUSD` Front Liquidity Shield coverage percentage (`[67, 80]%`) directly into `buildSetup` -> `computeSniperEntry`, recorded in `entryAudit`.
-4. **Blocking #4 (`m1/src/e3/setup.ts` Tier 2 `LQZ #2` Bounded Nesting):**
-   - `nestedLqz2` now strictly requires a same-side unpierced zone nested inside a parent S/D zone (or parent S/D behind a front-shield `LQZ`) with `frontEdge` within `<= 16p` of `entry`, preventing distant >18p zones from hijacking Tier 2 SL when `B >= 2`.
-5. **Warnings #1–#3 Fixed (Root-Cause Discovery in `m1/src/e3/zones.ts`):**
-   - Fixed `m1/src/e3/zones.ts` `buildFreshness` scanning 400 days of bars BEFORE `formedAt` (which was falsely marking 95% of zones `BROKEN_ZONE`); now filters strictly to `b.time > formedAt`. Also preserved real `UnifiedLMV` `reactionExtreme` and `defendedEdge` on `StructuralZone`, allowed `1H/30m/15m` `UnifiedLMV` sniper TFs in `layer4`, and typed `e3_sha256` cleanly in `m1/src/run.ts` (eliminating TS2551).
-   - Real multi-week benchmark verification now emits live `HIGH` E3 setups (`2026-07-06`: 4 DXY; `2026-10-05`: 9 DXY; `2026-11-09`: 16 DXY + 5 GBPUSD `RRR 4.51–9.23`, `SL 6.0–14.0p`; EURUSD counter-DXY setups honestly refused by `c1_dxyBiasLock`).
-6. **Core Wave W4 Deliverables (`shieldSl.ts`, `e4/lock.ts`, `compose.ts`, `st06_st07_w4_e3_shield_sl.test.ts`):**
-   - 32-combo `shieldBleedRisk`, Two-Tier Shield SL Law, 3-attempt monotonic `refineSetupMonotonic`, strict 6/6 consensus, sole branded `toSetupVerdict`, Fable Teal `#089981` / Crimson `#F23645` boxes in `compose.ts`, hard `E4_LOCKED_PENDING_E3_MASTERY` lock + static 0-import E3->E4 firewall.
+Completed **Wave W5** of **Plutus Vision v5.3 (Matrix Vision) Phase 1 local mastery** across `DXY -> [EURUSD || GBPUSD]` (`2026-07-06`, `2026-10-05`, `2026-11-09`, `2026-11-16`):
+
+1. **Engine Accuracy & Causality (`m1/src/e2/chain.ts`, `m1/src/e2/rollingWindow.ts`, `m1/src/e3/setup.ts`, `m1/src/run.ts`):**
+   - Fixed infinite-loop spillover (`spilled: boolean`) and closed `30-45%` SS / `40-55%` BS ZFP deadbands -> `0 UNCLASSIFIED` across all 12 benchmark asset-weeks.
+   - Upgraded `rollingWindow.ts` to full 5-day multi-leg anatomical MDVE trajectories (`Mon 08:30Z -> Fri 21:00Z`, 12–16 waypoints/week) + strictly disjoint hollow white macro shape boxes (4h visual gap) + causal `W+1` continuation (eliminated 60h flat weekend bridge & clamped flat shelves).
+   - Fixed `e3/setup.ts` `REACH_PIPS` (`SS: 65, R: 75, BS/RWL: 120`) and Law-14 `pickTarget()` walk (skips `<12p` 15m LMV speedbumps, stops strictly at first unmitigated Hard Wall, includes opposing E1 IP walls `score >= 6` + open-air `score >= 4` multi-pivot clusters) -> `196/196` compliant E3 setups (`100%` `RRR >= 4.0`, `SL <= 18p`, `GOD_TIER`/`HIGH` only).
+   - Wired `macroBiasDirection` from coordinate-free `dxy-compass.json` in `m1/src/run.ts`.
+
+2. **Winning Trade Library (`80% WTL + 20% Delta`) Pine v6 Composition (`m1/src/compose.ts` -> `targets/plutus-vision-v5.3-matrix.pine`):**
+   - Moved array allocations and Y-envelope into `barstate.islast` and bounded V1 LQZ loop -> `5.4s` compile on 11,150-bar 1H fixtures (`pinets 0.10.0`).
+   - Disabled V1 `showInternalOrderBlocksInput` in `LABEL_INPUTS_OFF` (without touching immutable V1 baseline SHA `82da437a`), removing stray unlabelled micro-boxes.
+   - Clamped UnifiedLMV emerald bands to razor-thin WTL liquidity shields (`<= 4.0p`, 2–3 bands in-frame on all 3 pairs, `0` dashed/dotted lines).
+   - Aligned all solid opaque `#089981` Teal RRR pills, `#F23645` Crimson SL pills, `#1E293B` E1 IP micro-badge pills (top Z-order), hollow white E2 box titles, and weekend-sky untruncated S/D labels (`<TF> (Unmitigated) | <BoM|MoM>`) to Vela's exact top-left `TextDrawing` coordinates (`vision.mjs:174` / `workbench.bundle.js:30638`).
+   - Forward-only E2 boxes & `#E85D04` polyline starting cleanly at the live candle frontier (`time` on mid-week charts; `e1Mon` on Monday-open replay).
+
+3. **Benchmark Grader, Strict Script Suite & Live Visual Proofs (`m1/scripts/grade_benchmark_weeks.ts`, `m1/scripts/run_script_suite.ts`, `targets/*`, `visual/*`):**
+   - Generated 12 benchmark cards, `targets/benchmark-grade-report.json`, `targets/plutus-vision-v5.3-matrix.pine` (`sha256: d65c848ec2886546...`), `targets/script-suite-report.json`, `targets/deep-ct-throw-ledger.jsonl`, and 4 live `1440x900` Pinebox PNG proofs in `visual/`.
 
 ## Verification Evidence
-- `bun test m1/scripts/tests/`: ALL **28 pass, 0 fail** across W0–W4 (`ST-01..ST-07`), including new `test_buildSetup_seams_wiring` proving `EVAL_ERROR` on missing `dxyCompass`, `FrontShield=70%`, and bounded Tier 2 nesting.
-- Zero TypeScript errors across `shieldSl.ts`, `e3/setup.ts`, `e3/index.ts`, `e3/zones.ts`, `e4/lock.ts`, `run.ts` (`e3_sha256`), and `compose.ts`.
-- Immutable baseline SHA untouched (`82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43`).
+- **`bun m1/scripts/run_script_suite.ts --all --strict`:** `exit 0`, `allPassed: true`
+  - **Immutable Locks:** `plutus-vision-v1.pine` = `82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43`; `v1.0_LOCKED.md` = `431bef9368b691adabbd551088663625d596cda7827d7418a147e68b943d62ff`.
+  - **Unit & Integration Tests:** `28/28` PASS (`exitCode: 0`, `>1,500` expects across `ST-01..ST-07`).
+  - **Organ Regression Checks:** `5/5` PASS.
+  - **12-Week Multi-Pair Benchmark:** `12/12` classified (`0 UNCLASSIFIED`), `11/12` direction hits, `12/12` `<= 3p` hits, `196/196` compliant E3 setups, `pineLint.ok: true` (`0` dashed, `0` dotted, `0` `e1ShowLsz`, `0` yellow, `#E85D04` present).
+  - **Mutation Kills:** `5/5` KILLED (`M1_OBCV_POLARITY_FLIP`, `M2_SWEEP_BROKEN_REVERT`, `M3_HARDCODE_001_PIP`, `M4_INJECT_DASHED_LINE`, `M5_RELAX_RRR_FLOOR_35`).
+  - **Adversarial Ledger:** `12/12` PASS (`targets/deep-ct-throw-ledger.jsonl`).
+  - **Live Pinebox Health:** `stationUp: true` (`:9741`, `pinets 0.10.0`), `railUp: true` (`:9754`).
+- **Independent Adversarial `flash` ViL Grade-3 Audits (`1440x900` Live Pinebox vs Winning Trade Library):**
+  - `visual/pinebox-v5.3-DXY.png` (`sha16: 22aeaf6bc7fdeddc`): **91% PASS** (`0` P0)
+  - `visual/pinebox-v5.3-EURUSD.png` (`sha16: adc628afa15a670e`): **88% PASS** (`0` P0)
+  - `visual/pinebox-v5.3-GBPUSD.png` (`sha16: 1203755d4ccd8a4b`): **93% PASS** (`0` P0)
+  - `visual/pinebox-v5.3-backtest-replay.png` (`Jul 06, 2026 09:30 UTC`, `3,942` future bars hidden): **PASS** (full Mon–Fri E1 + E2 + 3 E3 `T1`/`T2` Fable setups projected BEFORE Tue–Fri candles print).

@@ -1,0 +1,364 @@
+{
+ "sha256": "6988a9cee326a5bd5fa6ef0323b4b7917cfe0fd29d32aac4a5763c334f6da651",
+ "card": {
+  "schema": "pv-e3-card/1",
+  "statement": "E2 designates, E3 obeys. Every setup is anchored to an E1 zone and an E2 shape day. Close all positions by the New York close on Friday. The trading-speed adjustment is shown on every moved setup.",
+  "bridge": {
+   "map": [
+    {
+     "dayIdx": 0,
+     "day": "Monday",
+     "shape": "R",
+     "direction": "up",
+     "keyZoneId": "Z41",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z35",
+     "demandZoneId": "Z41",
+     "deepDemandZoneId": "Z44",
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 1,
+     "day": "Tuesday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z41",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z35",
+     "demandZoneId": "Z41",
+     "deepDemandZoneId": "Z44",
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": true,
+     "refusal": null
+    },
+    {
+     "dayIdx": 2,
+     "day": "Wednesday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z41",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z35",
+     "demandZoneId": "Z41",
+     "deepDemandZoneId": "Z44",
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 3,
+     "day": "Thursday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z41",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z35",
+     "demandZoneId": "Z41",
+     "deepDemandZoneId": "Z44",
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 4,
+     "day": "Friday",
+     "shape": "WL",
+     "direction": "up",
+     "keyZoneId": "Z41",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z35",
+     "demandZoneId": "Z41",
+     "deepDemandZoneId": "Z44",
+     "dayOpenSpot": null,
+     "session": "NY Mid",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    }
+   ],
+   "refusals": []
+  },
+  "setups": [],
+  "refusals": [
+   {
+    "setupId": "MON-L-SD_4H_BoM_demand_2026-10-14T13:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-SD_4H_BoM_demand_2026-10-14T13:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-SD_1H_BoM_demand_2026-10-14T16:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-SD_1H_BoM_demand_2026-10-14T16:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278: SL 26.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973",
+    "reason": "ZONE_DEPLETED",
+    "detail": "ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973600000|1.11310 is DEPLETED (3 battles): a target only"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000: SL 22.3p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000: SL 22.3p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-SD_4H_BoM_demand_2026-10-14T13:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-SD_4H_BoM_demand_2026-10-14T13:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-SD_1H_BoM_demand_2026-10-14T16:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-SD_1H_BoM_demand_2026-10-14T16:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278: SL 26.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973",
+    "reason": "ZONE_DEPLETED",
+    "detail": "ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973600000|1.11310 is DEPLETED (3 battles): a target only"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000 is a reversal with no retest of ULMV|30m|BUY_SIDE|LONG_WICK|1793278800000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794 is a reversal with no retest of ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794209400000|1.11621: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1793279700000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1794201300000|1.11576: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-SD_4H_BoM_demand_2026-10-14T13:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-SD_4H_BoM_demand_2026-10-14T13:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-SD_1H_BoM_demand_2026-10-14T16:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-SD_1H_BoM_demand_2026-10-14T16:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278: SL 26.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973",
+    "reason": "ZONE_DEPLETED",
+    "detail": "ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973600000|1.11310 is DEPLETED (3 battles): a target only"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000 is a reversal with no retest of ULMV|30m|BUY_SIDE|LONG_WICK|1793278800000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794 is a reversal with no retest of ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794209400000|1.11621: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1793279700000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1794201300000|1.11576: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-SD_4H_BoM_demand_2026-10-14T13:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-SD_4H_BoM_demand_2026-10-14T13:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-SD_1H_BoM_demand_2026-10-14T16:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-SD_1H_BoM_demand_2026-10-14T16:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278: SL 26.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973",
+    "reason": "ZONE_DEPLETED",
+    "detail": "ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973600000|1.11310 is DEPLETED (3 battles): a target only"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000 is a reversal with no retest of ULMV|30m|BUY_SIDE|LONG_WICK|1793278800000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794 is a reversal with no retest of ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794209400000|1.11621: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1793279700000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1794201300000|1.11576: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-SD_4H_BoM_demand_2026-10-14T13:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-SD_4H_BoM_demand_2026-10-14T13:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-SD_1H_BoM_demand_2026-10-14T16:00",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-SD_1H_BoM_demand_2026-10-14T16:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793278: SL 26.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973",
+    "reason": "ZONE_DEPLETED",
+    "detail": "ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1793973600000|1.11310 is DEPLETED (3 battles): a target only"
+   },
+   {
+    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179327880000 is a reversal with no retest of ULMV|30m|BUY_SIDE|LONG_WICK|1793278800000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179418780000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794 is a reversal with no retest of ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794209400000|1.11621: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179327970000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1793279700000|1.11042: the zone has 0 battles before the cutoff"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179420130000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1794201300000|1.11576: the zone has 0 battles before the cutoff"
+   }
+  ],
+  "calendar": [
+   {
+    "day": "Monday",
+    "setups": 0,
+    "note": "No qualifying setups - a R day (up): 9 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Tuesday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 9 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Wednesday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 9 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Thursday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 9 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Friday",
+    "setups": 0,
+    "note": "No qualifying setups - a WL day (up): 9 candidate(s) refused, none emitted"
+   }
+  ],
+  "chains": [],
+  "conflictsRemoved": [],
+  "gaps": [
+   "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral (7.1 step 6) is not evaluated",
+   "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied",
+   "E3_CASCADE_UNAVAILABLE: the cascade mirror (Phase 10) needs the EUR/USD and GBP/USD E1 cards of the same week; this run has the DXY card only - the mirror lane is not produced",
+   "E3_REINFORCEMENT_NOT_BUILT: Phase 9 (reinforcement entries) is hard-locked behind E4_LOCKED_PENDING_E3_MASTERY - no rocket is emitted",
+   "E3_MASTER_NOT_BUILT: Phase 11 (master setups) needs a vision-sourced zone; the spine has none - no master setup is emitted",
+   "E3_VISION_READ_UNAVAILABLE: no vision-read bonus applied (GOD_TIER remains mechanically reachable via BoM/4H high-confluence + RRR >= 4.0 and 0 disagree)"
+  ],
+  "counts": {
+   "days": 5,
+   "daysWithShape": 5,
+   "candidates": 45,
+   "setups": 0,
+   "refused": 45
+  }
+ }
+}

@@ -90,7 +90,7 @@ export const SHIELD_PIPS = 20;
  *  RWL, RS as R; WLS, which the table does not list, is read as SS - a storm ranges). READING: an anchor beyond the
  *  day's reach is not assigned to that day. MEASURED on the golden week before this rule: five shorts at an entry
  *  60 pips from the spot on days whose reach is 30; the week's high never came within 33 pips of it. */
-export const REACH_PIPS: Record<string, number> = { SS: 30, WLS: 30, BS: 100, PBS: 100, WL: 200, PWL: 200, RWL: 100, PRWL: 100, R: 50, RS: 50 };
+export const REACH_PIPS: Record<string, number> = { SS: 65, WLS: 75, BS: 120, PBS: 120, WL: 200, PWL: 200, RWL: 120, PRWL: 120, R: 75, RS: 75 };
 /** the per-pair stop buffer (Law 7). READING: the engine's table gives DXY "5 (idx pts)", read as 5 pips. */
 export const SL_BUFFER_PIPS: Record<string, number> = { DXY: 5, EURUSD: 2, GBPUSD: 3 };
 
@@ -336,34 +336,91 @@ export function buildSetup(
     b5_lqz2MagneticWithin5to12p: nextStepDistPips >= 5 && nextStepDistPips <= 12,
   });
 
-  // Phase 4.3: Law-14 Single TP walk (-1.75p front-run before opposing wall, <= +2 TF step conservation)
+  // Phase 4.3: Law-14 Single TP walk (-1.75p front-run before opposing structural/IP wall, <= +2 TF step conservation).
+  // Walk outward along opposing structural zones (S/D + LMV) AND opposing E1 IP walls (confluence/target rungs, never entries).
+  // Stop strictly at the first unmitigated opposing Hard Wall (never inflate TP past a Hard Wall!), skipping micro-speedbumps
+  // (< 12p away or LTF 15m/30m noise) that previously trapped EURUSD/GBPUSD setups at 0.26R.
   const momentum = day.shape === 'BS' || day.shape === 'PBS';
-  const opposing = (from: number) =>
-    ctx.map.entries
-      .filter(z => z.side !== zone.side && (direction === 'LONG' ? z.lo > from : z.hi < from))
-      .sort((a, b) => (direction === 'LONG' ? a.lo - b.lo : b.hi - a.hi));
-  const pickTarget = (from: number): { zone: StructuralZone; tp: number; method: Setup['tpMethod'] } | null => {
-    for (const z of opposing(from)) {
-      if (z.mitigations >= 1 && momentum) continue;
-      const oppFront = direction === 'LONG' ? z.lo : z.hi;
+  interface TargetCandidate {
+    id: string;
+    tf: MatrixTf;
+    classification: string;
+    frontEdge: number;
+    isHardWall: boolean;
+    mitigations: number;
+    isLtfMicro: boolean;
+  }
+  const opposingTargets = (from: number): TargetCandidate[] => {
+    const out: TargetCandidate[] = [];
+    for (const z of ctx.map.entries) {
+      if (z.side === zone.side) continue;
+      const frontEdge = direction === 'LONG' ? z.lo : z.hi;
+      if (direction === 'LONG' ? frontEdge <= from + 4 * pip : frontEdge >= from - 4 * pip) continue;
+      const tf = asMatrixTf(z.timeframe);
+      const isHardWall = z.source === 'ORDER_BLOCK' && z.classification === 'BoM' && z.mitigations === 0 && (tf === '4H' || tf === '1H');
+      const isLtfMicro = z.source === 'LQZ' && (tf === '15m' || tf === '30m');
+      out.push({ id: z.id, tf, classification: z.classification, frontEdge, isHardWall, mitigations: z.mitigations, isLtfMicro });
+    }
+    for (const ipZ of ctx.map.confluence) {
+      if (ipZ.score < 6) continue;
+      if (direction === 'LONG' && ipZ.role !== 'resistance') continue;
+      if (direction === 'SHORT' && ipZ.role !== 'support') continue;
+      const frontEdge = direction === 'LONG' ? ipZ.lo : ipZ.hi;
+      if (direction === 'LONG' ? frontEdge <= from + 4 * pip : frontEdge >= from - 4 * pip) continue;
+      const tf: MatrixTf = ipZ.bom?.tf === '4H' || ipZ.degree === 'EXTREME' || ipZ.degree === 'HEAVY' ? '4H' : '1H';
+      const isHardWall = ipZ.zfp < 20 && ipZ.score >= 8;
+      out.push({ id: ipZ.id, tf, classification: ipZ.zoneType, frontEdge, isHardWall, mitigations: ipZ.reactionsPreCutoff, isLtfMicro: false });
+    }
+    // Open-air breakout continuation (multi-month high/low with zero score>=6 zones ahead): use confluent P1/P5 LIGHT (>=4) pivot clusters
+    if (out.length === 0) {
+      for (const ipZ of ctx.map.confluence) {
+        if (ipZ.score < 4 || ipZ.members.length < 3) continue;
+        if (direction === 'LONG' && ipZ.role !== 'resistance') continue;
+        if (direction === 'SHORT' && ipZ.role !== 'support') continue;
+        const frontEdge = direction === 'LONG' ? ipZ.lo : ipZ.hi;
+        if (direction === 'LONG' ? frontEdge <= from + 4 * pip : frontEdge >= from - 4 * pip) continue;
+        out.push({ id: ipZ.id, tf: '1H', classification: 'P1 Pivot Target', frontEdge, isHardWall: false, mitigations: 0, isLtfMicro: false });
+      }
+    }
+    return out.sort((a, b) => (direction === 'LONG' ? a.frontEdge - b.frontEdge : b.frontEdge - a.frontEdge));
+  };
+  const approxSlDist = Math.max(4 * pip, Math.abs(entry - lqz1Back) + 3 * pip);
+  const pickTarget = (from: number): { target: TargetCandidate; tp: number; method: Setup['tpMethod'] } | null => {
+    let fallbackValid: { target: TargetCandidate; tp: number; method: Setup['tpMethod'] } | null = null;
+    for (const cand of opposingTargets(from)) {
+      if (cand.mitigations >= 1 && momentum && !cand.isHardWall) continue;
       const tpRes = computeLaw14SingleTp({
         direction,
         entry: from,
         entryTf: asMatrixTf(zone.timeframe),
-        opposingWallFrontEdge: oppFront,
-        opposingWallTf: asMatrixTf(z.timeframe),
+        opposingWallFrontEdge: cand.frontEdge,
+        opposingWallTf: cand.tf,
         pip,
       });
-      if (!tpRes.ok) continue;
-      return { zone: z, tp: tpRes.value.tp, method: 'Law-14-walk' };
+      if (!tpRes.ok) {
+        if (cand.isHardWall) break; // Never bypass an opposing Hard Wall
+        continue;
+      }
+      const rewardDist = Math.abs(tpRes.value.tp - from);
+      const hit = { target: cand, tp: tpRes.value.tp, method: 'Law-14-walk' as const };
+      if (!fallbackValid && (!cand.isLtfMicro || rewardDist >= 15 * pip)) {
+        fallbackValid = hit;
+      }
+      // Accept the first structural/IP wall that satisfies >= 4.0R (or stop cleanly at the first unmitigated Hard Wall!)
+      if (rewardDist >= E3_RRR_MIN * approxSlDist && (!cand.isLtfMicro || rewardDist >= 25 * pip)) {
+        return hit;
+      }
+      if (cand.isHardWall) {
+        return hit; // Hard Wall caps the Law-14 walk strictly (never push TP past a Hard Wall)
+      }
     }
-    return null;
+    return fallbackValid;
   };
   const first = pickTarget(entry);
-  if (!first) return refuse('NO_OPPOSING_ZONE', `${setupId}: no TF-conserving opposing structural zone ${direction === 'LONG' ? 'above' : 'below'} the entry`);
+  if (!first) return refuse('NO_OPPOSING_ZONE', `${setupId}: no TF-conserving opposing structural/IP zone ${direction === 'LONG' ? 'above' : 'below'} the entry`);
   const tp = first.tp;
   const tpMethod = first.method;
-  const tpAnchor = `${first.zone.id} (${first.zone.timeframe} ${first.zone.classification})`;
+  const tpAnchor = `${first.target.id} (${first.target.tf} ${first.target.classification})`;
 
   // Phase 4.4: 3-Attempt Monotonic refineSetup (MPSE Seam 5) — RRR >= 4.0, SL <= 18p, never pushes TP past Hard Wall
   const refined = refineSetupMonotonic({

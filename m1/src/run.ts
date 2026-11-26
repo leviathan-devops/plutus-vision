@@ -121,10 +121,10 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
   const days = dailyBars(preH1); const done = days.filter(d => d.key < monday); const weeks = weeklyBars(done);
   const priorWeek = weeks[weeks.length - 1];
   if (!priorWeek || priorWeek.key >= monday) throw new Error('E1_PRIOR_WEEK_ABSENT');
-  const priorDays = done.filter(d => d.key >= priorWeek.key);
+  const priorDays = done.filter(d => d.key >= priorWeek.key && d.high > d.low && d.bars >= 4);
   const spot = preH1[preH1.length - 1].close;
   const missing: { protocol: string; reason: string; impact: string }[] = [];
-  // P1
+  // P1 (skip degenerate zero-range/Sunday-open stubs when computing prior 3 daily pivot sets)
   const p1 = pillar1(priorWeek, priorDays, overlappingWeeks(weeks, priorWeek));
   // P2
   const p2 = pillar2(done, unit);

@@ -1,0 +1,239 @@
+{
+ "sha256": "715b85adf6bc82d4f76007740bd28f95faf1ea2b14d6e65bf8daa0bc186761bd",
+ "card": {
+  "schema": "pv-e3-card/1",
+  "statement": "E2 designates, E3 obeys. Every setup is anchored to an E1 zone and an E2 shape day. Close all positions by the New York close on Friday. The trading-speed adjustment is shown on every moved setup.",
+  "bridge": {
+   "map": [
+    {
+     "dayIdx": 0,
+     "day": "Monday",
+     "shape": "BS",
+     "direction": "up",
+     "keyZoneId": "Z44",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z44",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Overlap",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 1,
+     "day": "Tuesday",
+     "shape": "PBS",
+     "direction": "up",
+     "keyZoneId": "Z44",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z44",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Overlap",
+     "confidence": 0.6,
+     "spillover": true,
+     "refusal": null
+    },
+    {
+     "dayIdx": 2,
+     "day": "Wednesday",
+     "shape": "PBS",
+     "direction": "up",
+     "keyZoneId": "Z34",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z44",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Overlap",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 3,
+     "day": "Thursday",
+     "shape": "PBS",
+     "direction": "up",
+     "keyZoneId": "Z34",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z44",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Overlap",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    },
+    {
+     "dayIdx": 4,
+     "day": "Friday",
+     "shape": "PBS",
+     "direction": "up",
+     "keyZoneId": "Z34",
+     "keyZoneType": "Soft Wall",
+     "supplyZoneId": "Z44",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
+     "dayOpenSpot": null,
+     "session": "NY Overlap",
+     "confidence": 0.6,
+     "spillover": false,
+     "refusal": null
+    }
+   ],
+   "refusals": []
+  },
+  "setups": [],
+  "refusals": [
+   {
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000: SL 24.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000: SL 21.7p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000: SL 24.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000: SL 21.7p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000: SL 24.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000: SL 21.7p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000: SL 24.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000: SL 21.7p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "FRI-L-ULMV|1H|BUY_SIDE|LONG_WICK|1791180000000: SL 24.8p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LONG_WICK|179118180000: SL 21.7p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|179116: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   },
+   {
+    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000",
+    "reason": "DIRECTION_VALIDATION_FAILED",
+    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|179118360000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+   }
+  ],
+  "calendar": [
+   {
+    "day": "Monday",
+    "setups": 0,
+    "note": "No qualifying setups - a BS day (up): 4 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Tuesday",
+    "setups": 0,
+    "note": "No qualifying setups - a PBS day (up): 4 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Wednesday",
+    "setups": 0,
+    "note": "No qualifying setups - a PBS day (up): 4 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Thursday",
+    "setups": 0,
+    "note": "No qualifying setups - a PBS day (up): 4 candidate(s) refused, none emitted"
+   },
+   {
+    "day": "Friday",
+    "setups": 0,
+    "note": "No qualifying setups - a PBS day (up): 4 candidate(s) refused, none emitted"
+   }
+  ],
+  "chains": [],
+  "conflictsRemoved": [],
+  "gaps": [
+   "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral (7.1 step 6) is not evaluated",
+   "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied",
+   "E3_CASCADE_UNAVAILABLE: the cascade mirror (Phase 10) needs the EUR/USD and GBP/USD E1 cards of the same week; this run has the DXY card only - the mirror lane is not produced",
+   "E3_REINFORCEMENT_NOT_BUILT: Phase 9 (reinforcement entries) is hard-locked behind E4_LOCKED_PENDING_E3_MASTERY - no rocket is emitted",
+   "E3_MASTER_NOT_BUILT: Phase 11 (master setups) needs a vision-sourced zone; the spine has none - no master setup is emitted",
+   "E3_VISION_READ_UNAVAILABLE: no vision-read bonus applied (GOD_TIER remains mechanically reachable via BoM/4H high-confluence + RRR >= 4.0 and 0 disagree)"
+  ],
+  "counts": {
+   "days": 5,
+   "daysWithShape": 5,
+   "candidates": 20,
+   "setups": 0,
+   "refused": 20
+  }
+ }
+}

@@ -1,0 +1,164 @@
+{
+  "schema": "pv-dxy-compass/1",
+  "week_monday": "2026-10-05",
+  "cutoff_utc": "2026-10-05T08:00:00.000Z",
+  "dxy_e1_sha": "sha256:0aec4d8cb5761af4cceda5501d621e5e8d0cbcad2271774eda90ef3f8d5b9a62",
+  "dxy_e2_sha": "sha256:4fac2cffbe40c65a7c5c94b82ea46598e43de4cc602e2b8b24bd50d8ecb8268a",
+  "generated_at_ms": 1795735101476,
+  "macro_bias": "up",
+  "regime_state": "momentum",
+  "energy_recovery_lock": false,
+  "day_shapes": [
+    {
+      "day": "Monday",
+      "shape": "SS",
+      "dir": "range",
+      "clock_anchors_utc": [
+        "07:00Z",
+        "08:00Z"
+      ]
+    },
+    {
+      "day": "Tuesday",
+      "shape": "SS",
+      "dir": "range",
+      "clock_anchors_utc": [
+        "07:00Z",
+        "08:00Z"
+      ]
+    },
+    {
+      "day": "Wednesday",
+      "shape": "SS",
+      "dir": "range",
+      "clock_anchors_utc": [
+        "07:00Z",
+        "08:00Z"
+      ]
+    },
+    {
+      "day": "Thursday",
+      "shape": "SS",
+      "dir": "range",
+      "clock_anchors_utc": [
+        "07:00Z",
+        "08:00Z"
+      ]
+    },
+    {
+      "day": "Friday",
+      "shape": "BS",
+      "dir": "down",
+      "clock_anchors_utc": [
+        "12:30Z",
+        "14:00Z"
+      ]
+    }
+  ],
+  "pair_polarity": {
+    "EURUSD": -1,
+    "GBPUSD": -1
+  },
+  "pair_bias": {
+    "EURUSD": "SHORT",
+    "GBPUSD": "SHORT"
+  },
+  "active_e2_shape": {
+    "current_shape": "SS",
+    "base": "SS",
+    "direction": "range",
+    "chain": [
+      "SS",
+      "BS",
+      "R",
+      "WL"
+    ],
+    "confidence": 0.6
+  },
+  "hard_walls": [
+    {
+      "id": "Z21",
+      "role": "support",
+      "degree": "HEAVY",
+      "zfp": 60,
+      "direction_from_spot": "BELOW",
+      "distance_pips": 88.3
+    },
+    {
+      "id": "Z22",
+      "role": "support",
+      "degree": "MODERATE",
+      "zfp": 5,
+      "direction_from_spot": "BELOW",
+      "distance_pips": 103.9
+    },
+    {
+      "id": "Z23",
+      "role": "support",
+      "degree": "HEAVY",
+      "zfp": 60,
+      "direction_from_spot": "BELOW",
+      "distance_pips": 110.3
+    },
+    {
+      "id": "Z37",
+      "role": "support",
+      "degree": "HEAVY",
+      "zfp": 33,
+      "direction_from_spot": "BELOW",
+      "distance_pips": 260.9
+    }
+  ],
+  "nearest_macro_wall_distance_pips": null,
+  "sweep_clocks": [
+    {
+      "day": "Monday",
+      "session": "London Open",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "07:00-09:30 UTC",
+      "catalyst": "E2 SS (range)"
+    },
+    {
+      "day": "Tuesday",
+      "session": "London Open",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "07:00-09:30 UTC",
+      "catalyst": "E2 SS (range)"
+    },
+    {
+      "day": "Wednesday",
+      "session": "London Open",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "07:00-09:30 UTC",
+      "catalyst": "E2 SS (range)"
+    },
+    {
+      "day": "Thursday",
+      "session": "London Open",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "07:00-09:30 UTC",
+      "catalyst": "E2 SS (range)"
+    },
+    {
+      "day": "Friday",
+      "session": "NY Overlap",
+      "clock_type": "UNSCHEDULED_30M",
+      "utc_window": "12:00-15:00 UTC",
+      "catalyst": "E2 BS (down)"
+    },
+    {
+      "day": "Daily Mon-Fri",
+      "session": "NY Option Cut",
+      "clock_type": "SCHEDULED_5M",
+      "utc_window": "14:00 UTC (+/-5m)",
+      "catalyst": "FX Option Expiry Cut ($850M+ strikes)"
+    }
+  ],
+  "free_feeds": {
+    "cost_usd": 0,
+    "yield_diffs_bps": null,
+    "h10_date": null,
+    "cot_status": "UNVERIFIABLE",
+    "missing_tokens": []
+  }
+}
