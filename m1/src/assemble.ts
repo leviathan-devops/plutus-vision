@@ -21,6 +21,7 @@ export interface Zone {
   reactionsPreCutoff: number; reactionState: 'Virgin' | 'Active' | 'Depleted';
   intra: { price: number; type: string; source: string }[]; core?: { lo: number; hi: number }; spike?: { lo: number; hi: number };
   optionDriver: string | null; highDensity: boolean; tight: boolean; postConsolidation: boolean;
+  clusterQualified?: boolean;
   origin: number;                // the candle that established the zone: earliest structural member (S/D origin, swing, OB), else earliest member
   // time-dependent B.2 rules applied at the moment of a test (canon midpoints): Spring Release once the driving option
   // has expired; Cascade once the nearer same-side zone has broken.
@@ -112,19 +113,23 @@ export function assemble(inp: AssembleIn): { zones: Zone[]; scored: ScoredLevel[
   // R3: clustering scan
   const dens = (l: ScoredLevel, d: number) => scored.filter(x => x !== l && Math.abs(x.price - l.price) <= d).length;
   // R4: zones form AROUND clusters: seed from the highest-scoring unassigned level and take every unassigned level within
-  // +/-0.075 (a 0.15 band, :1499-1500); levels that join no seed stay single-level zones and score on their own.
+  // +/-0.075 * unit (a 0.15 band, :1499-1500); standalone levels remain in out.zones (never discarded) and carry
+  // `clusterQualified` so IP/synthesis views gate on >=3 confluent levels or structural anchors without losing data.
+  const ANCHOR_KINDS = new Set(['sd-4h', 'sd-1h', 'order-block', 'option', 'lsz']);
   const groups: ScoredLevel[][] = []; const taken = new Set<ScoredLevel>();
   for (const seed of [...scored].sort((a, b) => b.total - a.total || b.price - a.price)) {
     if (taken.has(seed)) continue;
     const g = scored.filter(x => !taken.has(x) && Math.abs(x.price - seed.price) <= 0.075 * inp.unit);
-    g.forEach(x => taken.add(x)); groups.push(g.sort((a, b) => b.price - a.price));
+    g.forEach(x => taken.add(x));
+    groups.push(g.sort((a, b) => b.price - a.price));
   }
   groups.sort((a, b) => b[0].price - a[0].price);
   const zones: Zone[] = groups.map((g, k) => {
     const top = g.reduce((a, b) => b.total > a.total ? b : a);                 // R5: degree from the highest-scoring level
     const lo = Math.min(...g.map(x => x.price)), hi = Math.max(...g.map(x => x.price));
     const role = lo > spot ? 'resistance' : hi < spot ? 'support' : 'equilibrium';
-    const modifiers: string[] = []; let score = top.total; const isIp = top.total >= 6;   // an IP zone = MODERATE+ on its own levels
+    const clusterQualified = g.length >= 3 || g.some(x => ANCHOR_KINDS.has(x.kind));
+    const modifiers: string[] = []; let score = top.total; const isIp = top.total >= 6 && clusterQualified;   // an IP zone = MODERATE+ on a qualified cluster/anchor
     // consolidation modifier (:1505): the zone holds a 4H/1H origin formed after consolidation
     const sdIn = inp.sd.filter(z => !z.rejected && z.lo <= hi + 0.05 * inp.unit && z.hi >= lo - 0.05 * inp.unit);
     const postConsolidation = sdIn.some(z => z.postConsolidation);
@@ -162,10 +167,12 @@ export function assemble(inp: AssembleIn): { zones: Zone[]; scored: ScoredLevel[
     const tier1 = optM.some(o => o.meta?.r1 && o.meta.tier === 1), tier2 = optM.some(o => o.meta?.r1 && o.meta.tier === 2);
     const confluentFC = g.some(x => x.tags?.some(t => t === 'Confluent Floor' || t === 'Confluent Ceiling'));
     const lszOnly = g.every(x => x.kind === 'lsz');
-    const [zoneType, zfpBase] = lszOnly ? ['Liquidity Sweep Zone', 50] as const
+    const [zoneType, zfpBaseRaw] = lszOnly ? ['Liquidity Sweep Zone', 50] as const
       : tier1 && pillars >= 3 && confluentFC ? ['Hard Wall', 10] as const
       : (tier1 || tier2) && pillars >= 2 ? ['Standard Wall', 22.5] as const
-      : pillars >= 2 ? ['Soft Wall', 40] as const : ['One-Touch', 60] as const;
+      : pillars >= 2 ? ['Soft Wall', 38] as const : ['One-Touch', 55] as const;
+    // W0 Bug #4 fix: continuous strength-modulated ZFP avoids step cliffs into E2 deadbands.
+    const zfpBase = Math.max(8, Math.min(65, Math.round((zfpBaseRaw - Math.max(0, score - 6) * 1.25) * 10) / 10));
     // B.2 modifiers at the range midpoints of the canon table (:4069-4074). Static ones apply at the cutoff; the
     // time-dependent ones (Spring Release after the driver's expiry; Cascade after the nearer same-side zone breaks)
     // are carried as rules and applied at the moment of the test (m1/src/evaluate.ts, the chart label).
@@ -182,7 +189,7 @@ export function assemble(inp: AssembleIn): { zones: Zone[]; scored: ScoredLevel[
     const dims = top.dims;
     return { id: `Z${k + 1}`, origin, lo, hi, role, name: '', members: g, score, degree: degreeOf(score), dims, bonus: top.bonus, modifiers, poiTier, zoneType, zfpBase, zfpMods, zfp,
       breakoutRisk: zfp > 50, measuredMove: null, reactionsPreCutoff: reactions, reactionState: reactions === 0 ? 'Virgin' : reactions <= 2 ? 'Active' : 'Depleted',
-      intra: [], optionDriver: driver ? driver.label : null, highDensity: g.some(x => dens(x, 0.15 * inp.unit) >= 2), tight: g.some(x => dens(x, 0.10 * inp.unit) >= 1), postConsolidation,
+      intra: [], optionDriver: driver ? driver.label : null, highDensity: g.some(x => dens(x, 0.15 * inp.unit) >= 2), tight: g.some(x => dens(x, 0.10 * inp.unit) >= 1), postConsolidation, clusterQualified,
       bom: bestSd ? { tf: bestSd.tf, type: bestSd.type, side: bestSd.side, lo: bestSd.lo, hi: bestSd.hi, date: bestSd.date, mitigations: bestSd.mitigations } : undefined,
       zfpRules: { springReleaseAt: springAt, springRelease: 25, cascade: 25, cascadeAfter: null } } as Zone;
   });
@@ -234,7 +241,10 @@ export function assemble(inp: AssembleIn): { zones: Zone[]; scored: ScoredLevel[
     for (const s of inp.sd.filter(s => !s.rejected && s.tf === '1H' && s.lo >= z.lo && s.hi <= z.hi)) cands.push({ price: (s.lo + s.hi) / 2, source: `1H zone ${s.date}` });
     for (const r of [0.382, 0.618]) cands.push({ price: z.lo + r * span, source: `zone fib ${r}` });
     for (const c of inp.priorDayCloses) if (c.close >= z.lo && c.close <= z.hi) cands.push({ price: c.close, source: `prior close ${c.key}` });
-    for (let q = Math.ceil(z.lo * 4) / 4; q <= z.hi; q += 0.25) cands.push({ price: q, source: 'round number' });
+    const qStep = 0.25 * inp.unit;
+    for (let q = Math.ceil(z.lo / qStep - 1e-9) * qStep; q <= z.hi + 1e-9; q += qStep) {
+      cands.push({ price: Math.round(q * 1e6) / 1e6, source: 'round number' });
+    }
     z.intra = cands.map(c => { const f = (c.price - z.lo) / span; return { ...c, type: f <= 0.4 ? 'Intra-Zone Precision Floor' : f >= 0.6 ? 'Intra-Zone Precision Ceiling' : 'Intra-Zone Mid-Anchor' }; });
     if (z.name === 'KEY SUPPORT BAND') {
       const bs = inp.preBars.filter(b => b.low <= z.hi && b.high >= z.lo);

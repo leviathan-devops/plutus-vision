@@ -23,13 +23,14 @@ const ev = (kind: TouchEvent['kind'], pierce = false, gap = false): TouchEvent =
   if (got.join(',') === want.join(',')) console.log(`PRESSURE_LIFECYCLE_OK ${got.join(',')}`);
   else { console.log(`PRESSURE_LIFECYCLE_FAIL got=${got.join(',')}`); fail = 1; }
 }
-// FORTRESS holds without pierce; any pierce -> BROKEN (terminal over count).
+// FORTRESS holds without pierce (including SWEEP reclaims); ONLY PASS_THROUGH pierce -> BROKEN.
 {
   t = 2000;
   const fort = buildPressure(zone, [ev('WICK_REJECT'), ev('BODY_DEFEND'), ev('SWEEP'), ev('CONSOL_DWELL')], [], UNIT);
-  const brok = buildPressure(zone, [ev('WICK_REJECT'), ev('SWEEP', true)], [], UNIT);
-  if (fort.lifecycle === 'FORTRESS' && !fort.pierced) console.log('PRESSURE_FORTRESS_OK');
-  else { console.log(`PRESSURE_FORTRESS_FAIL lifecycle=${fort.lifecycle} pierced=${fort.pierced}`); fail = 1; }
+  const sweepHeld = buildPressure(zone, [ev('WICK_REJECT'), ev('SWEEP', false)], [], UNIT);
+  const brok = buildPressure(zone, [ev('WICK_REJECT'), ev('PASS_THROUGH', true, false)], [], UNIT);
+  if (fort.lifecycle === 'FORTRESS' && !fort.pierced && sweepHeld.lifecycle === 'ACTIVE_2' && !sweepHeld.pierced) console.log('PRESSURE_FORTRESS_OK');
+  else { console.log(`PRESSURE_FORTRESS_FAIL lifecycle=${fort.lifecycle} pierced=${fort.pierced} sweep=${sweepHeld.lifecycle}`); fail = 1; }
   if (brok.lifecycle === 'BROKEN' && brok.pierced) console.log('PRESSURE_BROKEN_OK');
   else { console.log(`PRESSURE_BROKEN_FAIL lifecycle=${brok.lifecycle}`); fail = 1; }
 }

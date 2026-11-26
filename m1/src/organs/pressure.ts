@@ -21,7 +21,9 @@ export function buildPressure(
   zone: OrganZone, battlesIn: TouchEvent[], liquidity: number[], unit: number,
 ): PressureOut {
   const battles = battlesIn.filter((e) => BATTLE.has(e.kind) && !e.gap_through);
-  const pierced = battles.some((e) => e.pierce);
+  // W0 Bug #3 fix: ONLY a non-gap PASS_THROUGH pierce (body close through defended edge) breaks a zone.
+  // A SWEEP reclaim is a held battle, NEVER BROKEN.
+  const pierced = battlesIn.some((e) => e.kind === 'PASS_THROUGH' && e.pierce && !e.gap_through);
   const n = battles.length;
   const lifecycle: ZoneLifecycle =
     pierced ? 'BROKEN' : n >= 4 ? 'FORTRESS' : n === 3 ? 'DEPLETED' : n === 2 ? 'ACTIVE_2' : n === 1 ? 'ACTIVE_1' : 'VIRGIN';

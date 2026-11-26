@@ -136,9 +136,43 @@ export async function handleRequest(req: Request, deps: RouteDeps): Promise<Resp
   return json(404, { error: 'ROUTE_UNKNOWN', detail: `no route ${req.method} ${path}` });
 }
 
+/** W0 Bug #8 fix: deterministic composite Durable Object key eliminating global 'e1' singleton collisions. */
+export function deriveDoKey(asset: string, monday: string, engine = 'e1'): string {
+  return `${asset}:${monday}:${engine}`;
+}
+
+export async function resolveRequestDoKey(request: Request): Promise<string> {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  if (request.method === 'POST' && path === '/e1/run') {
+    try {
+      const body = (await request.clone().json()) as { asset?: unknown; monday?: unknown; engine?: unknown };
+      if (typeof body.asset === 'string' && assetValid(body.asset) && typeof body.monday === 'string' && mondayValid(body.monday)) {
+        const eng = typeof body.engine === 'string' && body.engine.trim() ? body.engine.trim() : 'e1';
+        return deriveDoKey(body.asset, body.monday, eng);
+      }
+    } catch {
+      // Malformed JSON falls through to handleRequest's 400 E1_IDENTITY_INVALID refusal
+    }
+    return 'invalid:run:e1';
+  }
+  const artifactMatch = /^\/e1\/(?:card|pine)\/([^/]+)\/([^/]+)$/.exec(path);
+  if (artifactMatch) {
+    const asset = decodeURIComponent(artifactMatch[1]!);
+    const monday = decodeURIComponent(artifactMatch[2]!);
+    return deriveDoKey(asset, monday, 'e1');
+  }
+  const statusMatch = /^\/e1\/status\/([^/]+)$/.exec(path);
+  if (statusMatch) {
+    return `status:${decodeURIComponent(statusMatch[1]!)}`;
+  }
+  return 'route:unknown';
+}
+
 const worker = {
   async fetch(request: Request, env: E1Bindings): Promise<Response> {
-    return handleRequest(request, depsFromEnv(env, 'e1'));
+    const doKey = await resolveRequestDoKey(request);
+    return handleRequest(request, depsFromEnv(env, doKey));
   },
 };
 

@@ -70,11 +70,14 @@ export function detectObcvCandidates(
       const bw = bodyO / Math.max(o.high - Math.max(o.open, o.close), Math.min(o.open, o.close) - o.low, 1e-12);
       const bf = bodyO / rng;
       const dirO: 1 | -1 = o.close > o.open ? 1 : -1;
+      void dirO;
       let classification: 'BoM' | 'MoM' | 'PHANTOM_BOM' | null = null;
       if (bw >= 3.0 && bf >= 0.65) classification = tf === '30m' ? 'PHANTOM_BOM' : 'BoM';
       else classification = 'MoM';
       if (tf === '30m' && classification === 'BoM') classification = 'MoM';
-      const side = dirO === 1 ? 'demand' : 'supply';
+      // W0 Bug #1 fix: OB side follows the IMPULSE direction `dir` (bullish impulse -> demand,
+      // bearish impulse -> supply), NOT the opposing origin candle `dirO`.
+      const side = dir === 1 ? 'demand' : 'supply';
       const id = `OB|${tf}|${o.time}|${o.low.toFixed(5)}`;
       candidates.push({ id, tf, side, lo: o.low, hi: o.high, originTime: o.time, classification,
         displacementPips: Math.round(dispPips * 10) / 10, bodyMult: Math.round((body / avg) * 100) / 100 });

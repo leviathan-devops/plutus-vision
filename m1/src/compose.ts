@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { readCard, SCHEMA_M1, SCHEMA_SYNTHESIS, type Card, type CardZone } from './card';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
-export const BASELINE = 'Checkpoints/v1-ship-approved-working-baseline/dist/plutus-vision-v1.pine';
+export const BASELINE = 'baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine';
 export const BASELINE_SHA = '82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43';
 export const LABEL_INPUTS_OFF = ['showInternalsInput', 'showStructureInput', 'showHighLowSwingsInput', 'showEqualHighsLowsInput'];
 const DEG = ['EXTREME', 'HEAVY', 'MODERATE-HEAVY', 'MODERATE', 'LIGHT', 'MINIMAL'];

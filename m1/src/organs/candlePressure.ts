@@ -39,9 +39,15 @@ export function classifyTouch(
   zone: OrganZone, before: Bar | null, test: Bar, after: Bar | null,
   window: Bar[], unit: number, cutoff: number,
 ): TouchEvent {
-  if (!(zone.hi > zone.lo)) throw new Error('CANDLE_PRESSURE_ZONE_INVALID: hi must exceed lo');
+  if (!(zone.hi > zone.lo) || !Number.isFinite(zone.lo) || !Number.isFinite(zone.hi)) {
+    throw new Error('CANDLE_PRESSURE_ZONE_INVALID: hi must exceed lo and be finite');
+  }
   for (const b of [before, test, after]) {
-    if (b && b.time >= cutoff) throw new E1Refusal('E1_ORGAN_INPUT_POST_CUTOFF', `candle-pressure bar ${b.time} at/after cutoff ${cutoff}`);
+    if (!b) continue;
+    if (!Number.isFinite(b.open) || !Number.isFinite(b.high) || !Number.isFinite(b.low) || !Number.isFinite(b.close)) {
+      throw new Error('CANDLE_PRESSURE_OHLC_INVALID: bar OHLC must be finite');
+    }
+    if (b.time >= cutoff) throw new E1Refusal('E1_ORGAN_INPUT_POST_CUTOFF', `candle-pressure bar ${b.time} at/after cutoff ${cutoff}`);
   }
   const minDepth = MIN_TOUCH_DEPTH_PIPS * 0.01 * unit;
   const an = anatomy(test);
@@ -70,11 +76,12 @@ export function classifyTouch(
   const wickThroughUp = test.high > hi;
   const beyondDown = lo - test.low;
   const beyondUp = test.high - hi;
-  // SWEEP: wick crosses the DEFENDED edge and the body reclaims back inside.
+  // SWEEP: wick crosses the DEFENDED edge and the body reclaims back inside or beyond far edge.
+  // W0 Bug #3 fix: a decisive SWEEP reclaim is NEVER a pierce/breakdown (pierce is strictly false).
   if (zone.side === 'demand' && fromAbove && wickThroughDown && beyondDown >= minDepth && test.close >= lo && prevDidNotDwell)
-    return ev('SWEEP', { pierce: test.close > hi, reclaim: true });
+    return ev('SWEEP', { pierce: false, reclaim: true });
   if (zone.side === 'supply' && fromBelow && wickThroughUp && beyondUp >= minDepth && test.close <= hi && prevDidNotDwell)
-    return ev('SWEEP', { pierce: test.close < lo, reclaim: true });
+    return ev('SWEEP', { pierce: false, reclaim: true });
   // WICK_REJECT: wick enters, body stays out, close holds the originating side.
   const lowerWickEnters = test.low < hi && an.bodyBottom > lo;
   const upperWickEnters = an.bodyTop < hi && test.high > lo;

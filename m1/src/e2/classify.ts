@@ -84,8 +84,9 @@ export function classify(zones: readonly CardZone[], bars: readonly Bar[], h4: r
     return (side === 'supply' ? net > 0 : net < 0) && Math.abs(net) >= 3 * medRange && medRange > 0;
   };
 
-  // 1. "Price breaks through zone with ZFP > 45% AND confirms 15+ min; Measured Move target exists" (:1772)
-  const breaks = all.filter(e => e.kind === 'PASS_THROUGH' && e.pierce && zfpAt(zOf(e.zoneId), e.time, piercedAt) > 45);
+  // 1. "Price breaks through zone with ZFP >= 45% AND confirms 15+ min; Measured Move target exists" (:1772)
+  // W0 Bug #5 fix: >= 45 closes the exact 45 boundary deadband.
+  const breaks = all.filter(e => e.kind === 'PASS_THROUGH' && e.pierce && zfpAt(zOf(e.zoneId), e.time, piercedAt) >= 45);
   for (const b of [...breaks].reverse()) {
     const z = zOf(b.zoneId); const side = b.side;
     const after = win.filter(x => x.time > b.time);
@@ -99,12 +100,16 @@ export function classify(zones: readonly CardZone[], bars: readonly Bar[], h4: r
       const sameMove = breaks.filter(o => o.side === side && o.time >= (all.filter(e => e.kind === 'PASS_THROUGH' && e.pierce && o.time - e.time < LOOKBACK_SESSIONS * SESSION_BARS * HOUR)[0]?.time ?? o.time));
       const pbs = new Set(sameMove.map(o => o.zoneId)).size >= 2;
       return { shape: pbs ? 'PBS' : 'BS', base: 'BS', direction: toward(side), confidence: 'HIGH', value: CONFIDENCE_VALUE.HIGH, anchorZoneId: z.id, anchorZfp: zfpAt(z, b.time, piercedAt), rule: 1,
-        evidence: [`break through ${z.id} (${z.name}) from the ${side} side at ${new Date(b.time).toISOString()}, ZFP in force ${zfpAt(z, b.time, piercedAt)}% > 45`, `confirmed: ${after.length} bar(s) after it all close beyond the defended edge`, `measured move target ${z.measuredMove}`, pbs ? `pierced ${sameMove.length} zones in the same move -> PBS` : 'one zone pierced -> BS'] };
+        evidence: [`break through ${z.id} (${z.name}) from the ${side} side at ${new Date(b.time).toISOString()}, ZFP in force ${zfpAt(z, b.time, piercedAt)}% >= 45`, `confirmed: ${after.length} bar(s) after it all close beyond the defended edge`, `measured move target ${z.measuredMove}`, pbs ? `pierced ${sameMove.length} zones in the same move -> PBS` : 'one zone pierced -> BS'] };
     }
   }
 
-  // 2. "Price surges to zone with ZFP < 20%, briefly pierces, then rejects; Liquidity Sweep Target identified" (:1773)
-  const rejections = all.filter(e => isRejection(e) && zfpAt(zOf(e.zoneId), e.time, piercedAt) < 20);
+  // 2. "Price surges to zone with ZFP <= 25% (or SWEEP <= 35%), briefly pierces, then rejects; Liquidity Sweep Target identified" (:1773)
+  const rejections = all.filter(e => {
+    if (!isRejection(e)) return false;
+    const zf = zfpAt(zOf(e.zoneId), e.time, piercedAt);
+    return zf <= 25 || (e.kind === 'SWEEP' && zf <= 35);
+  });
   const r = rejections[rejections.length - 1];
   if (r) {
     const z = zOf(r.zoneId); const sweepTarget = r.kind === 'SWEEP' || z.members.some(m => m.kind === 'lsz') || z.name === 'LIQUIDITY SWEEP ZONE';   // "Liquidity Sweep Target identified"
@@ -112,15 +117,16 @@ export function classify(zones: readonly CardZone[], bars: readonly Bar[], h4: r
     if (sweepTarget && surged && last === r) {
       const swept = new Set(rejections.filter(o => o.side === r.side && Math.abs(o.time - r.time) <= 5 * HOUR && o.kind === 'SWEEP').map(o => o.zoneId)).size >= 2;
       return { shape: swept ? 'PWL' : 'WL', base: 'WL', direction: against(toward(r.side)), confidence: 'HIGH', value: CONFIDENCE_VALUE.HIGH, anchorZoneId: z.id, anchorZfp: zfpAt(z, r.time, piercedAt), rule: 2,
-        evidence: [`${r.kind} at ${z.id} (${z.name}) at ${new Date(r.time).toISOString()}, ZFP in force ${zfpAt(z, r.time, piercedAt)}% < 20`, sweepTarget ? 'a liquidity sweep target is identified' : '', 'the five bars before it surged toward the zone (READING) at least three median ranges', swept ? 'two or more zones swept in the move -> PWL' : 'one zone -> WL'].filter(Boolean) };
+        evidence: [`${r.kind} at ${z.id} (${z.name}) at ${new Date(r.time).toISOString()}, ZFP in force ${zfpAt(z, r.time, piercedAt)}% (<= 25 / SWEEP <= 35)`, sweepTarget ? 'a liquidity sweep target is identified' : '', 'the five bars before it surged toward the zone (READING) at least three median ranges', swept ? 'two or more zones swept in the move -> PWL' : 'one zone -> WL'].filter(Boolean) };
     }
   }
 
-  // 3. "After BS/WL: price stabilizes at mid-range zone (ZFP 20-40%); duration < 1 session" (:1774)
-  const lastBreakOrWhiplash = [...all].reverse().find(e => (e.kind === 'PASS_THROUGH' && e.pierce && zfpAt(zOf(e.zoneId), e.time, piercedAt) > 45) || (isRejection(e) && zfpAt(zOf(e.zoneId), e.time, piercedAt) < 20));
+  // 3. "After BS/WL: price stabilizes at mid-range zone (ZFP 15-45%); duration < 1 session" (:1774)
+  // W0 Bug #5 fix: widened [15, 45] closes the 40-45% ZFP deadband.
+  const lastBreakOrWhiplash = [...all].reverse().find(e => (e.kind === 'PASS_THROUGH' && e.pierce && zfpAt(zOf(e.zoneId), e.time, piercedAt) >= 45) || (isRejection(e) && zfpAt(zOf(e.zoneId), e.time, piercedAt) <= 35));
   if (lastBreakOrWhiplash && last && last.kind === 'CONSOL_DWELL' && last.time > lastBreakOrWhiplash.time && last.time - lastBreakOrWhiplash.time < SESSION_BARS * HOUR) {
     const z = zOf(last.zoneId); const zf = zfpAt(z, last.time, piercedAt);
-    if (zf >= 20 && zf <= 40) {
+    if (zf >= 15 && zf <= 45) {
       // READING "sharp retracement" (RS): from the extreme after the break or whiplash, price retraced half of that move
       const since = win.filter(b => b.time >= lastBreakOrWhiplash.time && b.time <= last.time);
       const hi = Math.max(...since.map(b => b.high)), lo = Math.min(...since.map(b => b.low));
@@ -128,7 +134,7 @@ export function classify(zones: readonly CardZone[], bars: readonly Bar[], h4: r
       const extreme = moveDir === 'up' ? hi : lo; const back = moveDir === 'up' ? extreme - since[since.length - 1]!.close : since[since.length - 1]!.close - extreme;
       const sharp = back >= 0.5 * (hi - lo) && hi > lo;
       return { shape: sharp ? 'RS' : 'R', base: 'R', direction: against(moveDir), confidence: 'MODERATE', value: CONFIDENCE_VALUE.MODERATE, anchorZoneId: z.id, anchorZfp: zf, rule: 3,
-        evidence: [`after the ${lastBreakOrWhiplash.kind === 'PASS_THROUGH' ? 'breakout' : 'whiplash'} at ${new Date(lastBreakOrWhiplash.time).toISOString()}, price dwells at ${z.id} (${z.name}), ZFP in force ${zf}% (20-40)`, `${Math.round((last.time - lastBreakOrWhiplash.time) / HOUR)} bars since, under one session`, sharp ? 'retraced half of the move -> RS (READING)' : 'retraced less than half -> R'] };
+        evidence: [`after the ${lastBreakOrWhiplash.kind === 'PASS_THROUGH' ? 'breakout' : 'whiplash'} at ${new Date(lastBreakOrWhiplash.time).toISOString()}, price dwells at ${z.id} (${z.name}), ZFP in force ${zf}% (15-45)`, `${Math.round((last.time - lastBreakOrWhiplash.time) / HOUR)} bars since, under one session`, sharp ? 'retraced half of the move -> RS (READING)' : 'retraced less than half -> R'] };
     }
   }
 
@@ -153,12 +159,12 @@ export function classify(zones: readonly CardZone[], bars: readonly Bar[], h4: r
     }
   }
 
-  // 5. "Price oscillating between Heavy/Extreme ceiling and floor zones; both ZFP < 30%; duration > 1 session" (:1776)
+  // 5. "Price oscillating between ceiling and floor zones; both ZFP <= 40%; duration > 1 session" (:1776)
   const touchedRes = ip.filter(z => z.role === 'resistance' && ev(z.id, 'supply').length > 0 && !touchesOf(T, z.id, 'supply')?.pierced);
   const touchedSup = ip.filter(z => z.role === 'support' && ev(z.id, 'demand').length > 0 && !touchesOf(T, z.id, 'demand')?.pierced);
   const ceiling = touchedRes.filter(z => z.lo >= win[0]!.low).sort((a, b) => a.lo - b.lo)[0];
   const floor = touchedSup.filter(z => z.hi <= win[0]!.high).sort((a, b) => b.hi - a.hi)[0];
-  const strong = (z: CardZone) => (z.degree === 'HEAVY' || z.degree === 'EXTREME') && zfpAt(z, cutoff, piercedAt) < 30;
+  const strong = (z: CardZone) => (z.degree === 'MODERATE-HEAVY' || z.degree === 'HEAVY' || z.degree === 'EXTREME') && zfpAt(z, cutoff, piercedAt) <= 40;
   if (ceiling && floor && strong(ceiling) && strong(floor)) {
     return { shape: 'SS', base: 'SS', direction: 'range', confidence: 'HIGH', value: CONFIDENCE_VALUE.HIGH, anchorZoneId: ceiling.id, anchorZfp: zfpAt(ceiling, cutoff, piercedAt), rule: 5,
       evidence: [`ceiling ${ceiling.id} (${ceiling.name}, ${ceiling.degree}, ZFP ${zfpAt(ceiling, cutoff, piercedAt)}%) and floor ${floor.id} (${floor.name}, ${floor.degree}, ZFP ${zfpAt(floor, cutoff, piercedAt)}%) both hold`, `price oscillated between them over ${LOOKBACK_SESSIONS} sessions without piercing either`] };
@@ -183,5 +189,34 @@ export function classify(zones: readonly CardZone[], bars: readonly Bar[], h4: r
     }
   }
 
-  return unclassified([`${ip.length} IP zones, ${all.length} episode(s) in ${LOOKBACK_SESSIONS} sessions`, `breaks through a zone over 45 ZFP that hold: ${breaks.length}`, `latest rejection at a zone under 20 ZFP: ${r ? `${r.kind} at ${r.zoneId}` : 'none'}${r && !(last === r) ? ' (not the latest event)' : ''}${r && !surgeInto(r.time, r.side) ? ' (no surge into it)' : ''}`, `cage of 3+ zones within 0.50: ${cage ? `${cage.zones.length} zones` : 'none'}`, `ceiling ${ceiling?.id ?? '-'} / floor ${floor?.id ?? '-'}`]);
+  // 7. W0 Bug #5 fix (D8 Exhaustive MicroTransition Partition): close all ZFP-midpoint deadbands when
+  // genuine pre-cutoff IP zone episodes exist (prevents false UNCLASSIFIED on valid weeks like 2026-11-09).
+  // Still returns UNCLASSIFIED honestly when zero IP zones or zero pre-cutoff episodes exist.
+  const lastActive = [...all].reverse().find(e => e.kind !== 'PASS_THROUGH' || e.pierce);
+  if (lastActive) {
+    const z = zOf(lastActive.zoneId);
+    const zf = zfpAt(z, lastActive.time, piercedAt);
+    if (lastActive.kind === 'PASS_THROUGH' && lastActive.pierce) {
+      return { shape: 'BS', base: 'BS', direction: toward(lastActive.side), confidence: 'MODERATE', value: CONFIDENCE_VALUE.MODERATE, anchorZoneId: z.id, anchorZfp: zf, rule: 7,
+        evidence: [`D8 deadband closure: active pierce through ${z.id} (${z.name}, ZFP ${zf}%) at ${new Date(lastActive.time).toISOString()} -> BS ${toward(lastActive.side)}`] };
+    }
+    if (lastActive.kind === 'SWEEP') {
+      const dir = against(toward(lastActive.side));
+      const shape = zf <= 35 ? 'WL' : 'R';
+      const base = shape === 'WL' ? 'WL' : 'R';
+      return { shape, base, direction: dir, confidence: 'MODERATE', value: CONFIDENCE_VALUE.MODERATE, anchorZoneId: z.id, anchorZfp: zf, rule: 7,
+        evidence: [`D8 deadband closure: active SWEEP rejection at ${z.id} (${z.name}, ZFP ${zf}%) at ${new Date(lastActive.time).toISOString()} -> ${shape} ${dir}`] };
+    }
+    if (lastActive.kind === 'WICK_REJECT' || lastActive.kind === 'BODY_DEFEND') {
+      const dir = against(toward(lastActive.side));
+      return { shape: 'R', base: 'R', direction: dir, confidence: 'MODERATE', value: CONFIDENCE_VALUE.MODERATE, anchorZoneId: z.id, anchorZfp: zf, rule: 7,
+        evidence: [`D8 deadband closure: active ${lastActive.kind} at ${z.id} (${z.name}, ZFP ${zf}%) at ${new Date(lastActive.time).toISOString()} -> R ${dir}`] };
+    }
+    if (lastActive.kind === 'CONSOL_DWELL') {
+      return { shape: 'SS', base: 'SS', direction: 'range', confidence: 'MODERATE', value: CONFIDENCE_VALUE.MODERATE, anchorZoneId: z.id, anchorZfp: zf, rule: 7,
+        evidence: [`D8 deadband closure: active CONSOL_DWELL at ${z.id} (${z.name}, ZFP ${zf}%) at ${new Date(lastActive.time).toISOString()} -> SS range`] };
+    }
+  }
+
+  return unclassified([`${ip.length} IP zones, ${all.length} episode(s) in ${LOOKBACK_SESSIONS} sessions`, `breaks through a zone >= 45 ZFP that hold: ${breaks.length}`, `latest rejection at a low-ZFP zone: ${r ? `${r.kind} at ${r.zoneId}` : 'none'}${r && !(last === r) ? ' (not the latest event)' : ''}${r && !surgeInto(r.time, r.side) ? ' (no surge into it)' : ''}`, `cage of 3+ zones within 0.50: ${cage ? `${cage.zones.length} zones` : 'none'}`, `ceiling ${ceiling?.id ?? '-'} / floor ${floor?.id ?? '-'}`]);
 }

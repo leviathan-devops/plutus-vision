@@ -47,11 +47,12 @@ export interface E3Card {
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 /** 6.5's conflicts: of two opposite setups within 15 pips on one day, the lower confidence is discarded (EMISSION_CAPPED). */
-function resolveConflicts(setups: readonly Setup[]): { kept: Setup[]; removed: Refusal[] } {
+function resolveConflicts(setups: readonly Setup[], pip: number): { kept: Setup[]; removed: Refusal[] } {
   const removed: Refusal[] = []; const capped = new Set<string>();
   for (let i = 0; i < setups.length; i++) for (let j = i + 1; j < setups.length; j++) {
     const a = setups[i]!, b = setups[j]!;
-    if (a.dayIdx !== b.dayIdx || a.direction === b.direction || Math.abs(a.entry - b.entry) > CONFLICT_PIPS * 0.01) continue;
+    // W0 Bug #7 fix: use card.pip instead of hardcoded 0.01 (prevents 100x over-deletion on EURUSD/GBPUSD).
+    if (a.dayIdx !== b.dayIdx || a.direction === b.direction || Math.abs(a.entry - b.entry) > CONFLICT_PIPS * pip) continue;
     const lose = a.confidenceScore < b.confidenceScore ? a : b;
     capped.add(lose.setupId);
     removed.push({ setupId: lose.setupId, reason: 'NARRATIVE_MISALIGNED', detail: `CONFLICT: ${lose.setupId} (${lose.direction} at ${lose.entry}, confidence ${lose.confidenceScore}) opposes a setup within ${CONFLICT_PIPS} pips on ${lose.day} with the higher confidence - EMISSION_CAPPED` });
@@ -59,11 +60,11 @@ function resolveConflicts(setups: readonly Setup[]): { kept: Setup[]; removed: R
   return { kept: setups.filter(s => !capped.has(s.setupId)), removed };
 }
 /** 6.5's duplicates: one category within 5 pips keeps one setup (the higher confidence). */
-function resolveDuplicates(setups: readonly Setup[]): { kept: Setup[]; removed: Refusal[] } {
+function resolveDuplicates(setups: readonly Setup[], pip: number): { kept: Setup[]; removed: Refusal[] } {
   const removed: Refusal[] = []; const capped = new Set<string>();
   for (let i = 0; i < setups.length; i++) for (let j = i + 1; j < setups.length; j++) {
     const a = setups[i]!, b = setups[j]!;
-    if (a.dayIdx !== b.dayIdx || a.direction !== b.direction || a.category !== b.category || Math.abs(a.entry - b.entry) > DUPLICATE_PIPS * 0.01) continue;
+    if (a.dayIdx !== b.dayIdx || a.direction !== b.direction || a.category !== b.category || Math.abs(a.entry - b.entry) > DUPLICATE_PIPS * pip) continue;
     const lose = a.confidenceScore <= b.confidenceScore ? a : b;
     capped.add(lose.setupId);
     removed.push({ setupId: lose.setupId, reason: 'NARRATIVE_MISALIGNED', detail: `DUPLICATE: ${lose.setupId} shares its category, side and 5-pip band with a setup of equal or higher confidence on ${lose.day} - EMISSION_CAPPED` });
@@ -71,7 +72,7 @@ function resolveDuplicates(setups: readonly Setup[]): { kept: Setup[]; removed: 
   return { kept: setups.filter(s => !capped.has(s.setupId)), removed };
 }
 /** 6.5's trade flow chains: TP of one = entry of the next within 3 pips, the same direction, depth at most 3. */
-function buildChains(setups: readonly Setup[]): TradeFlowChain[] {
+function buildChains(setups: readonly Setup[], pip: number): TradeFlowChain[] {
   const chains: TradeFlowChain[] = []; const used = new Set<string>();
   const sorted = [...setups].sort((a, b) => a.dayIdx - b.dayIdx || a.entry - b.entry);
   for (const first of sorted) {
@@ -79,7 +80,7 @@ function buildChains(setups: readonly Setup[]): TradeFlowChain[] {
     const line: Setup[] = [first]; used.add(first.setupId);
     let cur = first;
     while (line.length < CHAIN_DEPTH) {
-      const next = sorted.find(s => !used.has(s.setupId) && s.direction === cur.direction && s.dayIdx >= cur.dayIdx && Math.abs(s.entry - cur.tp) <= CHAIN_PIPS * 0.01);
+      const next = sorted.find(s => !used.has(s.setupId) && s.direction === cur.direction && s.dayIdx >= cur.dayIdx && Math.abs(s.entry - cur.tp) <= CHAIN_PIPS * pip);
       if (!next) break;
       line.push(next); used.add(next.setupId); cur = next;
     }
@@ -98,7 +99,7 @@ export function runE3(card: Card, plan: E2Plan, h1: readonly Bar[], h4: readonly
     'E3_CASCADE_UNAVAILABLE: the cascade mirror (Phase 10) needs the EUR/USD and GBP/USD E1 cards of the same week; this run has the DXY card only - the mirror lane is not produced',
     'E3_REINFORCEMENT_NOT_BUILT: Phase 9 (reinforcement entries) is not implemented in this version - no rocket is emitted',
     'E3_MASTER_NOT_BUILT: Phase 11 (master setups) needs a vision-sourced zone; the spine has none - no master setup is emitted',
-    'E3_VISION_READ_UNAVAILABLE: the zones carry no vision-read confidence - every setup uses the engine fallback base of 50 and no vision bonus; GOD_TIER is unreachable',
+    'E3_VISION_READ_UNAVAILABLE: no vision-read bonus applied (GOD_TIER remains mechanically reachable via BoM/4H high-confluence + RRR >= 4.0 and 0 disagree)',
   ];
   const b = bridge(plan.days, card.zones);
   const map = buildZoneMap(card, h1, card.unit, cutoff);
@@ -125,13 +126,13 @@ export function runE3(card: Card, plan: E2Plan, h1: readonly Bar[], h4: readonly
     const day = b.map[s.dayIdx]!;
     if (day.confidence < SPILLOVER && s.dayIdx < DAY_NAMES.length - 1) { s.dayIdx += 1; s.day = DAY_NAMES[s.dayIdx]!; s.gaps.push(`TRADING_SPEED_MOVED: built for ${day.day} (confidence ${day.confidence}), moved one day later by the trading-speed rule (7.1)`); }
   }
-  // Phase 6: the matrix - conflicts, duplicates, chains
-  const noConflicts = resolveConflicts(built);
-  const noDuplicates = resolveDuplicates(noConflicts.kept);
+  // Phase 6: the matrix - conflicts, duplicates, chains (strictly scaled by card.pip)
+  const noConflicts = resolveConflicts(built, card.pip);
+  const noDuplicates = resolveDuplicates(noConflicts.kept, card.pip);
   const conflictsRemoved = [...noConflicts.removed, ...noDuplicates.removed];
   refusals.push(...conflictsRemoved);
   const kept = noDuplicates.kept;
-  const chains = buildChains(kept);
+  const chains = buildChains(kept, card.pip);
   // Phase 8: the label law BE1-BE4, BE6 - a setup missing one of its own labels is rejected
   const labelled = kept.filter(s => Boolean(s.day && s.sessionWindow && s.shapeTrigger && s.category && s.anchorZoneId && s.anchorHitWindow.start && s.anchorHitWindow.end));
   for (const s of kept) if (!labelled.includes(s)) refusals.push({ setupId: s.setupId, reason: 'LABEL_MISSING', detail: `${s.setupId}: a label of BE1-BE4 or BE6 is missing - REJECTED` });

@@ -20,7 +20,7 @@ import { type SetupCategory, type SessionWindow, universeOf, type Direction as D
 import { type StructuralZone, type ZoneMap, confluenceOf } from './zones';
 
 export type TradeDirection = 'LONG' | 'SHORT';
-export type Quality = 'HIGH' | 'STANDARD' | 'CONDITIONAL';
+export type Quality = 'GOD_TIER' | 'HIGH' | 'STANDARD' | 'CONDITIONAL';
 export type RejectReason =
   | 'NO_DAY_ASSIGNABLE' | 'NO_OPPOSING_ZONE' | 'NO_LSZ_ANCHOR' | 'RRR_BELOW_FLOOR' | 'DIRECTION_VALIDATION_FAILED'
   | 'ZONE_DEPLETED' | 'VIRGIN_MOM_DEATH_ZONE' | 'NARRATIVE_MISALIGNED'
@@ -129,7 +129,10 @@ export function buildSetup(day: WorkingDay, zone: StructuralZone, direction: Tra
   if (zone.lifecycle === 'BROKEN') return refuse('BROKEN_ZONE', `${zone.id} is BROKEN: a bar closed through its defended edge`);
   const lifecycle = zone.lifecycle;   // the engine's meaning (zones.ts): a fortress is an entry, a depleted zone a target only
   if (lifecycle === 'DEPLETED') return refuse('ZONE_DEPLETED', `${zone.id} is DEPLETED (${zone.battles} battles): a target only`);
-  if (zone.classification === 'MoM' && zone.battles === 0) return refuse('VIRGIN_MOM_DEATH_ZONE', `${zone.id} is a virgin MoM (0 battles) - a death zone for an entry`);
+  // W0 Bug #6 fix: restore 4H OB/LMV exemption (4H virgin MoM is NEVER killed as a death zone).
+  if (zone.classification === 'MoM' && zone.battles === 0 && zone.timeframe !== '4H') {
+    return refuse('VIRGIN_MOM_DEATH_ZONE', `${zone.id} is a virgin ${zone.timeframe} MoM (0 battles) - a death zone for an entry`);
+  }
   const universe = universeOf(day.shape as Parameters<typeof universeOf>[0], ctx.prevShape as Parameters<typeof universeOf>[1]);
   // the category by the day's shape and the trade's side: a scalp on a range day (both ways), a swing on a directional day in its direction, the recovery's surge
   const range = day.direction === 'range';
@@ -240,11 +243,14 @@ export function buildSetup(day: WorkingDay, zone: StructuralZone, direction: Tra
   if (dv.consensus !== direction) return refuse('DIRECTION_VALIDATION_FAILED', `${setupId}: ${dv.checksDisagree} of the five voting checks disagree (the sixth, the counter-trend hard wall, is a risk flag) and no reversal pattern stands`);
   const slPips = Math.abs(entry - sl) / pip;
   let confidence = 50 + Math.min(15, (ip ? ip.score : 0) * 1.5) + (zone.classification === 'BoM' ? 5 : 0) + (zone.side === (direction === 'LONG' ? 'demand' : 'supply') ? 8 : 0) + (range ? 0 : 5)
-    + (rrr >= 3 ? 5 : 0) - (slPips > 80 ? 10 : slPips > 50 ? 5 : 0) + (card.regime.direction === 'up' ? (direction === 'LONG' ? 3 : -8) : card.regime.direction === 'down' ? (direction === 'SHORT' ? 3 : -8) : 0)
+    + (rrr >= 4 ? 7 : rrr >= 3 ? 5 : 0) - (slPips > 80 ? 10 : slPips > 50 ? 5 : 0) + (card.regime.direction === 'up' ? (direction === 'LONG' ? 3 : -8) : card.regime.direction === 'down' ? (direction === 'SHORT' ? 3 : -8) : 0)
     + (slPips > 30 ? -10 : slPips < 30 ? 10 : slPips < 60 ? 5 : 0);
   confidence = Math.max(0, Math.min(100, Math.round(confidence * 10) / 10));
   if (confidence < 50) return refuse('CONFIDENCE_BELOW_50', `${setupId}: confidence ${confidence} under 50`);
-  const quality: Quality = confidence >= 80 ? 'HIGH' : confidence >= 60 ? 'STANDARD' : 'CONDITIONAL';
+  // W0 Bug #6 fix: restore GOD_TIER classification mechanically (BoM/high-confluence + RRR >= 5.0 or >= 85 conf with 0 disagree).
+  const isGodTier = (confidence >= 85 && rrr >= 4.0 && dv.checksDisagree === 0 && (zone.classification === 'BoM' || zone.timeframe === '4H'))
+    || (confidence >= 88 && rrr >= 5.0 && dv.checksDisagree === 0);
+  const quality: Quality = isGodTier ? 'GOD_TIER' : confidence >= 70 ? 'HIGH' : confidence >= 60 ? 'STANDARD' : 'CONDITIONAL';
   return {
     setupId, pair: ctx.pair, direction, category, quality,
     entry: round5(entry), entrySource: zone.source, entryEdge: edge,
