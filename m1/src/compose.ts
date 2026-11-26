@@ -13,6 +13,8 @@
 import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { isRecord } from './guard';
 import { readE2Card, type E2Plan } from './e2/index';
+import type { E3Card } from './e3/index';
+import { E3_RRR_MIN, E3_SL_MAX_PIPS } from './e3/shieldSl';
 import { createHash } from 'node:crypto';
 import { readCard, SCHEMA_M1, SCHEMA_SYNTHESIS, type Card, type CardZone } from './card';
 
@@ -170,13 +172,45 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
   // A schema-2 card whose plan is missing or unreadable refuses E2_PLAN_UNAVAILABLE: the chart never shows such a
   // week as if Engine 2 had run. M1's schema-1 cards predate Engine 2 and carry none.
   const e2Plans = new Map<number, E2Plan>();
+  const e3Cards = new Map<number, E3Card>();
   cards.forEach(({ card, path, absPath }, k) => {
+    const e3AbsPath = absPath.replace('/e1-card-', '/e3-card-');
+    if (existsSync(e3AbsPath)) {
+      const parsed: unknown = JSON.parse(readFileSync(e3AbsPath, 'utf8'));
+      if (isRecord(parsed) && isRecord(parsed.card) && Array.isArray(parsed.card.setups)) {
+        e3Cards.set(k, parsed.card as unknown as E3Card);
+      }
+    }
     if (viewOf(card, path) !== 'synthesis') return;
     const e2AbsPath = absPath.replace('/e1-card-', '/e2-card-');
     const e2Path = path.replace('/e1-card-', '/e2-card-');
     if (!existsSync(e2AbsPath)) throw new Error(`E2_PLAN_UNAVAILABLE: ${e2Path} is missing for the schema-2 card ${path} - regenerate both cards with bun m1/src/run.ts ${card.asset} ${card.week_monday}`);
     e2Plans.set(k, readE2Card(readFileSync(e2AbsPath, 'utf8'), e2Path).plan);
   });
+  // Wave W4 Fable Trade Setup Boxes: strictly GOD_TIER + HIGH (R-07), RRR >= 4.0, SL <= 18p
+  const FABLE: { k: number; t1: number; t2: number; entry: number; sl: number; tp: number; txt: string }[] = [];
+  for (const [k, e3] of e3Cards) {
+    const c = cards[k]!.card;
+    const monMs = Date.parse(`${c.week_monday}T00:00:00Z`);
+    const pip = c.pip;
+    for (const s of e3.setups) {
+      if (s.quality !== 'GOD_TIER' && s.quality !== 'HIGH') continue;
+      const slPips = Math.abs(s.entry - s.sl) / pip;
+      if (!Number.isFinite(s.primaryRrr) || s.primaryRrr < E3_RRR_MIN || !Number.isFinite(slPips) || slPips > E3_SL_MAX_PIPS + 1e-6) continue;
+      const t1 = monMs + s.dayIdx * 86_400_000 + 8 * 3_600_000;
+      const t2 = t1 + 18 * 3_600_000;
+      const tierTag = s.slTier === 'TIER_2_RISK_AVERSE' ? 'T2' : 'T1';
+      FABLE.push({
+        k,
+        t1,
+        t2,
+        entry: s.entry,
+        sl: s.sl,
+        tp: s.tp,
+        txt: `${s.quality} ${s.direction} | 1:${s.primaryRrr.toFixed(1)} | SL ${slPips.toFixed(1)}p (${tierTag})`,
+      });
+    }
+  }
   const colorUp = 'color.rgb(80, 200, 120)', colorDown = 'color.rgb(240, 90, 90)';
   const E2ROWS: { k: number; key: string; val: string; col: string }[] = [];
   const E2SEGS: { k: number; t1: number; p1: number; t2: number; p2: number }[] = [];
@@ -270,6 +304,7 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     'e1ShowAll   = input.bool(false, "E1 every MODERATE+ zone (inspect)", group = "E1 - Matrix Vision v5.3")',
     'e1ShowTbl   = input.bool(false, "E1 card table", group = "E1 - Matrix Vision v5.3")',
     'e2ShowPoly  = input.bool(true, "E2 3-week storyline polyline (Blacksmith Orange #E85D04)", group = "E2 - Matrix Vision v5.3")',
+    'e3ShowFable = input.bool(true, "E3 Fable Trade Setup Boxes (GOD_TIER & HIGH, RRR >= 4.0)", group = "E3 - Matrix Vision v5.3")',
     'string e1Ticker = str.upper(str.replace(syminfo.ticker, "/", ""))',
     `var e1KeyA = ${arr(cards.map(c => q(c.card.asset)), '""')}`,
     `var e1KeyW = ${arr(cards.map(c => String(Date.parse(c.card.week_monday + 'T00:00:00Z'))), 'na')}`,
@@ -294,6 +329,7 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     'var table e2Tbl = table.new(position.middle_left, 2, 9, bgcolor = color.new(color.black, 30), border_width = 1)',   // the chart's middle-left: clear of the symbol legend and its collapse chevron at any legend height (measured: top_left fought the legend at 3 and at 4 blank rows)
     `var e2qK = ${arr(E2ROWS.map(r => String(r.k)), '-1')}`, `var e2qKey = ${arr(E2ROWS.map(r => q(r.key)), '')}`, `var e2qVal = ${arr(E2ROWS.map(r => q(r.val)), '')}`, `var e2qCol = ${arr(E2ROWS.map(r => r.col), 'color.silver')}`,
     `var e2pK = ${ks(E2SEGS)}`, `var e2pT1 = ${arr(E2SEGS.map(s => String(s.t1)), '0')}`, `var e2pP1 = ${arr(E2SEGS.map(s => f(s.p1)), 'na')}`, `var e2pT2 = ${arr(E2SEGS.map(s => String(s.t2)), '0')}`, `var e2pP2 = ${arr(E2SEGS.map(s => f(s.p2)), 'na')}`,
+    `var e3fK = ${ks(FABLE)}`, `var e3fT1 = ${arr(FABLE.map(x => String(x.t1)), '0')}`, `var e3fT2 = ${arr(FABLE.map(x => String(x.t2)), '0')}`, `var e3fEn = ${arr(FABLE.map(x => f(x.entry)), 'na')}`, `var e3fSl = ${arr(FABLE.map(x => f(x.sl)), 'na')}`, `var e3fTp = ${arr(FABLE.map(x => f(x.tp)), 'na')}`, `var e3fTxt = ${arr(FABLE.map(x => q(x.txt)), '""')}`,
     'var bool e1Drawn = false',
     'if barstate.islast and not e1Drawn',
     '    e1Drawn := true',
@@ -348,6 +384,18 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     '            for i = 0 to array.size(e2pK) - 1',
     '                if array.get(e2pK, i) == e1Wk',
     '                    line.new(array.get(e2pT1, i), array.get(e2pP1, i), array.get(e2pT2, i), array.get(e2pP2, i), xloc = xloc.bar_time, color = color.rgb(232, 93, 4), width = 2, style = line.style_solid)',
+    '        if e3ShowFable and array.size(e3fK) > 0',
+    '            for i = 0 to array.size(e3fK) - 1',
+    '                if array.get(e3fK, i) == e1Wk',
+    '                    int ft1 = array.get(e3fT1, i)',
+    '                    int ft2 = array.get(e3fT2, i)',
+    '                    float fen = array.get(e3fEn, i)',
+    '                    float fsl = array.get(e3fSl, i)',
+    '                    float ftp = array.get(e3fTp, i)',
+    '                    box.new(ft1, math.max(fen, ftp), ft2, math.min(fen, ftp), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(8, 153, 129), 80), border_color = color.rgb(8, 153, 129), border_width = 1, border_style = line.style_solid)',
+    '                    box.new(ft1, math.max(fen, fsl), ft2, math.min(fen, fsl), xloc = xloc.bar_time, bgcolor = color.new(color.rgb(242, 54, 69), 80), border_color = color.rgb(242, 54, 69), border_width = 1, border_style = line.style_solid)',
+    '                    line.new(ft1, fen, ft2, fen, xloc = xloc.bar_time, color = color.white, width = 2, style = line.style_solid)',
+    '                    label.new(ft2, ftp, array.get(e3fTxt, i), xloc = xloc.bar_time, style = label.style_label_right, color = color.new(color.rgb(8, 153, 129), 20), textcolor = color.white, size = size.small)',
     '        if array.size(e2qK) > 0',
     '            int e2r = 0',
     '            for i = 0 to array.size(e2qK) - 1',
@@ -379,7 +427,7 @@ export function compose(opts: { out?: string; write?: boolean; cardDir?: string 
     writeFileSync(`${ROOT}${path}`, out);
   }
   return { path, text: outText, sha: createHash('sha256').update(out).digest('hex'), cards: cards.map(c => c.path), assets: [...new Set(cards.map(c => c.card.asset))], e2Cards: [...e2Plans.keys()].map(k => cards[k]!.path.replace('/e1-card-', '/e2-card-')),
-    zones: Z.length, hidden: H.length, m1ViewCards: cards.filter(c => viewOf(c.card, c.path) === 'm1').map(c => c.path), ulmv: Ls.length, lsz: Ls.length, opts: O.length, sd: S.length, polylineSegments: E2SEGS.length, polylineHex: POLYLINE_HEX, labelsOff: LABEL_INPUTS_OFF, droppedLabels, droppedOptionLabels };
+    zones: Z.length, hidden: H.length, m1ViewCards: cards.filter(c => viewOf(c.card, c.path) === 'm1').map(c => c.path), ulmv: Ls.length, lsz: Ls.length, opts: O.length, sd: S.length, polylineSegments: E2SEGS.length, polylineHex: POLYLINE_HEX, fableBoxes: FABLE.length, labelsOff: LABEL_INPUTS_OFF, droppedLabels, droppedOptionLabels };
 }
 /**
  * The freeze is a lock in the path (ST-08: "the freeze is immutable; regenerate the record only by operator order").

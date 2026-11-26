@@ -15,9 +15,24 @@
 // (8.16): nothing is emitted in its place.
 import type { Bar } from '../bars';
 import type { Card, CardZone } from '../card';
+import type { DxyCompass } from '../dxyCompass';
 import { round5 } from '../levels';
 import { type SetupCategory, type SessionWindow, universeOf, type Direction as DayDirection, type WorkingDay } from './bridge';
 import { type StructuralZone, type ZoneMap, confluenceOf } from './zones';
+import {
+  computeLaw14SingleTp,
+  computeShieldBleedRisk,
+  computeSniperEntry,
+  E3_RRR_MIN,
+  E3_SL_MAX_PIPS,
+  evaluateSixCheckConsensus,
+  refineSetupMonotonic,
+  toSetupVerdict,
+  type LqzBandSpec,
+  type MatrixTf,
+  type ShieldBleedResult,
+  type ShieldSlTier,
+} from './shieldSl';
 
 export type TradeDirection = 'LONG' | 'SHORT';
 export type Quality = 'GOD_TIER' | 'HIGH' | 'STANDARD' | 'CONDITIONAL';
@@ -25,7 +40,8 @@ export type RejectReason =
   | 'NO_DAY_ASSIGNABLE' | 'NO_OPPOSING_ZONE' | 'NO_LSZ_ANCHOR' | 'RRR_BELOW_FLOOR' | 'DIRECTION_VALIDATION_FAILED'
   | 'ZONE_DEPLETED' | 'VIRGIN_MOM_DEATH_ZONE' | 'NARRATIVE_MISALIGNED'
   | 'DAY_WITHOUT_SHAPE' | 'ZONE_NOT_ON_THE_TRADE_SIDE' | 'BROKEN_ZONE' | 'CATEGORY_NONE' | 'REVERSAL_INCOMPLETE'
-  | 'TIMEFRAME_STACK_VIOLATION' | 'CONFIDENCE_BELOW_50' | 'SL_ENVELOPE_EXCEEDED' | 'LABEL_MISSING';
+  | 'TIMEFRAME_STACK_VIOLATION' | 'CONFIDENCE_BELOW_50' | 'SL_ENVELOPE_EXCEEDED' | 'LABEL_MISSING'
+  | 'GRADE_BELOW_HIGH' | 'TF_CONSERVATION_VIOLATION' | 'UNBACKED_ENTRY' | 'EVAL_ERROR';
 export interface Refusal { setupId: string; reason: RejectReason; detail: string }
 export interface Repair { attempt: number; oldSl: number; newSl: number; oldTp: number; newTp: number; oldRrr: number; newRrr: number }
 
@@ -39,7 +55,10 @@ export interface Setup {
   entrySource: StructuralZone['source'];
   entryEdge: 'top' | 'bottom';
   sl: number; slAnchor: string;
-  slMethod: 'ZR-3.1-current-step' | 'ZR-3.1-next-step' | 'golden-fallback' | 'LQZ-shield' | 'SD-pressure';
+  slMethod: 'ZR-3.1-current-step' | 'ZR-3.1-next-step' | 'golden-fallback' | 'LQZ-shield' | 'SD-pressure' | 'TIER_1_DEFAULT' | 'TIER_2_RISK_AVERSE';
+  slTier?: ShieldSlTier;
+  shieldBleedRisk?: ShieldBleedResult;
+  verdictStatus?: 'VALID';
   tp: number; tpAnchor: string;
   tpMethod: 'Law-14-walk' | 'mirror-fallback' | 'fib-wormhole';
   primaryRrr: number;
@@ -61,10 +80,10 @@ export interface Setup {
   gaps: string[];
 }
 
-export const RRR_FLOOR = 3.0;
+export const RRR_FLOOR = E3_RRR_MIN;          // Wave W4 Matrix Vision v5.3 hard floor: RRR >= 4.0
 export const TP_TO_SL_MIN = 1.2;
 export const GOLDEN_SL_MAX_PIPS = 9.5;
-export const SL_CEILING_PIPS = 36;            // D17
+export const SL_CEILING_PIPS = E3_SL_MAX_PIPS; // Wave W4 Matrix Vision v5.3 hard SL cap: <= 18p
 export const SHIELD_PIPS = 20;
 /** 8.6 (7.3): the furthest an anchor can lie from the spot and still be reached on a day of a given shape, in pips
  *  (the engine's reach table: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50; PBS as BS, PWL as WL, PRWL as
@@ -115,8 +134,31 @@ function directionChecks(card: Card, day: WorkingDay, direction: TradeDirection,
   return { check1_4HTrend: c1, check2_BoMAlignment: c2, check3_LiquiditySweep: c3, check4_ZoneFailure: c4, check5_MacroShape: c5, check6_CounterTrend: c6, consensus, checksAgree: agree, checksDisagree: disagree, counterTrendRisk: wall ? 'HIGH' : 'NONE' };
 }
 
+function asMatrixTf(tf: string): MatrixTf {
+  if (tf === '5m' || tf === '15m' || tf === '30m' || tf === '1H' || tf === '4H' || tf === 'D1') return tf;
+  return '1H';
+}
+
 /** Phases 2 to 5 for one (day, structural zone, direction). Returns the setup, or the engine's reason for refusing it. */
-export function buildSetup(day: WorkingDay, zone: StructuralZone, direction: TradeDirection, ctx: { card: Card; map: ZoneMap; h1: readonly Bar[]; h4: readonly Bar[]; unit: number; pip: number; cutoff: number; spot: number; pair: string; storyline: DayDirection; prevShape: string | null }): Setup | Refusal {
+export function buildSetup(
+  day: WorkingDay,
+  zone: StructuralZone,
+  direction: TradeDirection,
+  ctx: {
+    card: Card;
+    map: ZoneMap;
+    h1: readonly Bar[];
+    h4: readonly Bar[];
+    unit: number;
+    pip: number;
+    cutoff: number;
+    spot: number;
+    pair: string;
+    storyline: DayDirection;
+    prevShape: string | null;
+    dxyCompass?: Readonly<DxyCompass>;
+  },
+): Setup | Refusal {
   const { card, unit, pip } = ctx;
   const setupId = `${day.day.slice(0, 3).toUpperCase()}-${direction[0]}-${zone.id.replace(/\s+/g, '_').slice(0, 40)}`;
   const refuse = (reason: RejectReason, detail: string): Refusal => ({ setupId, reason, detail });
@@ -155,113 +197,276 @@ export function buildSetup(day: WorkingDay, zone: StructuralZone, direction: Tra
   const optTier = ip ? (ip.members.filter(m => m.kind === 'option').map(m => m.optionTier).filter((t): t is number => typeof t === 'number').sort((a, b) => a - b)[0] ?? 0) : 0;
   const layer2 = optTier === 1 ? 3 : optTier === 2 ? 2 : 0;
   const layer3: number | 'REJECT' = zone.classification === 'BoM' && zone.mitigations === 0 ? 5 : zone.classification === 'MoM' ? -10 : 0;
-  // the timeframe stack (8.3 layer 4: swing 4H/1H/30m, scalp 30m/15m/5m) names the EXECUTION timeframes; the anchor zone
-  // may be a 4H or a 1H structure for either (a scalp confirms below it), never a D1 one
-  const layer4: number | 'REJECT' = zone.timeframe === '4H' || zone.timeframe === '1H' ? 3 : 'REJECT';
-  if (layer4 === 'REJECT') return refuse('TIMEFRAME_STACK_VIOLATION', `${setupId}: a ${category} from a ${zone.timeframe} zone violates the timeframe stack`);
+  // Matrix Vision v5.3 timeframe stack: 4H/1H/30m S/D Order Blocks + 1H/30m/15m UnifiedLMV LQZ sniper entries (never D1)
+  const validTf =
+    zone.source === 'LQZ'
+      ? zone.timeframe === '1H' || zone.timeframe === '30m' || zone.timeframe === '15m'
+      : zone.timeframe === '4H' || zone.timeframe === '1H' || zone.timeframe === '30m';
+  const layer4: number | 'REJECT' = validTf ? 3 : 'REJECT';
+  if (layer4 === 'REJECT') return refuse('TIMEFRAME_STACK_VIOLATION', `${setupId}: a ${category} from a ${zone.timeframe} ${zone.source} zone violates the timeframe stack`);
   const layer5 = range ? 0 : 5;
   const layer6 = SESSION_OF[category].startsWith('London') ? 3 : 2;
   const layer7 = range ? 0 : ctx.storyline === day.direction ? 5 : -5;
-  // Phase 3: the sniper entry - the zone edge nearest the approaching price; a key level inside the zone nearest that edge
+  // Phase 3: Matrix Vision v5.3 sniper entry (+0.75p front-run on OB or UnifiedLMV LQZ only)
+  // Wire pair-specific geometry: EURUSD S/D ∩ UnifiedLMV overlap vs GBPUSD 67-80% Front Liquidity Shield
   const edge: 'top' | 'bottom' = direction === 'LONG' ? 'top' : 'bottom';
-  let entry = direction === 'LONG' ? zone.hi : zone.lo;
-  // the key levels inside the zone: the 1H spiderweb levels, the LMV rung centres and the round-number grid
-  const quarter = 25 * pip;
-  const quarters: number[] = [];
-  for (let q = Math.ceil(zone.lo / quarter - 1e-9) * quarter; q <= zone.hi + 1e-9; q += quarter) quarters.push(Math.round(q * 1e6) / 1e6);
-  const inside = [...ctx.map.fib1h, ...zone.rungs.map(r => r.center), ...quarters].filter(p => p >= zone.lo && p <= zone.hi && p !== entry);
-  const keyLevel = inside.sort((a, b) => Math.abs(a - entry) - Math.abs(b - entry))[0];
-  const entryAudit = keyLevel !== undefined ? `sniper entry: the key level inside ${zone.id} nearest the ${edge} edge (${keyLevel})` : `sniper entry: the ${edge} edge of ${zone.id} (${entry})`;
-  if (keyLevel !== undefined) entry = keyLevel;
-  // the scoped refinement: an order-block short is lifted one pip above the supply bottom
-  if (direction === 'SHORT' && zone.source === 'ORDER_BLOCK' && zone.timeframe === 'D1') entry += 1 * pip;
+  const rawFrontEdge = direction === 'LONG' ? zone.hi : zone.lo;
+  const sameSideSd = ctx.map.entries.filter(z => z.side === zone.side && z.source === 'ORDER_BLOCK' && z.id !== zone.id);
+  const sameSideLqz = ctx.map.entries.filter(z => z.side === zone.side && z.source === 'LQZ' && z.id !== zone.id);
+  const euHasOverlap =
+    ctx.pair === 'EURUSD' &&
+    (zone.source === 'ORDER_BLOCK'
+      ? sameSideLqz.some(l => Math.min(l.hi, zone.hi) >= Math.max(l.lo, zone.lo) - 2 * pip)
+      : sameSideSd.some(s => Math.min(s.hi, zone.hi) >= Math.max(s.lo, zone.lo) - 2 * pip));
+
+  // GBPUSD Front Liquidity Shield: measure coverage % of LQZ shield directly in front of parent S/D when present
+  let gbpFrontShieldCoveragePct: number | null = null;
+  if (ctx.pair === 'GBPUSD') {
+    if (zone.source === 'ORDER_BLOCK') {
+      const frontShield = sameSideLqz.find(l =>
+        direction === 'LONG'
+          ? l.lo >= zone.hi - 2 * pip && l.lo <= zone.hi + 12 * pip
+          : l.hi <= zone.lo + 2 * pip && l.hi >= zone.lo - 12 * pip,
+      );
+      if (frontShield) {
+        const span = Math.max(pip, zone.hi - zone.lo);
+        const shieldSpan = Math.max(pip, frontShield.hi - frontShield.lo);
+        gbpFrontShieldCoveragePct = Math.round(Math.min(100, Math.max(0, (shieldSpan / span) * 100)) * 10) / 10;
+      }
+    } else if (zone.source === 'LQZ') {
+      const parentSdBehind = sameSideSd.find(s =>
+        direction === 'LONG'
+          ? s.hi <= zone.lo + 2 * pip && zone.lo - s.hi <= 12 * pip
+          : s.lo >= zone.hi - 2 * pip && s.lo - zone.hi <= 12 * pip,
+      );
+      if (parentSdBehind) {
+        const sdSpan = Math.max(pip, parentSdBehind.hi - parentSdBehind.lo);
+        const shieldSpan = Math.max(pip, zone.hi - zone.lo);
+        gbpFrontShieldCoveragePct = Math.round(Math.min(100, Math.max(0, (shieldSpan / sdSpan) * 100)) * 10) / 10;
+      }
+    }
+  }
+  const sniperRes = computeSniperEntry({
+    pair: ctx.pair === 'EURUSD' || ctx.pair === 'GBPUSD' ? ctx.pair : 'DXY',
+    direction,
+    source: zone.source,
+    frontEdge: rawFrontEdge,
+    pip,
+    ...(gbpFrontShieldCoveragePct !== null && gbpFrontShieldCoveragePct >= 67 && gbpFrontShieldCoveragePct <= 80
+      ? { gbpFrontShieldCoveragePct }
+      : {}),
+  });
+  if (!sniperRes.ok) {
+    return refuse('UNBACKED_ENTRY', `${setupId}: ${sniperRes.detail}`);
+  }
+  let entry = sniperRes.value.entry;
+  const pairGeoNote =
+    ctx.pair === 'EURUSD'
+      ? (euHasOverlap ? 'SD∩ULMV overlap confirmed' : 'standalone OB/ULMV')
+      : ctx.pair === 'GBPUSD'
+        ? (gbpFrontShieldCoveragePct !== null ? `FrontShield=${gbpFrontShieldCoveragePct}%` : 'direct LMV/OB')
+        : 'DXY';
+  const entryAudit = `sniper entry (+0.75p ${sniperRes.value.geometry}, ${pairGeoNote}): ${edge} edge of ${zone.id} (${rawFrontEdge} -> ${entry})`;
   // 8.6 (7.3): the anchor must lie within the day's reach
   const reach = REACH_PIPS[day.shape];
   const reachPips = Math.abs(entry - ctx.spot) / pip;
   if (reach === undefined || reachPips > reach)
     return refuse('NO_DAY_ASSIGNABLE', `${setupId}: the entry lies ${reachPips.toFixed(0)} pips from the spot ${ctx.spot}, beyond a ${day.shape} day's reach of ${reach === undefined ? 'an unlisted' : reach} pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day`);
-  // Phase 4.2: the ladder-steps stop. The mirror confidence picks the tight stop (3 pips outside the far edge) or the safety stop.
-  const shapeConf = day.confidence;
-  const withDayExact = direction === 'LONG' ? day.direction === 'up' : direction === 'SHORT' ? day.direction === 'down' : false;   // "+0.1 shapeDay.direction === direction"
-  const mirrorConfidence = 0.5 + (shapeConf >= 0.65 ? 0.2 : 0) + (lifecycle === 'VIRGIN' || lifecycle === 'ACTIVE_1' ? 0.15 : 0) + (lifecycle === 'DEPLETED' ? -0.2 : 0) + (zone.pressure.absorption === 'INTACT' ? 0.15 : -0.2) + (withDayExact ? 0.1 : 0);
-  const buffer = SL_BUFFER_PIPS[ctx.pair] * pip;
-  const tightSl = direction === 'LONG' ? zone.lo - buffer : zone.hi + buffer;
-  // the safety stop: 1-2 pips inside the close edge of the next structural step away
-  const nextStep = ctx.map.entries.filter(z => z.side === zone.side && !z.pressure.pierced && (direction === 'LONG' ? z.hi < zone.lo : z.lo > zone.hi)).sort((a, b) => direction === 'LONG' ? b.hi - a.hi : a.lo - b.lo)[0];
-  const safetySl = nextStep ? (direction === 'LONG' ? nextStep.hi - 2 * pip : nextStep.lo + 2 * pip) : null;
-  let sl = mirrorConfidence >= 0.6 ? tightSl : (safetySl ?? tightSl);
-  let slMethod: Setup['slMethod'] = mirrorConfidence >= 0.6 ? 'ZR-3.1-current-step' : safetySl ? 'ZR-3.1-next-step' : 'golden-fallback';
-  if (slMethod === 'golden-fallback') sl = direction === 'LONG' ? zone.lo - Math.min(GOLDEN_SL_MAX_PIPS * pip, buffer) : zone.hi + Math.min(GOLDEN_SL_MAX_PIPS * pip, buffer);
-  // Phase 4.3: the target at the opposing pressure - the nearest opposing structural zone; an IP zone is the rung when none is structural
+
+  // Phase 4.2: Two-Tier Shield SL Law driven by 5-factor shieldBleedRisk (MPSE Seam 4)
+  const lqz1Back = direction === 'LONG' ? zone.lo : zone.hi;
+  const matchingRung = zone.rungs.find(
+    r => r.defendedEdge >= zone.lo - 1e-9 && r.defendedEdge <= zone.hi + 1e-9,
+  );
+  const lqz1Defended =
+    zone.defendedEdge !== undefined && zone.defendedEdge >= zone.lo && zone.defendedEdge <= zone.hi
+      ? zone.defendedEdge
+      : matchingRung
+        ? matchingRung.defendedEdge
+        : direction === 'LONG'
+          ? Math.max(zone.lo, zone.hi - 0.35 * (zone.hi - zone.lo))
+          : Math.min(zone.hi, zone.lo + 0.35 * (zone.hi - zone.lo));
+  const lqz1ReactionExtreme =
+    zone.reactionExtreme !== undefined && Number.isFinite(zone.reactionExtreme)
+      ? zone.reactionExtreme
+      : lqz1Back;
+  const lqz1Spec: LqzBandSpec = {
+    id: zone.id,
+    frontEdge: rawFrontEdge,
+    backEdge: lqz1Back,
+    reactionExtreme: lqz1ReactionExtreme,
+    defendedEdge: lqz1Defended,
+  };
+  // Blocking #4 fix: Tier 2 LQZ #2 MUST be an unpierced same-side LQZ nested inside a parent S/D zone
+  // AND within bounded distance (frontEdge within <= 16p of entry) so Tier 2 stays strictly inside <= 18p SL ceiling.
+  const nestedLqz2 = ctx.map.entries
+    .filter(z => {
+      if (z.side !== zone.side || z.id === zone.id || z.pressure.pierced || z.lifecycle === 'BROKEN') return false;
+      const behind = direction === 'LONG' ? z.hi < zone.lo : z.lo > zone.hi;
+      if (!behind) return false;
+      const zFront = direction === 'LONG' ? z.hi : z.lo;
+      const distFromEntryPips = Math.abs(entry - zFront) / pip;
+      if (distFromEntryPips > 16) return false;
+      // Require nesting inside a same-side parent S/D zone (or being an S/D zone itself when LQZ #1 is a front shield)
+      if (z.source === 'LQZ') {
+        return sameSideSd.some(sd => z.lo >= sd.lo - 2 * pip && z.hi <= sd.hi + 2 * pip);
+      }
+      return zone.source === 'LQZ' && z.source === 'ORDER_BLOCK';
+    })
+    .sort((a, b) => (direction === 'LONG' ? b.hi - a.hi : a.lo - b.lo))[0];
+  const nextStepDistPips = nestedLqz2
+    ? Math.abs((direction === 'LONG' ? zone.lo - nestedLqz2.hi : nestedLqz2.lo - zone.hi) / pip)
+    : Infinity;
+  const lqz2Spec: LqzBandSpec | null = nestedLqz2
+    ? {
+        id: nestedLqz2.id,
+        frontEdge: direction === 'LONG' ? nestedLqz2.hi : nestedLqz2.lo,
+        backEdge: direction === 'LONG' ? nestedLqz2.lo : nestedLqz2.hi,
+        reactionExtreme: nestedLqz2.reactionExtreme ?? (direction === 'LONG' ? nestedLqz2.lo : nestedLqz2.hi),
+        defendedEdge: nestedLqz2.defendedEdge ?? (nestedLqz2.lo + nestedLqz2.hi) / 2,
+      }
+    : null;
+  const sessWin = SESSION_OF[category];
+  const dxyWallDist = ctx.dxyCompass?.nearest_macro_wall_distance_pips ?? null;
+  const bleed = computeShieldBleedRisk({
+    b1_nyNewsOptionVol: sessWin === 'NY Open' || sessWin === 'NY Overlap',
+    b2_mitigatedThinLqzOrLvn: zone.mitigations >= 1 || (zone.hi - zone.lo) / pip < 4.0,
+    b3_highAtrOrReversalShape: ['PWL', 'RWL', 'PRWL', 'WLS'].includes(day.shape),
+    b4_dxyShortOfHardWall2to6p: dxyWallDist !== null && dxyWallDist >= 2 && dxyWallDist <= 6,
+    b5_lqz2MagneticWithin5to12p: nextStepDistPips >= 5 && nextStepDistPips <= 12,
+  });
+
+  // Phase 4.3: Law-14 Single TP walk (-1.75p front-run before opposing wall, <= +2 TF step conservation)
   const momentum = day.shape === 'BS' || day.shape === 'PBS';
-  const opposing = (from: number) => ctx.map.entries.filter(z => z.side !== zone.side && (direction === 'LONG' ? z.lo > from : z.hi < from)).sort((a, b) => direction === 'LONG' ? a.lo - b.lo : b.hi - a.hi);
+  const opposing = (from: number) =>
+    ctx.map.entries
+      .filter(z => z.side !== zone.side && (direction === 'LONG' ? z.lo > from : z.hi < from))
+      .sort((a, b) => (direction === 'LONG' ? a.lo - b.lo : b.hi - a.hi));
   const pickTarget = (from: number): { zone: StructuralZone; tp: number; method: Setup['tpMethod'] } | null => {
     for (const z of opposing(from)) {
-      if (z.mitigations >= 1 && momentum) continue;                      // Refined Law 14: a mitigated zone is passed only in a breakout's momentum
-      const lqzInside = card.pillars.P5.lsz.some(l => l.lo <= z.hi && l.hi >= z.lo);
-      const confluent = confluenceOf(card.zones, z);
-      const strong = z.classification === 'BoM' || (confluent ? confluent.score >= 8 : false) || z.lifecycle === 'FORTRESS';
-      const farEdge = direction === 'LONG' ? z.hi : z.lo;
-      if (lqzInside) return { zone: z, tp: (z.lo + z.hi) / 2, method: 'Law-14-walk' };
-      // the edge by strength: a STRONG zone -> exit on its closest edge, a 1-pip spread before it; a WEAK zone -> its far edge
-      return { zone: z, tp: strong ? (direction === 'LONG' ? z.lo - pip : z.hi + pip) : farEdge, method: 'Law-14-walk' };
+      if (z.mitigations >= 1 && momentum) continue;
+      const oppFront = direction === 'LONG' ? z.lo : z.hi;
+      const tpRes = computeLaw14SingleTp({
+        direction,
+        entry: from,
+        entryTf: asMatrixTf(zone.timeframe),
+        opposingWallFrontEdge: oppFront,
+        opposingWallTf: asMatrixTf(z.timeframe),
+        pip,
+      });
+      if (!tpRes.ok) continue;
+      return { zone: z, tp: tpRes.value.tp, method: 'Law-14-walk' };
     }
     return null;
   };
   const first = pickTarget(entry);
-  if (!first) return refuse('NO_OPPOSING_ZONE', `${setupId}: no opposing structural zone ${direction === 'LONG' ? 'above' : 'below'} the entry`);
-  let tp = first.tp; let tpMethod = first.method; let tpAnchor = `${first.zone.id} (${first.zone.timeframe} ${first.zone.classification})`;
-  const rrrOf = (e: number, s: number, t: number) => Math.abs(t - e) / Math.abs(e - s);
-  let rrr = rrrOf(entry, sl, tp);
-  const repairs: Repair[] = [];
-  // Phase 4.4: the three-attempt refinement - the entry stays fixed; the stop and the target are re-anchored.
-  //   attempt 1  the stop and the target as chosen above
-  //   attempt 2  the stop re-anchored to the next structural step (ZR-3.1-next-step)
-  //   attempt 3  the target re-anchored to the next opposing zone beyond the first, judged with whichever valid
-  //              stop gave the better ratio: a refinement that lowered the ratio is never carried into the next
-  let best = { sl, tp, rrr, slMethod, tpMethod, tpAnchor };      // the best configuration seen so far, by RRR
-  if (rrr < RRR_FLOOR && safetySl !== null && sl !== safetySl) {
-    const r = rrrOf(entry, safetySl, tp);
-    repairs.push({ attempt: 2, oldSl: sl, newSl: safetySl, oldTp: tp, newTp: tp, oldRrr: rrr, newRrr: r });
-    if (r > best.rrr) best = { sl: safetySl, tp, rrr: r, slMethod: 'ZR-3.1-next-step' as const, tpMethod, tpAnchor };
-    sl = best.sl; slMethod = best.slMethod; rrr = best.rrr;
-  }
-  if (rrr < RRR_FLOOR) {
-    const next = pickTarget(direction === 'LONG' ? first.zone.hi : first.zone.lo);
-    if (next) {
-      const r = rrrOf(entry, best.sl, next.tp);
-      repairs.push({ attempt: 3, oldSl: best.sl, newSl: best.sl, oldTp: tp, newTp: next.tp, oldRrr: rrr, newRrr: r });
-      if (r > best.rrr) best = { sl: best.sl, tp: next.tp, rrr: r, slMethod: best.slMethod, tpMethod: next.method, tpAnchor: `${next.zone.id} (${next.zone.timeframe} ${next.zone.classification})` };
-      tp = best.tp; tpMethod = best.tpMethod; tpAnchor = best.tpAnchor; rrr = best.rrr;
+  if (!first) return refuse('NO_OPPOSING_ZONE', `${setupId}: no TF-conserving opposing structural zone ${direction === 'LONG' ? 'above' : 'below'} the entry`);
+  const tp = first.tp;
+  const tpMethod = first.method;
+  const tpAnchor = `${first.zone.id} (${first.zone.timeframe} ${first.zone.classification})`;
+
+  // Phase 4.4: 3-Attempt Monotonic refineSetup (MPSE Seam 5) — RRR >= 4.0, SL <= 18p, never pushes TP past Hard Wall
+  const refined = refineSetupMonotonic({
+    direction,
+    pip,
+    rawEntry: entry,
+    lqz1: lqz1Spec,
+    lqz2NestedInSd: lqz2Spec,
+    bleed,
+    tp,
+  });
+  entry = refined.entry;
+  const sl = refined.sl;
+  const slMethod: Setup['slMethod'] = refined.tier;
+  const rrr = refined.rrr;
+  const slPips = refined.slPips;
+  const repairs: Repair[] = refined.attempts.slice(1).map(a => ({
+    attempt: a.attempt,
+    oldSl: refined.attempts[0]!.sl,
+    newSl: a.sl,
+    oldTp: tp,
+    newTp: tp,
+    oldRrr: refined.attempts[0]!.rrr,
+    newRrr: a.rrr,
+  }));
+  if (!refined.ok) {
+    if (refined.rejectCode === 'SL_EXCEEDS_18P') {
+      return refuse('SL_ENVELOPE_EXCEEDED', `${setupId}: SL ${slPips.toFixed(1)}p exceeds v5.3 hard ceiling of ${SL_CEILING_PIPS}p`);
     }
+    return refuse('RRR_BELOW_FLOOR', `${setupId}: RRR ${rrr.toFixed(2)} under ${RRR_FLOOR} after ${refined.attempts.length} monotonic attempt(s)`);
   }
-  if (rrr < RRR_FLOOR) return refuse('RRR_BELOW_FLOOR', `${setupId}: RRR ${rrr.toFixed(2)} under ${RRR_FLOOR} after ${repairs.length + 1} attempt(s), the best ratio ${rrr.toFixed(2)}`);
   if (Math.abs(tp - entry) < TP_TO_SL_MIN * Math.abs(entry - sl)) return refuse('NO_OPPOSING_ZONE', `${setupId}: the target is under ${TP_TO_SL_MIN} x the stop distance`);
-  if (Math.abs(entry - sl) > SL_CEILING_PIPS * pip) return refuse('SL_ENVELOPE_EXCEEDED', `${setupId}: the stop lies ${Math.abs(entry - sl) / pip} pips from the entry, over the D17 ceiling of ${SL_CEILING_PIPS}`);
-  // Phase 5: the confidence sum
+
+  // Phase 5: Strict 6-check consensus (MPSE Seam 6 / D6) + confidence + sole branded verdict (MPSE Seam 7 / R-07)
   const dv = directionChecks(card, day, direction, ctx.spot, unit, ctx.h4, ctx.cutoff);
   if (dv.consensus !== direction) return refuse('DIRECTION_VALIDATION_FAILED', `${setupId}: ${dv.checksDisagree} of the five voting checks disagree (the sixth, the counter-trend hard wall, is a risk flag) and no reversal pattern stands`);
-  const slPips = Math.abs(entry - sl) / pip;
+
+  const strictConsensus = evaluateSixCheckConsensus({
+    c1_dxyBiasLock: () => {
+      if (ctx.pair !== 'EURUSD' && ctx.pair !== 'GBPUSD') return 'PASS';
+      // Blocking #1 fix (Seam 6 / AP-B1): missing dxyCompass on EURUSD/GBPUSD MUST surface EvalErr -> UNVERIFIED, never default PASS!
+      if (!ctx.dxyCompass) return { err: 'DXY_COMPASS_UNAVAILABLE' };
+      const expected = ctx.dxyCompass.pair_bias[ctx.pair];
+      return expected === 'RANGE' || expected === direction ? 'PASS' : 'FAIL';
+    },
+    c2_htfSdAlignment: () => (zone.side === (direction === 'LONG' ? 'demand' : 'supply') ? 'PASS' : 'FAIL'),
+    c3_unifiedLmvConfirm: () => (zone.source === 'ORDER_BLOCK' || zone.source === 'LQZ' ? 'PASS' : 'FAIL'),
+    c4_e2TrajectoryLeg: () => (withDay ? 'PASS' : 'FAIL'),
+    c5_sessionClockValid: () => (Boolean(sessWin) ? 'PASS' : 'FAIL'),
+    c6_4hExemptionFreshness: () => (zone.lifecycle !== 'BROKEN' && zone.lifecycle !== 'DEPLETED' ? 'PASS' : 'FAIL'),
+  });
+
   let confidence = 50 + Math.min(15, (ip ? ip.score : 0) * 1.5) + (zone.classification === 'BoM' ? 5 : 0) + (zone.side === (direction === 'LONG' ? 'demand' : 'supply') ? 8 : 0) + (range ? 0 : 5)
     + (rrr >= 4 ? 7 : rrr >= 3 ? 5 : 0) - (slPips > 80 ? 10 : slPips > 50 ? 5 : 0) + (card.regime.direction === 'up' ? (direction === 'LONG' ? 3 : -8) : card.regime.direction === 'down' ? (direction === 'SHORT' ? 3 : -8) : 0)
     + (slPips > 30 ? -10 : slPips < 30 ? 10 : slPips < 60 ? 5 : 0);
   confidence = Math.max(0, Math.min(100, Math.round(confidence * 10) / 10));
   if (confidence < 50) return refuse('CONFIDENCE_BELOW_50', `${setupId}: confidence ${confidence} under 50`);
-  // W0 Bug #6 fix: restore GOD_TIER classification mechanically (BoM/high-confluence + RRR >= 5.0 or >= 85 conf with 0 disagree).
   const isGodTier = (confidence >= 85 && rrr >= 4.0 && dv.checksDisagree === 0 && (zone.classification === 'BoM' || zone.timeframe === '4H'))
     || (confidence >= 88 && rrr >= 5.0 && dv.checksDisagree === 0);
   const quality: Quality = isGodTier ? 'GOD_TIER' : confidence >= 70 ? 'HIGH' : confidence >= 60 ? 'STANDARD' : 'CONDITIONAL';
+
+  // Blocking #2 fix (Seam 7): route strictConsensus.status (including UNVERIFIED) directly through sole verdict factory toSetupVerdict
+  const verdict = toSetupVerdict({
+    quality,
+    rrr,
+    slPips,
+    tier: refined.tier,
+    consensusStatus: strictConsensus.status,
+    detail:
+      strictConsensus.status === 'UNVERIFIED'
+        ? `strict 6/6 consensus UNVERIFIED: ${strictConsensus.errors.map(e => `${e.check}=${e.err}`).join(', ')}`
+        : strictConsensus.status === 'FAIL'
+          ? `strict 6/6 consensus FAIL (passed=${strictConsensus.passedCount}/6, failed=${strictConsensus.failedCount})`
+          : undefined,
+  });
+  if (verdict.status !== 'VALID') {
+    const mappedReason: RejectReason =
+      verdict.status === 'UNVERIFIED'
+        ? 'EVAL_ERROR'
+        : verdict.reason === 'CONSENSUS_FAILED'
+          ? 'DIRECTION_VALIDATION_FAILED'
+          : verdict.reason === 'GRADE_BELOW_HIGH'
+            ? 'GRADE_BELOW_HIGH'
+            : verdict.reason === 'SL_EXCEEDS_18P'
+              ? 'SL_ENVELOPE_EXCEEDED'
+              : 'RRR_BELOW_FLOOR';
+    return refuse(mappedReason, `${setupId}: verdict ${verdict.status} (${verdict.reason}): ${verdict.detail}`);
+  }
+
   return {
     setupId, pair: ctx.pair, direction, category, quality,
     entry: round5(entry), entrySource: zone.source, entryEdge: edge,
-    sl: round5(sl), slAnchor: slMethod === 'ZR-3.1-next-step' && nextStep ? `${nextStep.id} (close edge, 2 pips inside)` : `${zone.id} (far edge, ${SL_BUFFER_PIPS[ctx.pair]} pips outside)`, slMethod,
+    sl: round5(sl), slAnchor: refined.tier === 'TIER_2_RISK_AVERSE' && nestedLqz2 ? `${nestedLqz2.id} (Tier 2: 1.5p inside frontEdge)` : `${zone.id} (Tier 1: 3p outside backEdge)`, slMethod,
+    slTier: refined.tier,
+    shieldBleedRisk: bleed,
+    verdictStatus: 'VALID',
     tp: round5(tp), tpAnchor, tpMethod, primaryRrr: Math.round(rrr * 100) / 100, confidenceScore: confidence,
     confluenceStack: { layer1_POI: layer1, layer2_options: layer2, layer3_reaction: layer3, layer4_tfStack: layer4, layer5_dayShape: layer5, layer6_session: layer6, layer7_storyline: layer7, total: layer1 + layer2 + layer3 + layer4 + layer5 + layer6 + layer7 },
-    day: day.day, dayIdx: day.dayIdx, sessionWindow: SESSION_OF[category], shapeTrigger: `${day.shape} @ ${day.day} ${SESSION_OF[category]}`, setupCategory: category,
+    day: day.day, dayIdx: day.dayIdx, sessionWindow: sessWin, shapeTrigger: `${day.shape} @ ${day.day} ${sessWin}`, setupCategory: category,
     anchorHitWindow: { start: `${day.day} 00:00 UTC`, end: `${day.day} 23:59 UTC`, confidence: day.confidence },
     dayCatalysts: [], directionValidation: dv, cascadeSource: 'native',
     anchorZoneId: zone.id, anchorZoneName: zone.id, anchorZoneClassification: zone.classification, anchorZoneReactionCount: zone.battles,
-    entryAudit, slAudit: `the ${slMethod} stop at ${sl}${zone.pressure.operativeDefense === 'SHIELD_FUEL' ? ` (fuel intact: the liquidity shield in front, ${zone.pressure.shield})` : ' (fuel absorbed: the structure itself is the backstop)'}`, tpAudit: `the target at ${tpAnchor} by the ${tpMethod}${momentum ? ' (a breakout day: mitigated zones are passed)' : ''}`,
+    entryAudit, slAudit: `${refined.tier} (B=${bleed.score}/5 [${bleed.activeFactors.join(',') || 'clean'}]) stop at ${sl} (${slPips.toFixed(1)}p)`, tpAudit: `Law-14 single TP (-1.75p front-run) at ${tpAnchor}${momentum ? ' (breakout day: mitigated zones passed)' : ''}`,
     repairs,
     gaps: ['E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated', 'E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied'],
   };

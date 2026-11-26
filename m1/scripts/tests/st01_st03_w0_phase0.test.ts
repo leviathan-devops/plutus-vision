@@ -213,14 +213,23 @@ describe('ST-01 Phase 0 Bug Surgery (E1 Organs, Assemble, E2 Deadbands, E3 Pip/G
       B(300, 1.0795, 1.081, 1.079, 1.0805),
       B(400, 1.0805, 1.0825, 1.080, 1.0820),
     ];
+    const testCompass = {
+      schema: 'pv-dxy-compass/1', week_monday: '2026-11-09', cutoff_utc: '2026-11-09T09:00:00Z',
+      dxy_e1_sha: 'sha256:test', dxy_e2_sha: 'sha256:test', generated_at_ms: 1000, macro_bias: 'down',
+      regime_state: 'TRENDING', energy_recovery_lock: false, day_shapes: [],
+      pair_polarity: { EURUSD: -1, GBPUSD: -1 }, pair_bias: { EURUSD: 'LONG', GBPUSD: 'LONG' },
+      active_e2_shape: { current_shape: 'BS', base: 'BS', direction: 'down', chain: ['BS'], confidence: 0.85 },
+      hard_walls: [], nearest_macro_wall_distance_pips: null, sweep_clocks: [],
+      free_feeds: { cost_usd: 0, yield_diffs_bps: null, h10_date: null, cot_status: 'UNVERIFIABLE', missing_tokens: [] },
+    } as const;
     // 4H virgin MoM MUST NOT be rejected as VIRGIN_MOM_DEATH_ZONE and should hit GOD_TIER
-    const res4h = buildSetup(day, baseZone, 'LONG', { card, map, h1: h4, h4, unit, pip, cutoff: 10_000, spot: 1.0818, pair: 'EURUSD', storyline: 'up', prevShape: 'SS' });
+    const res4h = buildSetup(day, baseZone, 'LONG', { card, map, h1: h4, h4, unit, pip, cutoff: 10_000, spot: 1.0818, pair: 'EURUSD', storyline: 'up', prevShape: 'SS', dxyCompass: testCompass });
     expect('reason' in res4h).toBe(false);
     if (!('reason' in res4h)) {
       expect(res4h.quality).toBe('GOD_TIER');
     }
     // 1H virgin MoM MUST still be rejected as VIRGIN_MOM_DEATH_ZONE
-    const res1h = buildSetup(day, { ...baseZone, timeframe: '1H' }, 'LONG', { card, map, h1: h4, h4, unit, pip, cutoff: 10_000, spot: 1.0818, pair: 'EURUSD', storyline: 'up', prevShape: 'SS' });
+    const res1h = buildSetup(day, { ...baseZone, timeframe: '1H' }, 'LONG', { card, map, h1: h4, h4, unit, pip, cutoff: 10_000, spot: 1.0818, pair: 'EURUSD', storyline: 'up', prevShape: 'SS', dxyCompass: testCompass });
     expect('reason' in res1h && res1h.reason === 'VIRGIN_MOM_DEATH_ZONE').toBe(true);
 
     // EURUSD pip-scaling check in runE3: two distinct LONG setups 50 pips apart on same day MUST NOT be deduped as 5-pip duplicates!
@@ -243,7 +252,7 @@ describe('ST-01 Phase 0 Bug Surgery (E1 Organs, Assemble, E2 Deadbands, E3 Pip/G
       ],
       pairs: { EURUSD: [], GBPUSD: [] },
     };
-    const e3Out = runE3(fullCard, e2Plan, h4, h4);
+    const e3Out = runE3(fullCard, e2Plan, h4, h4, { dxyCompass: testCompass });
     expect(e3Out.setups.length).toBe(2);
     expect(e3Out.conflictsRemoved.length).toBe(0);
   });

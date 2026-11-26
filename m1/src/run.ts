@@ -228,14 +228,14 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
       P6: p6.length, P7: p7Arena, P9: regime },
     zones: cardZones,
     unified_lmv: unifiedLmvRows,
-    synthesis, e2_sha256: e2Sha,
+    synthesis, e2_sha256: e2Sha, e3_sha256: undefined as string | undefined,
     gap_fills: asm.gapFills, reverify: asm.reverify, missing_data: missing, audit: asm.audit,
     render_policy: { synthesis: 'MODERATE and above', full_output: 'all zones (card)', band: arena,
       basis: `spot ${spot} +/- max(prior-week range ${(priorWeek.high - priorWeek.low).toFixed(3)}, mean 4-week range ${meanR.toFixed(3)}) = +/-${half.toFixed(3)}` },
   };
   // ENGINE 3 over the E1 card and the E2 plan (the corrected engine: E2 designates, E3 obeys). The plan is written
   // beside the other two whatever it holds - setups, or the refusals and gaps of a week that yields none.
-  const e3 = runE3(card, e2, preH1, h4.filter(b => b.time < w.cutoffUtc));
+  const e3 = runE3(card as unknown as Parameters<typeof runE3>[0], e2, preH1, h4.filter(b => b.time < w.cutoffUtc), { dxyCompass: opts.dxyCompass });
   const e3Body = JSON.stringify(e3, null, 1) + '\n';
   const e3Sha = createHash('sha256').update(e3Body).digest('hex');
   card.e3_sha256 = e3Sha;

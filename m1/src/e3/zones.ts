@@ -44,6 +44,9 @@ export interface StructuralZone {
   battles: number;                    // battles fought: the freshness events that are not a lost defended edge
   freshnessEvents: TouchEvent[];
   rungs: LmvRung[];                       // the LMV defended-edge rungs inside the zone (precision)
+  /** Real UnifiedLMV reactionExtreme (outer wick extreme) & defendedEdge (inner body edge) when available. */
+  reactionExtreme?: number;
+  defendedEdge?: number;
 }
 export interface ZoneMap {
   entries: StructuralZone[];
@@ -92,15 +95,33 @@ export function buildZoneMap(card: Card, h1: readonly Bar[], unit: number, cutof
     ? ulmvRows.map(u => u.frontEdge)
     : p5.lsz.map(l => l.side === 'demand' ? l.lo : l.hi);
   const allRungs = buildLmvRungs(pre, unit, cutoff).rungs;
-  const read = (z: Omit<OrganZone, 'side'> & { side: ZoneSide }, source: EntrySource, id: string, timeframe: string, classification: StructuralZone['classification'], mitigations: number, formedAt: number, move: number | null, brokenAt: number | null): StructuralZone => {
+  const read = (
+    z: Omit<OrganZone, 'side'> & { side: ZoneSide },
+    source: EntrySource,
+    id: string,
+    timeframe: string,
+    classification: StructuralZone['classification'],
+    mitigations: number,
+    formedAt: number,
+    move: number | null,
+    brokenAt: number | null,
+    extras?: { reactionExtreme?: number; defendedEdge?: number },
+  ): StructuralZone => {
     const zone: OrganZone = { lo: z.lo, hi: z.hi, side: z.side };
-    const freshness = buildFreshness(zone, pre, unit, cutoff);
+    // Causal freshness: ONLY evaluate bars strictly AFTER the zone formed (never bars from months before origin!).
+    const postOrigin = Number.isFinite(formedAt) ? pre.filter(b => b.time > formedAt) : pre;
+    const freshness = buildFreshness(zone, postOrigin, unit, cutoff);
     const pressure = buildPressure(zone, freshness.events, liquidity, unit);
     const lostDefendedEdge = freshness.events.some(e => e.kind === 'PASS_THROUGH' && e.pierce);
     const battles = freshness.events.filter(e => !(e.kind === 'PASS_THROUGH' && e.pierce)).length;
     const lifecycle: EntryLifecycle = brokenAt !== null || lostDefendedEdge ? 'BROKEN' : battles >= 4 ? 'FORTRESS' : battles === 3 ? 'DEPLETED' : battles === 2 ? 'ACTIVE_2' : battles === 1 ? 'ACTIVE_1' : 'VIRGIN';
     const rungs = allRungs.filter(r => r.top >= z.lo && r.bottom <= z.hi);
-    return { id, source, side: z.side, lo: z.lo, hi: z.hi, timeframe, classification, mitigations, formedAt, move, brokenAt, pressure, lifecycle, battles, freshnessEvents: freshness.events, rungs };
+    return {
+      id, source, side: z.side, lo: z.lo, hi: z.hi, timeframe, classification, mitigations, formedAt, move, brokenAt,
+      pressure, lifecycle, battles, freshnessEvents: freshness.events, rungs,
+      ...(extras?.reactionExtreme !== undefined ? { reactionExtreme: extras.reactionExtreme } : {}),
+      ...(extras?.defendedEdge !== undefined ? { defendedEdge: extras.defendedEdge } : {}),
+    };
   };
   const entries: StructuralZone[] = [];
   for (const z of p5.sd) {
@@ -111,7 +132,18 @@ export function buildZoneMap(card: Card, h1: readonly Bar[], unit: number, cutof
   if (ulmvRows.length > 0) {
     for (const u of ulmvRows) {
       const side: ZoneSide = u.side === 'BUY_SIDE' ? 'demand' : 'supply';
-      entries.push(read({ lo: u.lo, hi: u.hi, side }, 'LQZ', u.id, u.tf, 'LSZ', u.touches, u.originTime, null, null));
+      entries.push(read(
+        { lo: u.lo, hi: u.hi, side },
+        'LQZ',
+        u.id,
+        u.tf,
+        'LSZ',
+        u.touches,
+        u.originTime,
+        null,
+        null,
+        { reactionExtreme: u.reactionExtreme, defendedEdge: u.defendedEdge },
+      ));
     }
   } else {
     for (const l of p5.lsz) entries.push(read({ lo: l.lo, hi: l.hi, side: l.side }, 'LQZ', `LSZ ${l.side} ${l.date}`, 'D1', 'LSZ', 0, Date.parse(l.date), null, null));

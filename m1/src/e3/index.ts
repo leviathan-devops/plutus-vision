@@ -17,6 +17,7 @@
 // the twelve-step day assignment's category tie-break (every candidate here is born on its day).
 import type { Bar } from '../bars';
 import type { Card } from '../card';
+import type { DxyCompass } from '../dxyCompass';
 import type { E2Plan } from '../e2/index';
 import { bridge, type WorkingDay } from './bridge';
 import { buildZoneMap } from './zones';
@@ -91,13 +92,19 @@ function buildChains(setups: readonly Setup[], pip: number): TradeFlowChain[] {
 }
 
 /** Engine 3 over (E1 card, E2 plan, pre-cutoff bars). Always a card: whatever could not be built is named in it. */
-export function runE3(card: Card, plan: E2Plan, h1: readonly Bar[], h4: readonly Bar[]): E3Card {
+export function runE3(
+  card: Card,
+  plan: E2Plan,
+  h1: readonly Bar[],
+  h4: readonly Bar[],
+  opts: { dxyCompass?: Readonly<DxyCompass> } = {},
+): E3Card {
   const cutoff = Date.parse(card.window.cutoff);
   const gaps: string[] = [
     'E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral (7.1 step 6) is not evaluated',
     'E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied',
     'E3_CASCADE_UNAVAILABLE: the cascade mirror (Phase 10) needs the EUR/USD and GBP/USD E1 cards of the same week; this run has the DXY card only - the mirror lane is not produced',
-    'E3_REINFORCEMENT_NOT_BUILT: Phase 9 (reinforcement entries) is not implemented in this version - no rocket is emitted',
+    'E3_REINFORCEMENT_NOT_BUILT: Phase 9 (reinforcement entries) is hard-locked behind E4_LOCKED_PENDING_E3_MASTERY - no rocket is emitted',
     'E3_MASTER_NOT_BUILT: Phase 11 (master setups) needs a vision-sourced zone; the spine has none - no master setup is emitted',
     'E3_VISION_READ_UNAVAILABLE: no vision-read bonus applied (GOD_TIER remains mechanically reachable via BoM/4H high-confluence + RRR >= 4.0 and 0 disagree)',
   ];
@@ -105,7 +112,7 @@ export function runE3(card: Card, plan: E2Plan, h1: readonly Bar[], h4: readonly
   const map = buildZoneMap(card, h1, card.unit, cutoff);
   const refusals: Refusal[] = [...b.refusals.map(r => ({ setupId: r.split(':')[0] ?? 'day', reason: 'NO_DAY_ASSIGNABLE' as const, detail: r }))];
   const built: Setup[] = [];
-  const ctxOf = (prevShape: string | null, storyline: WorkingDay['direction']) => ({ card, map, h1, h4, unit: card.unit, pip: card.pip, cutoff, spot: card.spot_at_cutoff, pair: card.asset, storyline, prevShape });
+  const ctxOf = (prevShape: string | null, storyline: WorkingDay['direction']) => ({ card, map, h1, h4, unit: card.unit, pip: card.pip, cutoff, spot: card.spot_at_cutoff, pair: card.asset, storyline, prevShape, dxyCompass: opts.dxyCompass });
   let candidates = 0;
   b.map.forEach((day, i) => {
     if (day.shape === null) return;
