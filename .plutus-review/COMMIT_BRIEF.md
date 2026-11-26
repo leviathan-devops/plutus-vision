@@ -1,29 +1,26 @@
-# Commit Review Brief — PlutusVision-v5.3-RepoBootstrap-BlueprintsApproved
+# Commit Review Brief — PlutusVision-v5.3-MasterBuildSpec-E3Graph-And-GoalPin
 
 ## Milestone Token
-`PlutusVision-v5.3-RepoBootstrap-BlueprintsApproved`
+`PlutusVision-v5.3-MasterBuildSpec-E3Graph-And-GoalPin`
 
 ## Blueprint Sections
-- `DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md` (Approved v5.3 architecture — §0 through §15 + SUMMARY)
-- `TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md` (Upgraded clean-room v1.1 architecture — §0 through §15 + SUMMARY)
-- `TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.0_LOCKED.md` (Immutable v1.0 reference copy, SHA `431bef93...`)
-- Sealed V1 Pine Baseline `baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine` (SHA `82da437a...`)
+- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md` (Approved v5.3 Matrix Vision blueprint — §0..§15)
+- `docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md` (Approved clean-room v1.1 indicator blueprint — §0..§15)
+- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` (NEW North Star DPL1 Master Build Spec — §A, §1..§12 incl. MPSE Dialect-P 7-Seam Formalization, `THE SPEC ILLUSTRATED`, `THE SCRIPT TESTING SUITE`, `THE DEEP CONTAINER TESTING SUITE`)
+- `docs/specs/PLUTUS_VISION_v5.3_GOAL_PIN.md` (NEW validated paste-ready `/goal` execution pin — `83` flat lines, `0` pipe tables)
+- Immutable locks preserved byte-identical: `plutus-vision-v1.pine` (`82da437af969...`) and `v1.0_LOCKED.md` (`431bef9368b9...`)
 
 ## What Was Accomplished
-1. Initialized a clean standalone Antigravity repository at `/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision` (`1.8 MB`, zero `node_modules/`/`out/`/`fixtures/` bloat), leaving historical `Shared_Workspace/{PLUTUS,PLUTUS_VISION}` completely untouched.
-2. Archived all three authoritative blueprints (`v5.3`, `v1.1`, immutable `v1.0`) incorporating every approved operator ruling: 4-engine split (locked Engine 4), single `UnifiedLMVEngine` (3 canon candle shapes + `1H->30m->15m` solid green rectangles, zero dashed lines), 3-week rolling context window (`W-2, W-1 -> W0`) at `+-30m` candle precision and Blacksmith Orange (`#E85D04`) forward polyline, parallel `DXY -> [EURUSD || GBPUSD]` fan-out, Two-Tier Shield SL Law (`RRR >= 4.0`), `$0` free TradingView-API/`tvDatafeed` stack, and white near-zone line exception (~15-20%).
-3. Imported the byte-identical sealed V1 working baseline (`plutus-vision-v1.pine`) and the unmodified starting source snapshot of `m1/src`, `m1/cloud`, `m1/scripts`, `e1-tool/src`, and `targets` so all Phase 0–5 surgical fixes have clean git diffs starting from this bootstrap baseline. *(The 8 pre-existing Phase 0 defects documented in `DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md §12` and `m1/src/compose.ts:20` baseline path update are intentionally deferred to Phase 0 commit `PlutusVision-Phase0-EightLiveBugs-Fixed`.)*
-4. Built and hardened the mechanical commit-review gate inside `.githooks/` (`commit-msg` semantic token guard + `pre-commit` invoking external `agy --model gemini-4-hydrogen-high --effort high` with fail-closed JSON verdict and SHA-bound receipts).
-5. **Hardening Applied After Initial Hydrogen-High Rejection (`conv=08ec6106`):**
-   - Fixed index-vs-working-tree bypass: `review_commit_hydrogen_high.py` now reads `SEALED_SHAS`, `REQUIRED_BLUEPRINTS`, `.plutus-review/COMMIT_BRIEF.md`, and `v5.3` strictly from the staged git index (`git show :<rel>`).
-   - Fixed Linux `MAX_ARG_STRLEN` (`131,072B` `E2BIG`) cliff: complete untruncated audit bundle writes to `.git/plutus-review-receipts/payload-<sha12>.md`, inline `--print=...` argv is strictly capped `<= 56,000` UTF-8 bytes, and `OSError` fails closed cleanly.
-   - Cleaned all 3 residual `"yellow"` polyline strings in `TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md` (`L82, L389, L477`) to Blacksmith Orange (`#E85D04`) and reset `CHECKPOINT_MANIFEST.md` cleanly.
+1. **Authored North Star Master Build Spec (`docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md`):** DPL1-grade macro engineering contract incorporating live-measured repo baselines (`m1/src` 52f/4,785L, `m1/cloud` 12f/1,550L, `m1/scripts` 30f/1,651L, `e1-tool/src` 36f/4,787L), all 9 approved Matrix Vision rulings, canonical Ars Umbris `MPSE` Dialect-P 7-seam formalization with explicit anti-cargo-culting boundaries (banning Dialect-H `expected-fallback`/`magic-42`), Wave W0–W5 plan, 3-category Anti-Pattern Ledger, 4 box-drawing diagrams (`<= 76` columns, `0` overflows) in `THE SPEC ILLUSTRATED`, 6-part `THE SCRIPT TESTING SUITE` (`ST-01..ST-08` + 5-mutant kill gate), and 4-family `THE DEEP CONTAINER TESTING SUITE`.
+2. **Minted & Validated Paste-Ready `/goal` Pin (`docs/specs/PLUTUS_VISION_v5.3_GOAL_PIN.md`):** Flat `83`-line autonomous execution pin covering Waves W0–W5 with RIPWIRE first-class law, MPSE Dialect-P totality, adversarial-first verification, tool-result-bound Proof Contract, and TencentDB opt-in working-memory boot pointers (`wiki-i0w0o7n1` + `wiki-384iehkw`).
+3. **Upgraded Layer 1 Pre-Commit Hook (`.githooks/review_commit_hydrogen_high.py`):** Added `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` to `REQUIRED_BLUEPRINTS`, bundled `v1.1.md` + `PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` alongside `v5.3.md` into `.git/plutus-review-receipts/payload-<sha12>.md`, and added `docs/specs` to `priority_diff` while keeping `--print=...` argv strictly `<= 56,000` UTF-8 bytes.
 
 ## Verification
-- `validator.py` on `DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md`: **BLUEPRINT PASS** (`450` lines, `74` failure tokens, `96` contract rows, exit 0) + `spec_audit` **8/8 APPROVED (fail=0)**.
-- `validator.py` on `TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md`: **BLUEPRINT PASS** (`508` lines, `98` failure tokens, `101` contract rows, exit 0) + `spec_audit` **8/8 APPROVED (fail=0)**.
-- Verified `sha256sum` on sealed V1 Pine baseline (`82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43`) and locked v1.0 blueprint (`431bef9368b691adabbd551088663625d596cda7827d7418a147e68b943d62ff`).
-- Negative controls verified live: `.githooks/commit-msg` rejected `"wip fix"` (`exit 1`); `.githooks/pre-commit` rejected empty stage (`exit 1`); live Hydrogen-High audit (`conv=08ec6106`) genuinely caught and blocked the initial commit before these fixes were applied.
+- `spec_audit` on `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` (`nouns="zones,liquidity,shape,polyline,setup,indicator,pine"`): **`VERDICT:APPROVED (fail=0, 8/8)`**.
+- ASCII 76-col ruler verification across all 4 diagrams in §10 `THE SPEC ILLUSTRATED`: `max_col=76`, `OVERFLOW_LINES=0`.
+- `validate-goal-prompt.py` on `docs/specs/PLUTUS_VISION_v5.3_GOAL_PIN.md`: **`PASS (83 lines, 7/7 slots, no placeholders)`**, `exit 0`, `PIPE_TABLE_LINES=0`.
+- `python3 -m py_compile .githooks/review_commit_hydrogen_high.py`: `exit 0`.
+- Dedicated Engine 3 Trade Setup Mechanics TencentDB graph `wiki-384iehkw` live (`status=ready`, `24` nodes, `83` edges, cross-linked into `wiki-i0w0o7n1`) + `8/8` FTS5 KB cards under `project="plutus-e3-mechanics"`.
 
 ## Known Limits / Next Milestone
-- Legacy `m1/src` (including `compose.ts:20` baseline path) and `m1/cloud/worker.ts` contain the 8 known Phase 0 bugs explicitly tracked for immediate repair in the next milestone (`PlutusVision-Phase0-EightLiveBugs-Fixed`).
+- Zero implementation code modified in this documentation + spec-hardening milestone; Phase 0 surgical fixes across the 9 pre-existing defects in `m1/src/` & `m1/cloud/worker.ts` begin immediately in Wave W0 (`PlutusVision-W0-Phase0-NineBugsFixed`).

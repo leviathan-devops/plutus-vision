@@ -35,6 +35,7 @@ SEALED_SHAS = {
 REQUIRED_BLUEPRINTS = [
     "docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md",
     "docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md",
+    "docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md",
 ]
 
 REQUIRED_BRIEF_SECTIONS = [
@@ -201,12 +202,14 @@ def main() -> int:
             pass
 
     v53_text = staged_blueprints["docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md"]
+    v11_text = staged_blueprints["docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md"]
+    dpl1_text = staged_blueprints["docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md"]
 
     # 5. Write complete untruncated audit bundle on disk (eliminates Linux MAX_ARG_STRLEN E2BIG cliff!)
     priority_diff = run_cmd(
         [
             "git", "diff", "--cached", "--unified=3", "--",
-            ".githooks", ".plutus-review", "README.md", "docs/blueprints", "m1/src", "e1-tool/src",
+            ".githooks", ".plutus-review", "README.md", "docs/blueprints", "docs/specs", "m1/src", "e1-tool/src",
         ],
         repo,
     ).stdout
@@ -217,6 +220,8 @@ def main() -> int:
         f"## STAGED FILES (`git diff --cached --name-status`)\n```\n{staged_names}\n```\n\n"
         f"## STAGED DIFF STAT\n```\n{staged_stat}\n```\n\n"
         f"## STAGED DESIGN BLUEPRINT v5.3 (`docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md`)\n{v53_text}\n\n"
+        f"## STAGED INDICATOR BLUEPRINT v1.1 (`docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md`)\n{v11_text}\n\n"
+        f"## STAGED MASTER BUILD SPEC DPL1 (`docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md`)\n{dpl1_text}\n\n"
         f"## STAGED DIFF (FULL)\n```diff\n{staged_diff_full}\n```\n"
     )
     payload_path.write_text(payload_full, encoding="utf-8")
