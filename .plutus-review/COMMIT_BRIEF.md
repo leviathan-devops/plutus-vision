@@ -1,32 +1,33 @@
-# Commit Review Brief — PlutusVision-W0-Phase0-NineBugsFixed
+# Commit Review Brief — Wave W1 (Plutus Vision v5.3 Matrix Vision)
 
 ## Milestone Token
-`PlutusVision-W0-Phase0-NineBugsFixed`
+`PlutusVision-W1-UnifiedLMV-And-LineGrammar`
 
 ## Blueprint Sections
-- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` (§3 Exact Phase 0 Bug Surgery Ledger, §5.1 Wave W0, §11 `ST-01` & `ST-03`)
-- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md` (§12 Phase 0 Live Bug Surgery)
-- `docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md` (Organ totality & baseline SHA lock)
+- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md`: §2 Wave W1, §4 MPSE Dialect-P Seam 1 (`UnifiedLMVEngine` 1H->30m->15m + 3 canon shapes + row-complete 8-column totality), §5 Visual Line Grammar (`0` `line.style_dashed`, `0` `line.style_dotted`, `0` `e1ShowLsz`, `0` yellow polyline), `ST-02`, `ST-07`.
+- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md`: §4 Unified LMV Matrix (solid green rectangles only, zero dashed lines, V1 `f_lqzRender` suppressed when sealed UnifiedLMV draws).
 
 ## What Was Accomplished
-Fixed all 9 pre-existing Wave W0 defects across `m1/src/` and `m1/cloud/`, plus resolved all 3 blocking defects and all 3 warnings from Hydrogen-High Run #1 (`conv=182004e1`):
-1. `m1/src/organs/obcv.ts:77` — Fixed inverted Order Block polarity (`side` follows impulse direction `dir`, not opposing origin candle `dirO`).
-2. `m1/src/organs/lmv.ts:61-118` — Evaluated both `'demand'` and `'supply'` polarities via `scanPolarity()` so `classifyTouch()` ALWAYS runs under the exact chosen `BUY_SIDE`/`SELL_SIDE` polarity (zero mismatch). Strictly separated outer wick `reactionExtreme` (`minLow`/`maxHigh`) from band-bounded structural `defendedEdge` (clamped strictly inside `[bottom, top]`).
-3. `m1/src/organs/candlePressure.ts:42,75,77` & `m1/src/organs/pressure.ts:24` — Fixed `SWEEP -> BROKEN` inversion (`SWEEP` emits `pierce: false`; `buildPressure` sets `BROKEN` only on non-gap `PASS_THROUGH` pierces; NaN OHLC throws `CANDLE_PRESSURE_OHLC_INVALID`). Updated `m1/scripts/checkPressure.ts`.
-4. `m1/src/assemble.ts:23,115,131,170,244` — Preserved all standalone groups in `out.zones` (zero data loss; `checkAssembly.ts` `CLUSTER_15_PIP_OK` passes) while adding `clusterQualified` (`g.length >= 3 || structural anchor`) to gate IP/POI eligibility, smoothed width-independent `zfpBase`, and scaled round-number step by `0.25 * inp.unit`.
-5. `m1/src/e2/classify.ts` — Closed ZFP-midpoint deadbands (`>= 45`, `<= 25`/`<= 35`, `[15, 45]`, `<= 40`), aligned Rules 1–3 evidence strings, and updated Rule 7 (`lastActive`) to scan past trailing non-piercing `PASS_THROUGH` bars.
-6. `m1/src/e3/setup.ts:23,132,244` & `m1/src/e3/index.ts:102` — Restored 4H OB/LMV exemption from `VIRGIN_MOM_DEATH_ZONE`, restored mechanical `GOD_TIER` classification, and updated the stale `GOD_TIER is unreachable` gap message (R-07 suppression of STANDARD/CONDITIONAL executes in Wave W4).
-7. `m1/src/e3/index.ts:50-90` — Replaced hardcoded `0.01` pip scaling with `card.pip` in `resolveConflicts`, `resolveDuplicates`, and `buildChains`.
-8. `m1/cloud/worker.ts:139-175` — Replaced global `'e1'` DO key with deterministic composite `deriveDoKey(asset, monday, engine)` via `resolveRequestDoKey`.
-9. `m1/src/compose.ts:20` — Updated `BASELINE` to `baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine` with SHA-256 lock (`82da437af969...`).
-10. Added fully typed adversarial suite `m1/scripts/tests/st01_st03_w0_phase0.test.ts` (complete `WorkingDay` contract).
+Resolved all 5 Blocking defects and Warning #1 from prior review (`conv=a1129dc4`):
+1. **End-to-end Unified LMV Pipeline Wiring (`card.ts`, `run.ts`, `e3/zones.ts`, `compose.ts`):**
+   - Added `unified_lmv?: UnifiedLmvRow[]` to `Card` (`m1/src/card.ts`).
+   - Wired `buildUnifiedLmvMatrix` on pre-cutoff `1H/30m/15m` bars into `m1/src/run.ts` and persisted `unified_lmv` onto generated cards.
+   - Wired `card.unified_lmv` (with live `buildUnifiedLmvMatrix` fallback) into `m1/src/e3/zones.ts` `buildZoneMap` as structural `LQZ` entries + `liquidity` array.
+   - Updated `m1/src/compose.ts` to populate `Ls`/`e1l*` directly from `card.unified_lmv` (zero dependency on legacy `card.pillars.P5.lsz`), rendering solid green rectangles (`color.rgb(46, 204, 113)`, `line.style_solid`).
+2. **Z0 Data-Backed Reaction Levels & `checkPresentation.ts:12` Compliance (`compose.ts`):**
+   - Restored `e1ShowIntra = input.bool(false, "E1 data-backed reaction levels (solid white)", group = "E1 - Matrix Vision v5.3")`.
+   - Filtered `I` strictly to genuine data-backed reaction levels (excluding synthetic `'zone fib'` and `'round number'`), rendered solid WHITE (`color.new(color.white, 15)`, `line.style_solid`).
+3. **SHORT_WICK_CONSOL First-Retest Bar `i+2` Accounting (`organs/unifiedLmv.ts`):**
+   - Passed `startsInBand = false` to `countForwardTouches` for `SHORT_WICK_CONSOL` (since departure bar `i+1` is already outside `[lo, hi]`) so an immediate retest on bar `i+2` counts as `touches >= 1`.
+4. **Balanced Per-Side Cap (`organs/unifiedLmv.ts`):**
+   - Applied `perSideCap = Math.max(1, Math.ceil(maxRows / 2))` independently to `BUY_SIDE` and `SELL_SIDE` in `detectLaneRows` so neither side can starve the other.
+5. **V1 `f_lqzRender()` Suppression Guard (`compose.ts`):**
+   - Deferred V1's trailing `if barstate.islast\n    f_lqzRender()` via `COMPOSE_V1_LQZ_DEFER_ABSENT` and gated it with `if not e1CardHasULmv` so V1's 60 legacy boxes never stack atop Matrix Vision `UnifiedLMV` boxes (while standalone V1 fallback still renders solid green boxes with zero dashed lines).
+6. **End-to-End `compose()` Testing (`compose.ts`, `st02_st07_w1_unified_lmv.test.ts`):**
+   - Added `opts.cardDir` and returned `text: outText` + `ulmv: Ls.length` from `compose()`.
+   - Added unit tests proving `SHORT_WICK_CONSOL` `i+2` retest, balanced per-side cap (20 BUY vs 4 SELL), and end-to-end `compose({ write: false, cardDir })` linting & wiring.
 
-## Verification
-- `bun test m1/scripts/tests/st01_st03_w0_phase0.test.ts`: **7 pass, 0 fail (39 expect calls, exit 0)**.
-- `bun m1/scripts/checkAssembly.ts`: **exit 0** (`SCORE_BOUNDS_OK`, `DEGREE_MAP_OK`, `CLUSTER_15_PIP_OK`, `REACTION_STATE_OK`, `ZFP_NO_WIDTH_OK`).
-- `bun m1/scripts/checkObcv.ts`, `checkLmv.ts`, `checkCandlePressure.ts`, `checkPressure.ts`, `checkFreshness.ts`: **5/5 exit 0**.
-- `ripwire edit_check` on `buildLmvRungs` & `buildPressure`: `status=unchanged, incompatible=0`.
-- Sealed V1 Pine (`82da437a`) and locked v1.0 (`431bef93`) untouched.
-
-## Known Limits / Next Milestone
-- Wave W1 (`PlutusVision-W1-UnifiedLMV-And-LineGrammar`) next: build single `m1/src/organs/unifiedLmv.ts` (`1H->30m->15m`, 3 canon shapes, `X x 8` matrix), delete `e1ShowLsz`, patch V1 dashed/dotted lines in `compose.ts`, and enforce zero dashed/dotted lines.
+## Verification Evidence
+- `bun test m1/scripts/tests/`: **13 pass, 0 fail, 476 expect() calls** (`st01_st03_w0_phase0.test.ts` + `st02_st07_w1_unified_lmv.test.ts`).
+- Organ checks: `checkAssembly.ts`, `checkObcv.ts`, `checkLmv.ts`, `checkPressure.ts`, `checkCandlePressure.ts` ALL exited 0.
+- `baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine` untouched (`sha256 = 82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43`).

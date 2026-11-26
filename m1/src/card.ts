@@ -2,6 +2,7 @@
 import type { Zone, Regime } from './assemble';
 import type { SdZone, Lsz, OrderBlock, Magnet } from './p5';
 import type { Synthesis } from './synthesis';
+import type { UnifiedLmvRow } from './organs/unifiedLmv';
 
 /** M1's card (the golden week): every MODERATE+ zone in band is its view. */
 export const SCHEMA_M1 = 'pv-e1-card/1';
@@ -21,6 +22,8 @@ export interface Card {
   /** every field here is one run.ts writes on every card, M1's included (measured: P5's keys are the same six on the frozen schema-1 cards and on schema 2) */
   pillars: { P3P8: { K: number; audit: string[] }; P5: { sd: SdZone[]; lsz: Lsz[]; orderBlocks: OrderBlock[]; magnets: Magnet[]; scanDays: number; audit: string[] } };
   zones: CardZone[]; synthesis?: Synthesis;
+  /** Wave W1 Single Unified LMV 1H->30m->15m rows (solid green rectangles). */
+  unified_lmv?: UnifiedLmvRow[];
   /** the sha256 of the Engine 2 and Engine 3 cards written beside this card by the same run */
   e2_sha256?: string; e3_sha256?: string;
   missing_data: { protocol: string; reason: string; impact: string }[];

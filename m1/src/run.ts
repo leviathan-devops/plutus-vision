@@ -20,6 +20,7 @@ import { assertNotFrozen } from './freeze';
 import { SCHEMA_M1, SCHEMA_SYNTHESIS } from './card';
 import { E1Refusal } from './refusals';
 import { synthesize } from './synthesis';
+import { buildUnifiedLmvMatrix } from './organs/unifiedLmv';
 import { runE2 } from './e2/index';
 import { runE3 } from './e3/index';
 import type { AnalystStatement } from './sources/analyst';
@@ -44,6 +45,18 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
   const from = w.openUtc - 400 * 86_400_000;
   const h1 = await loadBars(src, asset, '1H', from, w.renderToUtc); const h4 = await loadBars(src, asset, '4H', from, w.renderToUtc);
   const preH1 = h1.filter(b => b.time < w.cutoffUtc);
+  const ulmvFrom = w.cutoffUtc - 21 * 86_400_000;
+  let pre30m: Bar[] = [];
+  let pre15m: Bar[] = [];
+  try { pre30m = (await loadBars(src, asset, '30m', ulmvFrom, w.cutoffUtc)).filter(b => b.time < w.cutoffUtc); } catch { /* recorded in unifiedLmv audit */ }
+  try { pre15m = (await loadBars(src, asset, '15m', ulmvFrom, w.cutoffUtc)).filter(b => b.time < w.cutoffUtc); } catch { /* recorded in unifiedLmv audit */ }
+  const ulmvRes = buildUnifiedLmvMatrix({
+    asset,
+    pip,
+    cutoff: w.cutoffUtc,
+    lanes: { '1H': preH1.filter(b => b.time >= ulmvFrom), '30m': pre30m, '15m': pre15m },
+  });
+  const unifiedLmvRows = ulmvRes.ok ? ulmvRes.value.rows : [];
   const days = dailyBars(preH1); const done = days.filter(d => d.key < monday); const weeks = weeklyBars(done);
   const priorWeek = weeks[weeks.length - 1];
   if (!priorWeek || priorWeek.key >= monday) throw new Error('E1_PRIOR_WEEK_ABSENT');
@@ -132,6 +145,7 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
       P3P8: { K: opt.K, audit: opt.audit }, P4: { dimension: p4.dimension, statements: statements.length, groups: p4.groups.length, missing: p4.missing, audit: p4.audit }, P5: { scanDays: p5.scanDays, audit: p5.audit, sd: p5.sd.filter(z => !z.rejected), orderBlocks: p5.orderBlocks, magnets: p5.magnets, lsz: p5.lsz },
       P6: p6.length, P7: p7Arena, P9: regime },
     zones: cardZones,
+    unified_lmv: unifiedLmvRows,
     synthesis, e2_sha256: e2Sha,
     gap_fills: asm.gapFills, reverify: asm.reverify, missing_data: missing, audit: asm.audit,
     render_policy: { synthesis: 'MODERATE and above', full_output: 'all zones (card)', band: arena,

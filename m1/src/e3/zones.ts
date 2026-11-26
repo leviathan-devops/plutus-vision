@@ -18,6 +18,7 @@ import type { Card } from '../card';
 import { buildPressure, type PressureOut } from '../organs/pressure';
 import { buildFreshness } from '../organs/freshness';
 import { buildLmvRungs, type LmvRung } from '../organs/lmv';
+import { buildUnifiedLmvMatrix } from '../organs/unifiedLmv';
 import type { OrganZone, TouchEvent, ZoneSide } from '../organs/candlePressure';
 
 export type EntrySource = 'ORDER_BLOCK' | 'LQZ';
@@ -81,7 +82,16 @@ export function buildZoneMap(card: Card, h1: readonly Bar[], unit: number, cutof
   // the card's type declares these; a card that lacks them is refused by name, never read as empty
   if (!Array.isArray(p5.orderBlocks) || !Array.isArray(p5.sd) || !Array.isArray(p5.lsz))
     throw new Error(`E3_CARD_FIELD_UNAVAILABLE: the card of (${card.asset}, ${card.week_monday}) lacks pillars.P5.sd, .lsz or .orderBlocks - regenerate the card with bun m1/src/run.ts ${card.asset} ${card.week_monday}`);
-  const liquidity: number[] = p5.lsz.map(l => l.side === 'demand' ? l.lo : l.hi);
+  const ulmvRows = Array.isArray(card.unified_lmv) && card.unified_lmv.length > 0
+    ? card.unified_lmv
+    : (() => {
+        const computed = buildUnifiedLmvMatrix({ asset: card.asset, pip: card.pip, cutoff, lanes: { '1H': pre } });
+        return computed.ok ? computed.value.rows : [];
+      })();
+  const liquidity: number[] = ulmvRows.length > 0
+    ? ulmvRows.map(u => u.frontEdge)
+    : p5.lsz.map(l => l.side === 'demand' ? l.lo : l.hi);
+  const allRungs = buildLmvRungs(pre, unit, cutoff).rungs;
   const read = (z: Omit<OrganZone, 'side'> & { side: ZoneSide }, source: EntrySource, id: string, timeframe: string, classification: StructuralZone['classification'], mitigations: number, formedAt: number, move: number | null, brokenAt: number | null): StructuralZone => {
     const zone: OrganZone = { lo: z.lo, hi: z.hi, side: z.side };
     const freshness = buildFreshness(zone, pre, unit, cutoff);
@@ -89,7 +99,7 @@ export function buildZoneMap(card: Card, h1: readonly Bar[], unit: number, cutof
     const lostDefendedEdge = freshness.events.some(e => e.kind === 'PASS_THROUGH' && e.pierce);
     const battles = freshness.events.filter(e => !(e.kind === 'PASS_THROUGH' && e.pierce)).length;
     const lifecycle: EntryLifecycle = brokenAt !== null || lostDefendedEdge ? 'BROKEN' : battles >= 4 ? 'FORTRESS' : battles === 3 ? 'DEPLETED' : battles === 2 ? 'ACTIVE_2' : battles === 1 ? 'ACTIVE_1' : 'VIRGIN';
-    const rungs = buildLmvRungs(pre, unit, cutoff).rungs.filter(r => r.top >= z.lo && r.bottom <= z.hi);
+    const rungs = allRungs.filter(r => r.top >= z.lo && r.bottom <= z.hi);
     return { id, source, side: z.side, lo: z.lo, hi: z.hi, timeframe, classification, mitigations, formedAt, move, brokenAt, pressure, lifecycle, battles, freshnessEvents: freshness.events, rungs };
   };
   const entries: StructuralZone[] = [];
@@ -98,7 +108,14 @@ export function buildZoneMap(card: Card, h1: readonly Bar[], unit: number, cutof
     entries.push(read(z, 'ORDER_BLOCK', `SD ${z.tf} ${z.type} ${z.side} ${z.date}`, z.tf, cls, z.mitigations, z.t, z.move, z.brokenAt));
   }
   for (const o of p5.orderBlocks) entries.push(read({ lo: o.lo, hi: o.hi, side: o.side }, 'ORDER_BLOCK', `OB D1 ${o.side} ${o.from}`, 'D1', 'BoM', 0, Date.parse(o.from), o.move, null));
-  for (const l of p5.lsz) entries.push(read({ lo: l.lo, hi: l.hi, side: l.side }, 'LQZ', `LSZ ${l.side} ${l.date}`, 'D1', 'LSZ', 0, Date.parse(l.date), null, null));
+  if (ulmvRows.length > 0) {
+    for (const u of ulmvRows) {
+      const side: ZoneSide = u.side === 'BUY_SIDE' ? 'demand' : 'supply';
+      entries.push(read({ lo: u.lo, hi: u.hi, side }, 'LQZ', u.id, u.tf, 'LSZ', u.touches, u.originTime, null, null));
+    }
+  } else {
+    for (const l of p5.lsz) entries.push(read({ lo: l.lo, hi: l.hi, side: l.side }, 'LQZ', `LSZ ${l.side} ${l.date}`, 'D1', 'LSZ', 0, Date.parse(l.date), null, null));
+  }
   return { entries, confluence: card.zones, liquidity, fib1h: fibLevels1h(h1) };
 }
 
