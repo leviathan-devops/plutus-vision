@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Card } from './card';
 import type { E2Plan } from './e2/index';
+import { deriveCompassWeeklyBias } from './e2/compass';
 import type { FeedOutcome } from './sources/freeGuard';
 import type { YieldDifferentialSnapshot } from './sources/tvDatafeed';
 import type { H10FeedResult } from './sources/h10';
@@ -161,14 +162,18 @@ export function buildDxyCompass(inp: BuildDxyCompassInput): DxyCompass {
     throw new Error(`DXY_COMPASS_INVALID_SPOT: non-finite or non-positive spot_at_cutoff (${String(spot)})`);
   }
 
-  // Derive macro_bias ('up' | 'down' | 'range') from E2 current direction, fallback to P9 regime direction
-  const e2Dir = dxyE2.current.direction;
-  const macroBias: MacroBiasDir =
-    e2Dir === 'up' || e2Dir === 'down'
-      ? e2Dir
-      : dxyCard.regime.direction === 'up' || dxyCard.regime.direction === 'down'
-        ? dxyCard.regime.direction
-        : 'range';
+  // Derive macro_bias ('up' | 'down' | 'range') from DXY's projected E2 day map & chain
+  // (never trapped on 'range' when SS breaks out into BS/PBS), falling back to P9 regime direction.
+  const fallbackRegime: MacroBiasDir =
+    dxyCard.regime.direction === 'up' || dxyCard.regime.direction === 'down'
+      ? dxyCard.regime.direction
+      : 'range';
+  const macroBias: MacroBiasDir = deriveCompassWeeklyBias(
+    dxyE2.days,
+    dxyE2.primary,
+    dxyE2.current.direction,
+    fallbackRegime,
+  );
 
   const pairDir = invertDxyDirToPair(macroBias);
 

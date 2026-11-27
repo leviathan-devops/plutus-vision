@@ -1,0 +1,189 @@
+/goal l Redesign, verify, and prove Plutus Vision v5.4 as a genuinely tradable indicator that visibly and obviously EXCEEDS Fable in precision, capability, and visual quality across DXY -> [EURUSD || GBPUSD] in /home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision; DONE ONLY when separate external review agents sign off on blueprint/spec fidelity, 36-asset-week blind OOS metrics, 0-byte future-leakage kill test, native EXPORT TO BACKTEST, Friday candle-overlay PNGs passing direct side-by-side EXCEEDS_FABLE=TRUE eval against both Fable oracle screenshots (without copying Fable), live sidebar sync, and Hydrogen-High seal.
+
+CLASSIFICATION: Takeover / Redesign | DENSITY_CLASS: multi_day | HONEST_CLASS: product_browser
+SHAPE: B (5 disjoint waves W1->W5, 1 /goal + 5 owned fronts + 4 separate external review gates)
+MASTER_PROMPT_DISK: docs/specs/PLUTUS_VISION_v5.4_REAL_PREDICTION_MASTER_PROMPT.md
+LAUNCH_GOAL_DISK: docs/specs/PLUTUS_VISION_v5.4_REAL_PREDICTION_LAUNCH_GOAL.txt
+
+GOAL
+Build verbatim what is written in the Plutus Vision v5.3 Master Spec and Blueprints — ZERO
+theatrical substitutes, ZERO cartoon drawings, ZERO copying Fable — using our fuller context
+(including E3/E4 firewall and full MCG/Ars Umbris canon) to produce a genuinely tradable
+indicator whose Pinebox Backtest Room Friday candle-overlay outputs visibly, obviously EXCEED
+Fable's precision, capability, and visual quality on EVERY side-by-side visual eval across DXY,
+EURUSD, and GBPUSD (any screenshot inferior to Fable's oracles is automatically REJECTED).
+
+Governing Build Package, Permanent Visual Oracles & Three-Brain Memory (load before coding):
+- Master Spec (DPL1): docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md
+- Matrix Vision Blueprint: docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md
+- Indicator Blueprint v1.1: docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.1.md
+- Full Contract & Split-Test Spec: docs/specs/PLUTUS_VISION_v5.4_REAL_PREDICTION_MASTER_PROMPT.md
+- Immutable Locks: baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine (82da437a)
+  + docs/blueprints/TRIDENT_INDICATOR_FIRST_PRINCIPLES_BLUEPRINT_v1.0_LOCKED.md (431bef93)
+- Permanent Fable Side-by-Side Oracles (MUST inspect side-by-side on EVERY visual eval):
+  1) docs/oracles/fable_split_test/fable_ref_DXY_2026-07-06.jpg (sha256: 31ac1559ab499035)
+  2) docs/oracles/fable_split_test/fable_ref_EURUSD_2026-04-20.jpg (sha256: 7553e6fa79028937)
+- Operator Oracles: Winning Trade Library PDF + Jul_6-10_DXY_Gold_Standard
+- Memory: TencentDB wiki-i0w0o7n1 + wiki-384iehkw | Ars Umbris PLUTUS + PLUTUS_VISION_M1
+
+BASELINE
+Repo: /home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision (main @ 57f6280,
+219 tracked files + 2 staged Fable oracle JPGs + 2 v5.4 spec files; container plutus-git-guard-ct
+alive for Hydrogen-High guard)
+Immutable SHAs (verified 2026-11-27):
+- plutus-vision-v1.pine = 82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43
+- v1.0_LOCKED.md = 431bef9368b691adabbd551088663625d596cda7827d7418a147e68b943d62ff
+Real bar store: /home/leviathan/.local/share/pinebox/data/tv-bars/{TVC_DXY,FX_EURUSD,FX_GBPUSD}
+(22 monthly files each, 2025-02..2026-11; 15m/30m/1H/4H)
+Measured honest baseline BEFORE redesign (12 asset-weeks, real 1H bars — REJECTED):
+- Weekly net direction accuracy: 4/12 (33%) — EURUSD/GBPUSD predicted UP on 2026-11-09 (-166p/
+  -207p crash) and 2026-11-16 (-53p/-44p drop) while DXY rallied +151p/+40p
+- Mean time-aligned MAE (+/-3h): 38.4p (worst: 93.4p EURUSD 2026-11-09, 82.2p GBPUSD 2026-11-09)
+- Real E3 execution (36 setups): 5/36 filled (14%), 2 TP, 2 SL, 1 open (86% dead unfilled)
+Root-cause defects on disk:
+- m1/src/e2/rollingWindow.ts:287-390,459-475,559 — cartoon wave arrays, +/-36p clamp, dummy Markov
+- m1/src/e2/rollingWindow.ts:745-816 — time-agnostic grader & +10p early-wick direction cheat
+- m1/src/e2/chain.ts:66-106 — ignores DXY inverse compass on EURUSD/GBPUSD
+- m1/src/compose.ts:235-239 — slotHoursMid=[58,170,210] W+1 shifts + stripped E1/option grammar
+- pine-ide.mjs:646-650 + control.mjs:231-260 + sidecars/pinebox/main.mjs:327 — EXPORT_STORE_FAILED
+  + live sidebar rail:undefined / station DOWN / NO LINE - signal timed out
+
+WAVES
+Execute strictly W1 -> W5 per DPL1 spec, DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md, and wave-plan
+(docs/specs/PLUTUS_VISION_v5.4_REAL_PREDICTION_MASTER_PROMPT.md). Every wave requires EXTERNAL
+SEPARATE-AGENT REVIEW sign-off before advancing and agy-checkpoint commit seal:
+
+W1 — E1+E2 Real Zone-to-Zone Predictive Physics & DXY-Inverse Causality
+  own: m1/src/e2/{classify,chain,rollingWindow,index}.ts, m1/src/e2/{compass,zoneRouter}.ts (NEW)
+  deliverable: Delete cartoon arrays (ssTopWave/wlSweepMod/rDipMod), +/-36p clamp, and dummy
+    nextMarkovShape(). Build from first principles (DO NOT copy Fable): enforce DXY -> [EURUSD
+    || GBPUSD] inverse compass causality and route every E2 W0 vertex structurally onto real E1
+    zones (unclipped across full 50-200p trend weeks like 2026-04-20, 2026-11-09, 2026-11-16)
+    with canonical weekly timing and per-day shape+direction+confidence audit headers.
+  tests: ST-01 (test_dxy_inverse_compass_enforcement), ST-02 (test_e2_zone_to_zone_no_cartoon)
+  external_review: Separate zero-context Code+Spec Auditor verifies diff against DPL1/Blueprint
+    and confirms 0 synthetic shortcuts + true DXY-inverse physics on 2026-04-20/11-09/11-16.
+
+W2 — Canonical E1+Options Grammar & E2-Vertex-Anchored E3+Ladder Engine
+  own: m1/src/e3/{setup,index}.ts, m1/src/options.ts, m1/src/compose.ts
+  deliverable: Implement verbatim Matrix Vision spec (DO NOT copy Fable; leverage our fuller
+    E1-E3 + E3/E4 firewall spec): full semantic E1 zones (role + Weight | ZFP% | Tier/BoM/MoM
+    confluence) + gold FX Option Strike Targets + UnifiedLMV solid green boxes (0 dashed lines)
+    + 2px Blacksmith Orange (#E85D04) E2 polyline. Anchor every E3 primary & conditional Ladder
+    setup directly on its E2 vertex (0 E2/E3 direction conflicts, delete slotHoursMid shifts).
+    Enforce GOD_TIER+HIGH, RRR >= 4.0, Two-Tier Shield SL <= 18p, Law-14 single TP, deterministic
+    label de-confliction (zero overlap), and remove barmerge.lookahead_on without touching V1.
+  tests: ST-03 (test_e3_aligned_with_e2_path), ST-04 (test_e1_canonical_and_zero_slot_shift)
+  external_review: Separate Code+Spec Auditor verifies 0 E2/E3 conflicts, 0 W+1 shifts, full
+    blueprint compliance, and 0 lookahead_on regressions.
+
+W3 — Non-Cheatable Walk-Forward Grader & 36-Asset-Week Blind OOS Mastery
+  own: m1/src/e2/honestGrader.ts (NEW), m1/scripts/{grade_benchmark_weeks,run_script_suite}.ts,
+       m1/scripts/walk_forward_audit.ts (NEW)
+  deliverable: Delete time-agnostic grader (rollingWindow.ts:745-816). Build honestGrader.ts +
+    walk_forward_audit.ts with strict Monday 00:00Z cutoff across >= 12 weeks (2026-04-20,
+    2026-07-06, 2026-10-05, 2026-11-09, 2026-11-16 + >= 7 blind OOS weeks from 2025-03..2026-10
+    = >= 36 asset-weeks). Pass ALL 4 bars: (1) true weekly net direction sign >= 75% overall &
+    >= 75% OOS on directional weeks (>= 15p); (2) median time-aligned MAE (+/-2h) <= 22p and
+    median hourly Pearson r >= +0.45; (3) real bar-by-bar E3 sim (SL-first tie-break) fill rate
+    >= 50%, win rate >= 55%, expectancy >= +1.5R/filled trade; (4) future-bar +500p shock test
+    proving 0-byte lookahead leakage. If below bar, debug/fix physics — NEVER weaken grader.
+  tests: ST-05 (test_future_leakage_kill_switch), ST-06 (test_honest_time_aligned_oos_mastery)
+  external_review: Separate zero-context Quant Claim Auditor (claim-audit skill) re-runs the
+    entire 36-asset-week suite + leakage test from scratch and audits raw math & denominators.
+
+W4 — Mandatory Pinebox Live Debugging, Native EXPORT TO BACKTEST & Side-by-Side Overlay Replay
+  own: /home/leviathan/.local/share/pinebox/fork/pine-ide/pine-ide/pine-ide.mjs,
+       /home/leviathan/.local/share/pinebox/fork/dashboard/backtest-room/control.mjs,
+       /home/leviathan/.gemini/config/plugins/pinebox/sidecars/pinebox/main.mjs,
+       m1/scripts/export_and_replay_proof.ts (NEW)
+  deliverable: Debug and fix EXPORT_STORE_FAILED + live sidebar (rail:undefined / station DOWN /
+    signal timed out) at root cause. Mandatory live Pinebox test protocol (NO headless bypass):
+    (1) Compile in live Pinebox IDE with 0 errors; (2) Click real EXPORT TO BACKTEST -> HTTP 200
+    on PUT /_svc/room/indicators -> verify load under Backtest Room -> Indicators -> My Scripts;
+    (3) Across DXY, EURUSD, GBPUSD on 2026-04-20, 2026-07-06, 2026-11-09, 2026-11-16 + 1 blind
+    OOS week, pause at Mon 00:00Z (*_pre_monday.png), then play/step real candles through Fri
+    21:00Z ON TOP OF the sealed pre-Monday forecast (*_friday_overlay.png); (4) Sync and verify
+    the operator's live Antigravity Pinebox sidebar; (5) Debug every visual/runtime defect live.
+  tests: ST-07 (test_pinebox_export_put_indicators_200), ST-08 (test_backtest_friday_overlay)
+  external_review: Separate zero-context Native Vision Split-Test Reviewer MUST open our PNGs
+    DIRECTLY SIDE-BY-SIDE against docs/oracles/fable_split_test/fable_ref_DXY_2026-07-06.jpg +
+    fable_ref_EURUSD_2026-04-20.jpg + Winning Trade Library on EVERY eval and return explicit
+    EXCEEDS_FABLE=TRUE|FALSE. Any screenshot inferior or merely equal to Fable = AUTO REJECT.
+
+W5 — Independent Zero-Trust Final Audit, Side-by-Side Fable Verdict & Hydrogen-High Seal
+  own: docs/reports/PLUTUS_VISION_v5.4_HONEST_REPLAY_AUDIT.md (NEW), .plutus-review/COMMIT_BRIEF.md
+  deliverable: Fresh zero-context external audit re-runs ST-01..ST-08, 36-asset-week OOS suite,
+    leakage test, live EXPORT TO BACKTEST, side-by-side Friday overlay visual eval against BOTH
+    Fable oracles (EXCEEDS_FABLE=TRUE required), live sidebar check, immutable SHA locks, and
+    ripwire quality_delta. Publish unedited ledger + side-by-side verdict, seal via agy-checkpoint.
+  tests: ST-09 (test_immutable_locks_and_zero_trust_replay)
+  gate: All external reviewers sign PASS + EXCEEDS_FABLE=TRUE + tool-bound ledger + sealed commit.
+
+LAWS
+- DIRECT SIDE-BY-SIDE EXCEEDS_FABLE VISUAL GATE (EVERY EVAL, EVERY SUCCESS CLAIM):
+  Every visual eval MUST inspect our rendered PNGs directly side-by-side against BOTH
+  docs/oracles/fable_split_test/fable_ref_DXY_2026-07-06.jpg AND
+  docs/oracles/fable_split_test/fable_ref_EURUSD_2026-04-20.jpg. DO NOT copy Fable — Fable lacks
+  E4 context and has less data than we do. Build from our fuller spec/canon, and EVERYTHING IS
+  REJECTED if our screenshot is inferior in precision, capability, or visual quality to Fable's.
+- EXPLICITLY FORBIDDEN SHORTCUTS & CHEATING (VIOLATION = AUTOMATIC FAILURE ON SIGHT):
+  No cartoon wave arrays (ssTopWave/wlSweepMod/rDipMod), no +/-36p clamps, no dummy Markov, no
+  time-agnostic matching, no +10p wick direction cheats, no W+1 slotHoursMid shifts, no stripped
+  E1/option labels, no cherry-picked weeks, no headless-only Pine mocks, no self-grading, and no
+  theatrical substitutes for the Master Spec/Blueprint.
+- MANDATORY SEPARATE-AGENT EXTERNAL REVIEW: Every wave W1->W5 MUST be signed off by a separate
+  zero-context auditor (Code+Spec W1/W2, Quant claim-audit W3, Native Vision EXCEEDS_FABLE W4,
+  Zero-Trust Closure W5). Builder NEVER self-approves.
+- RIPWIRE FIRST-CLASS (MANDATORY): Call ripwire (explore/find_symbol/impact/for/
+  find_referencing_symbols) before EVERY edit and quality_delta + edit_check after EVERY edit.
+- ADVERSARIAL-FIRST (HAPPY PATH LAST): Prove failure controls first (future-bar +500p shock,
+  200p trend weeks, DXY/EURUSD sign inversion, SL-first tie-break, HTTP 500 export fault).
+- REAL GPU + NATIVE VISION + LIVE PINEBOX DEBUG (product_browser): All indicator proofs run live
+  on Pinebox Vela GPU canvas with native EXPORT TO BACKTEST + Mon->Fri candle overlay.
+- BUILDER-UNDER-AUDIT & NO-EXIT LOOP: Run W1->W5 autonomously until ALL gates & external reviews
+  pass; stationarity, fatigue, or "looks good" NEVER closes a run.
+- IMMUTABLE LOCKS: Never edit plutus-vision-v1.pine (82da437a) or v1.0_LOCKED.md (431bef93).
+- SUBAGENT PINNING: flash / gemini-4-hydrogen-medium for builders; gemini-4-hydrogen-high for
+  external adversarial auditors. Log milestones to docs/reports/PLUTUS_VISION_v5.4_PROGRESS.log.
+
+ANTI-DERAIL
+- Copying Fable or regressing to cartoon waves: Never copy Fable blindly and never re-add wave
+  arrays or +/-36p clamps; exceed Fable cleanly from our fuller spec, blueprint, and canon.
+- Grader self-deception: Never compare waypoints to arbitrary bars or weaken OOS bars; fix causal
+  E1/E2/E3 physics until all 36-asset-week metrics honestly pass.
+- Static screenshot tunnel vision: Never loop on blank-future IDE shots while EXPORT TO BACKTEST,
+  Monday->Friday candle overlay, or live sidebar health remain broken.
+- Blind edits / self-certification: Never edit without ripwire; never seal without external agent.
+
+ANTI-STOP
+- Stationarity / sub-inner / memory / theater / partial-scope / inferior-to-Fable close: Unit
+  tests, static IDE PNGs, prior claims, or any visual eval returning EXCEEDS_FABLE=FALSE are OPEN.
+
+HARD STOPS
+- Secrets stay out-of-band (never in repo, pine output, logs, or chat).
+- Never write to user-gated stores (Threads DB, Ars Umbris SSD) without operator approval.
+- Never kill or delete verification container plutus-git-guard-ct.
+- On genuine external hard boundary, stop with exact file:line, 3 routes tested, and unblock
+  condition; BLOCKED is never PASS.
+
+PROOF CONTRACT
+Every wave requires verbatim quoted tool-result tokens (exit 0 / RC=0, SHA256, JSON receipt path,
+PNG artifact path) PLUS quoted external-agent verdict; prose-only claims downgrade to FAIL:
+- W1: ST-01 & ST-02 exit 0 + trend-week JSON (2026-04-20/11-09/11-16) + External Code Auditor PASS.
+- W2: ST-03 & ST-04 exit 0 + 0 E2/E3 conflicts + 0 slotHoursMid + 0 lookahead_on + Auditor PASS.
+- W3: ST-05 & ST-06 exit 0 + walk_forward_audit.json (>=36 asset-weeks, >=75% dir overall/OOS,
+  <=22p MAE, r>=+0.45, fill>=50%, WR>=55%, >=+1.5R, 0B leak) + External Quant Claim Auditor PASS.
+- W4: ST-07 & ST-08 exit 0 + HTTP 200 PUT /_svc/room/indicators + pre-Monday & Friday overlay
+  PNGs (DXY/EURUSD/GBPUSD x 5 weeks) + live sidebar PNG + External Vision EXCEEDS_FABLE=TRUE.
+- W5: ST-09 exit 0 + PLUTUS_VISION_v5.4_HONEST_REPLAY_AUDIT.md + ripwire quality_delta clean +
+  External Zero-Trust Auditor PASS + EXCEEDS_FABLE=TRUE + Hydrogen-High agy-checkpoint SHA.
+
+STOP
+FIRST REPLY CONTRACT: On your first reply, re-verify HEAD SHA, git status, immutable SHA locks
+(82da437a, 431bef93) + Fable oracle SHAs (31ac1559, 7553e6fa), run ripwire explore on m1/src/e2
+and m1/src/compose.ts, query TencentDB MCG (wiki-i0w0o7n1 + wiki-384iehkw) and Ars Umbris
+(PLUTUS/PLUTUS_VISION_M1), inspect both Fable oracle JPGs directly, and fire W1 in the same turn.
+LEGAL STOP: Terminate ONLY when W1->W5 are sealed green on main, all separate external review
+agents sign PASS with EXCEEDS_FABLE=TRUE on direct side-by-side evals against both Fable oracles,
+live Pinebox sidebar renders cleanly with Friday candle-overlay replay, and Hydrogen-High seals.

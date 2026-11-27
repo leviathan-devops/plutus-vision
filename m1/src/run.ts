@@ -201,10 +201,10 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
     const tier = m.meta !== undefined && m.meta !== null && typeof m.meta === 'object' && 'tier' in m.meta && typeof m.meta.tier === 'number' ? m.meta.tier : undefined;
     return { id: m.id, pillar: m.pillar, kind: m.kind, price: m.price, label: m.label, total: m.total, why: m.why, ...(tier === undefined ? {} : { optionTier: tier }) };
   }) }));
-  // ENGINE 2 over this card: the shape chain from the prior week's pre-cutoff 1H bars and the zones the chart draws
-  // (the synthesis view). The plan is written beside the card whatever it holds - a classified chain, or the typed
-  // gaps of a week no row of the matrix matched: nothing is fabricated to fill it (D-18).
-  const drawn = new Set(synthesis.zones.filter(s => s.drawn).map(s => s.id));
+  // ENGINE 2 over this card: pass ALL valid IP zones (score >= 6 && hi > lo) so E2 never runs blind with
+  // sup=none/dem=none when synthesis clips higher/lower walls, and pass full coordinate-free dxyCompass
+  // so EURUSD/GBPUSD obey the canonical DXY-inverse cascade using their own native E1 zone prices.
+  const fullIpZones = cardZones.filter(z => z.score >= 6 && z.hi > z.lo);
   const macroBiasDirection: 'up' | 'down' | 'range' | undefined =
     opts.dxyCompass && (asset === 'EURUSD' || asset === 'GBPUSD')
       ? opts.dxyCompass.pair_bias[asset] === 'LONG'
@@ -213,7 +213,13 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
           ? 'down'
           : 'range'
       : undefined;
-  const e2 = runE2(cardZones.filter(z => drawn.has(z.id)), preH1, h4.filter(b => b.time < w.cutoffUtc), unit, w.cutoffUtc, spot, { weekMonday: monday, pip, macroBiasDirection });
+  const e2 = runE2(fullIpZones, preH1, h4.filter(b => b.time < w.cutoffUtc), unit, w.cutoffUtc, spot, {
+    asset,
+    weekMonday: monday,
+    pip,
+    macroBiasDirection,
+    dxyCompass: opts.dxyCompass,
+  });
   const e2Body = JSON.stringify(e2, null, 1) + '\n';
   const e2Sha = createHash('sha256').update(e2Body).digest('hex');
   const card = {

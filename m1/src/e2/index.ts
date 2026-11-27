@@ -16,6 +16,8 @@ import { isRecord } from '../guard';
 import { touchesOf, zoneTouches } from './events';
 import type { ZoneSide } from '../organs/candlePressure';
 import { buildRollingE2Trajectory, type RollingE2Trajectory } from './rollingWindow';
+import type { DxyCompass } from '../dxyCompass';
+import { cascadeDxyPlanToPair, deriveCompassWeeklyBias } from './compass';
 
 export const E2_SCHEMA = 'pv-e2-card/1';
 export type Alternative = { decisionZoneId: string | null; decisionZfp: number | null; threshold: string; chain: ShapeChain; audit: string } | { unavailable: Gap };
@@ -59,21 +61,49 @@ export function runE2(
   unit: number,
   cutoff: number,
   spot: number,
-  opts: { weekMonday?: string; pip?: number; macroBiasDirection?: 'up' | 'down' | 'range' } = {},
+  opts: {
+    asset?: 'DXY' | 'EURUSD' | 'GBPUSD' | string;
+    weekMonday?: string;
+    pip?: number;
+    macroBiasDirection?: 'up' | 'down' | 'range';
+    dxyCompass?: Readonly<DxyCompass>;
+  } = {},
 ): E2Plan {
-  const current = classify(zones, h1, h4, unit, cutoff);
+  const validZones = zones.filter(z => z.score >= 6 && z.hi > z.lo && Number.isFinite(z.lo) && Number.isFinite(z.hi));
+  const current = classify(validZones, h1, h4, unit, cutoff);
   const win = h1.filter(b => b.time < cutoff).slice(-LOOKBACK_SESSIONS * SESSION_BARS);
-  const T = zoneTouches(zones.filter(z => z.score >= 6), win, unit, cutoff, win[0]?.time ?? cutoff);
+  const T = zoneTouches(validZones, win, unit, cutoff, win[0]?.time ?? cutoff);
   const piercedAt = new Map<string, number | null>();
-  for (const z of zones) piercedAt.set(z.id, touchesOf(T, z.id, sideOf(z.role))?.piercedAt ?? null);
-  const ctx = { zones, spot, now: cutoff, piercedAt };
+  for (const z of validZones) piercedAt.set(z.id, touchesOf(T, z.id, sideOf(z.role))?.piercedAt ?? null);
+  const ctx = { zones: validZones, spot, now: cutoff, piercedAt };
   const primary = extend(current, ctx);
   const alternative = alternativeOf(current, primary, ctx);
-  const days = dayMap(current, primary, ctx);
+  const localDays = dayMap(current, primary, ctx);
+
+  // Canonical DXY -> [EURUSD || GBPUSD] Inverse Cascade (PLUTUS_V4.5.2_E2_CASCADE_SPEC §3 + pair-translation-law):
+  // DXY gives shape + inverted direction; each pair binds strictly to its OWN native E1 zone prices.
+  let days = localDays;
+  let effectiveMacroBias = opts.macroBiasDirection;
+  if (opts.dxyCompass && (opts.asset === 'EURUSD' || opts.asset === 'GBPUSD')) {
+    const cascaded = cascadeDxyPlanToPair({
+      dxyCompass: opts.dxyCompass,
+      pairAsset: opts.asset,
+      pairZones: validZones,
+      pairSpot: spot,
+      pairNow: cutoff,
+      piercedAt,
+      localDays,
+    });
+    days = cascaded.days;
+    effectiveMacroBias = cascaded.macroBias;
+  } else if (!effectiveMacroBias) {
+    effectiveMacroBias = deriveCompassWeeklyBias(days, primary, current.direction, 'range');
+  }
+
   const weekMonday = opts.weekMonday ?? mondayFromCutoff(cutoff);
   const pip = opts.pip ?? (unit >= 0.5 ? 0.01 : 0.0001);
   const rollingRes = buildRollingE2Trajectory({
-    zones,
+    zones: validZones,
     h1: h1.filter(b => b.time < cutoff),
     h4: h4.filter(b => b.time < cutoff),
     unit,
@@ -83,18 +113,38 @@ export function runE2(
     weekMonday,
     w0Days: days,
     w0Current: current,
-    macroBiasDirection: opts.macroBiasDirection,
+    macroBiasDirection: effectiveMacroBias,
   });
+  const isCascadedPair = Boolean(opts.dxyCompass && (opts.asset === 'EURUSD' || opts.asset === 'GBPUSD'));
+  const stripZoneIds = (ds: readonly ShapeDayZone[]): ShapeDayZone[] =>
+    ds.map(d => ({ ...d, keyZoneId: null, keyZoneType: null, supplyZoneId: null, demandZoneId: null, deepDemandZoneId: null }));
+  const pairs: Record<'EURUSD' | 'GBPUSD', ShapeDayZone[]> = isCascadedPair
+    ? {
+        EURUSD: opts.asset === 'EURUSD' ? days : stripZoneIds(days),
+        GBPUSD: opts.asset === 'GBPUSD' ? days : stripZoneIds(days),
+      }
+    : {
+        EURUSD: stripZoneIds(days).map(d => ({ ...d, direction: invert(d.direction) })),
+        GBPUSD: stripZoneIds(days).map(d => ({ ...d, direction: invert(d.direction) })),
+      };
   return {
     schema: E2_SCHEMA, statement: 'Primary Timeframe: 1H | Structural Validation: 4H', current, primary, alternative, days,
-    pairs: { EURUSD: days.map(d => ({ ...d, direction: invert(d.direction) })), GBPUSD: days.map(d => ({ ...d, direction: invert(d.direction) })) },
+    pairs,
     ...(rollingRes.ok ? { rolling_trajectory: rollingRes.value } : {}),
   };
 }
 
 /** The strict entry: a week whose current shape no row of the matrix matched REFUSES, by name, with the remedy. */
-export function planOrRefuse(zones: Parameters<typeof runE2>[0], h1: readonly Bar[], h4: readonly Bar[], unit: number, cutoff: number, spot: number): E2Plan {
-  const plan = runE2(zones, h1, h4, unit, cutoff, spot);
+export function planOrRefuse(
+  zones: Parameters<typeof runE2>[0],
+  h1: readonly Bar[],
+  h4: readonly Bar[],
+  unit: number,
+  cutoff: number,
+  spot: number,
+  opts: Parameters<typeof runE2>[6] = {},
+): E2Plan {
+  const plan = runE2(zones, h1, h4, unit, cutoff, spot, opts);
   if (plan.current.base === null)
     throw new E1Refusal('E2_SHAPE_UNAVAILABLE', `CURRENT_SHAPE_UNAVAILABLE: no row of the classification matrix (5.3.3 6.2) matched the prior week's price action against ${zones.length} zone(s) - ${plan.current.evidence.join('; ')} - the remedy: ${plan.primary.gap?.detail.split(' - ')[1] ?? 'the operator\'s ruling'}`);
   return plan;
@@ -104,15 +154,15 @@ if (import.meta.main) {
   const args = process.argv.slice(2); const oi = args.indexOf('--out'), di = args.indexOf('--dir');
   const [asset, monday] = oi === -1 ? args : args.slice(0, oi);
   const outDir = oi === -1 ? 'm1/out' : args[oi + 1]; const cardDir = di === -1 ? 'm1/out' : args[di + 1];
-  if (!asset || !monday || (oi !== -1 && !outDir) || (di !== -1 && !cardDir)) { console.error('usage: bun m1/src/e2/index.ts <DXY|EURUSD|GBPUSD> <monday YYYY-MM-DD> [--dir <dir with the e1 card>] [--out <dir>]   (reads <dir>/e1-card-<asset>-<monday>.json; the zones are the synthesis view the chart draws)'); process.exit(2); }
+  if (!asset || !monday || (oi !== -1 && !outDir) || (di !== -1 && !cardDir)) { console.error('usage: bun m1/src/e2/index.ts <DXY|EURUSD|GBPUSD> <monday YYYY-MM-DD> [--dir <dir with the e1 card>] [--out <dir>]'); process.exit(2); }
   const ROOT = new URL('../../../', import.meta.url).pathname;   // m1/src/e2/ is three levels under the repo root
   const { card } = readCard(readFileSync(`${di === -1 ? `${ROOT}m1/out` : cardDir}/e1-card-${asset}-${monday}.json`, 'utf8'));
   if (!card.synthesis) throw new Error(`SYNTHESIS_UNAVAILABLE: m1/out/e1-card-${asset}-${monday}.json carries no synthesis view - regenerate the E1 card with bun m1/src/run.ts ${asset} ${monday}`);
   const cutoff = Date.parse(card.window.cutoff);
   const h1 = (await loadBars(fsSource(), asset, '1H', cutoff - 21 * 86_400_000, cutoff)).filter(b => b.time < cutoff);
   const h4 = (await loadBars(fsSource(), asset, '4H', cutoff - 21 * 86_400_000, cutoff)).filter(b => b.time < cutoff);
-  const drawn = new Set(card.synthesis.zones.filter(s => s.drawn).map(s => s.id));
-  const plan = planOrRefuse(card.zones.filter(z => drawn.has(z.id)), h1, h4, card.unit, cutoff, card.spot_at_cutoff);
+  const fullIp = card.zones.filter(z => z.score >= 6 && z.hi > z.lo);
+  const plan = planOrRefuse(fullIp, h1, h4, card.unit, cutoff, card.spot_at_cutoff, { asset, weekMonday: monday, pip: card.pip });
   const body = JSON.stringify(plan, null, 1) + '\n';
   const path = `${oi === -1 ? `${ROOT}m1/out` : outDir}/e2-card-${asset}-${monday}.json`;
   mkdirSync(outDir, { recursive: true });

@@ -45,7 +45,7 @@ export interface ShapeChain {
 }
 /** 6.6 step 5, one day. IDs, never prices (the blueprint's E2 anchor contract, 16.8). */
 export interface ShapeDayZone {
-  dayIdx: number; day: string; shape: string; direction: Direction;
+  dayIdx: number; day: string; shape: string | null; direction: Direction;
   keyZoneId: string | null; keyZoneType: string | null;
   supplyZoneId: string | null; demandZoneId: string | null; deepDemandZoneId: string | null;
   session: SessionWindow | null; confidence: number;
@@ -55,11 +55,11 @@ export interface ChainContext { zones: readonly CardZone[]; spot: number; now: n
 
 /** The IP zone nearest above a price (the next wall price meets from below), or null. */
 export function nearestAbove(ctx: ChainContext, price: number): CardZone | null {
-  const c = ctx.zones.filter(z => z.score >= 6 && z.lo > price).sort((a, b) => a.lo - b.lo); return c[0] ?? null;
+  const c = ctx.zones.filter(z => z.score >= 6 && z.hi > z.lo && z.lo > price).sort((a, b) => a.lo - b.lo); return c[0] ?? null;
 }
 /** The IP zone nearest below a price, or null. */
 export function nearestBelow(ctx: ChainContext, price: number): CardZone | null {
-  const c = ctx.zones.filter(z => z.score >= 6 && z.hi < price).sort((a, b) => b.hi - a.hi); return c[0] ?? null;
+  const c = ctx.zones.filter(z => z.score >= 6 && z.hi > z.lo && z.hi < price).sort((a, b) => b.hi - a.hi); return c[0] ?? null;
 }
 
 /** 6.6 step 2. The next shape after `cur`, decided by the TARGET zone's ZFP in force now. */
@@ -82,17 +82,31 @@ export function nextShape(cur: Pick<Classification, 'shape' | 'base' | 'directio
       const c = nearestAbove(ctx, ctx.spot), f = nearestBelow(ctx, ctx.spot);
       const cz = c ? zfpNow(c) : null, fz = f ? zfpNow(f) : null;
       if (cz !== null && fz !== null && cz < 30 && fz < 30) return mk('SS', 'range', null, `6.4.1: both bounding zones hold (ceiling ${cz}%, floor ${fz}%, under 30) - SS continues`, 'HIGH');
+      // Open-air guard: when price already broke above all supply walls (cz === null) and the floor holds (fz <= 40),
+      // DO NOT fabricate a downward break — the floor holds and momentum pushes upward into open air.
+      if (cz === null && fz !== null && fz <= 40) return mk('BS', 'up', f, `6.4.1 (W1 open-air guard): floor ${f!.id} holds (ZFP ${fz}% <= 40) with open air above - BS upward`, 'MODERATE');
+      if (fz === null && cz !== null && cz <= 40) return mk('BS', 'down', c, `6.4.1 (W1 open-air guard): ceiling ${c!.id} holds (ZFP ${cz}% <= 40) with open air below - BS downward`, 'MODERATE');
       const ceilingFails = cz !== null && cz > 45 && (fz === null || cz >= fz);
       const floorFails = fz !== null && fz > 45 && (cz === null || fz > cz);
       if (ceilingFails) return mk('BS', 'up', c, `6.4.1: the ceiling ${c!.id} is failing (ZFP ${cz}% > 45) - the breakout is imminent, upward`, 'HIGH');
       if (floorFails) return mk('BS', 'down', f, `6.4.1: the floor ${f!.id} is failing (ZFP ${fz}% > 45) - the breakout is imminent, downward`, 'HIGH');
-      // v5.3 Bug #5 closure: close 30-45% SS ZFP deadband — weaker bounding wall breaks on moderate confidence, else SS continues
-      if (cz !== null && cz >= 35 && (fz === null || cz >= fz)) return mk('BS', 'up', c, `6.4.1 (v5.3 Bug #5 closure): ceiling ${c!.id} weakens (ZFP ${cz}% in 35-45) - BS upward`, 'MODERATE');
-      if (fz !== null && fz >= 35 && (cz === null || fz > cz)) return mk('BS', 'down', f, `6.4.1 (v5.3 Bug #5 closure): floor ${f!.id} weakens (ZFP ${fz}% in 35-45) - BS downward`, 'MODERATE');
-      if (cz !== null || fz !== null) return mk('SS', 'range', null, `6.4.1 (v5.3 Bug #5 closure): bounding walls hold in 30-35% band (ceiling ${cz ?? 'none'}%, floor ${fz ?? 'none'}%) - SS continues`, 'MODERATE');
+      // Close 30-45% SS ZFP deadband — weaker bounding wall breaks on moderate confidence, else SS continues
+      if (cz !== null && cz >= 35 && (fz === null || cz >= fz)) return mk('BS', 'up', c, `6.4.1: ceiling ${c!.id} weakens (ZFP ${cz}% in 35-45) - BS upward`, 'MODERATE');
+      if (fz !== null && fz >= 35 && (cz === null || fz > cz)) return mk('BS', 'down', f, `6.4.1: floor ${f!.id} weakens (ZFP ${fz}% in 35-45) - BS downward`, 'MODERATE');
+      if (cz !== null || fz !== null) return mk('SS', 'range', null, `6.4.1: bounding walls hold in 30-35% band (ceiling ${cz ?? 'none'}%, floor ${fz ?? 'none'}%) - SS continues`, 'MODERATE');
       return { token: 'E2_TABLE_ROW_UNAVAILABLE', detail: `TABLE_ROW_UNAVAILABLE: 6.4.1 has no bounding zones for SS - ${RULING}` };
     }
-    case 'R': return mk('WL', cur.direction, null, '6.4: the recovery reaches the opposing zone - WL (the default storyline SS->BS->R->WL)', 'MODERATE');
+    case 'R': {
+      const opp = cur.direction === 'up' ? nearestAbove(ctx, ctx.spot) : cur.direction === 'down' ? nearestBelow(ctx, ctx.spot) : null;
+      const oppZfp = opp ? zfpNow(opp) : null;
+      if (opp && oppZfp !== null && oppZfp <= 25) {
+        return mk('RWL', cur.direction === 'up' ? 'down' : 'up', opp, `6.4.1 (W1 target ZFP): recovery meets Hard Wall ${opp.id} (ZFP ${oppZfp}% <= 25) - RWL reversal`, 'HIGH');
+      }
+      if (opp && oppZfp !== null && oppZfp >= 55) {
+        return mk('BS', cur.direction, opp, `6.4.1 (W1 target ZFP): recovery meets weak wall ${opp.id} (ZFP ${oppZfp}% >= 55) - BS continuation`, 'MODERATE-HIGH');
+      }
+      return mk('WL', cur.direction, opp, '6.4: the recovery reaches the opposing zone - WL (the default storyline SS->BS->R->WL)', 'MODERATE');
+    }
     case 'WL': return mk('RWL', cur.direction === 'up' ? 'down' : 'up', null, '6.4.1: the whiplash rejection builds momentum the other way - RWL', 'MODERATE-HIGH');
     case 'RWL': return mk('SS', 'range', null, '6.4: the reversal exhausts; a new range is established - SS', 'HIGH');
     case 'WLS': {
@@ -127,7 +141,8 @@ export function extend(start: Classification, ctx: ChainContext, forced: Link | 
     if (next.to === 'SS' && /continues/.test(next.rule)) { terminated = 'the consolidation continues: the chain rests in SS'; next = null; break; }
     if (next.to === 'SS' && forced) { terminated = 'the alternative settles into a range'; next = null; break; }
     if ((next.to === 'BS' || next.to === 'PBS') && next.triggerZoneId !== null) {
-      const broken = ctx.zones.find(z => z.id === next.triggerZoneId);
+      const trigId = next.triggerZoneId;
+      const broken = ctx.zones.find(z => z.id === trigId);
       if (broken) frontier = next.direction === 'up' ? broken.hi : broken.lo;
     }
     cur = { shape: next.to, base: BASE_OF[next.to], direction: next.direction, anchorZoneId: next.triggerZoneId, anchorZfp: next.triggerZfp };
@@ -172,7 +187,16 @@ export function dayMap(start: Classification, chain: ShapeChain, ctx: ChainConte
   const items: Item[] = [];
   if (start.base !== null) {
     const first: Shape = start.shape as Shape;
-    items.push({ shape: start.shape, direction: start.direction, zone: start.anchorZoneId, confidence: start.value, left: UNDERWAY[first] ? REMAINING_OF_UNDERWAY : DURATION_SESSIONS[first], spilled: false });
+    // W1 timing fix: when SS is ALREADY underway from W-1 and immediately chains into a BS breakout,
+    // reserve only 1 coiling/manipulation session (Monday) so the BS expansion lands cleanly on Tue-Thu
+    // instead of being shoved onto Friday by 3+1 spillover days.
+    const ssBreakingOut = first === 'SS' && chain.links.length > 0 && (chain.links[0]!.to === 'BS' || chain.links[0]!.to === 'PBS');
+    const firstLeft = ssBreakingOut
+      ? REMAINING_OF_UNDERWAY
+      : UNDERWAY[first]
+        ? REMAINING_OF_UNDERWAY
+        : DURATION_SESSIONS[first];
+    items.push({ shape: start.shape, direction: start.direction, zone: start.anchorZoneId, confidence: start.value, left: firstLeft, spilled: ssBreakingOut });
     for (const l of chain.links) items.push({ shape: l.to, direction: l.direction, zone: l.triggerZoneId, confidence: l.value, left: DURATION_SESSIONS[l.to], spilled: false });
     // If the chain rests cleanly in continuing consolidation (SS -> SS), cover the remaining sessions of the trading week
     const last = items[items.length - 1];
@@ -181,6 +205,7 @@ export function dayMap(start: Classification, chain: ShapeChain, ctx: ChainConte
     }
   }
   const out: ShapeDayZone[] = []; let i = 0; let lastShaped: { shape: string; day: string } | null = null;
+  let frontier = ctx.spot;
   for (let d = 0; d < DAYS.length; d++) {
     const it = items[i];
     if (!it) {
@@ -189,13 +214,19 @@ export function dayMap(start: Classification, chain: ShapeChain, ctx: ChainConte
         gap: { token: 'E2_DAY_UNAVAILABLE', detail: `DAY_SHAPE_UNAVAILABLE: no shape is assigned to ${DAYS[d]} - ${lastShaped ? `the chain ends with ${lastShaped.shape} on ${lastShaped.day}` : 'the current shape is UNCLASSIFIED'} (${chain.terminated}); the remedy is ${RULING}` } });
       continue;
     }
-    const sup = nearestAbove(ctx, ctx.spot), dem = nearestBelow(ctx, ctx.spot), deep = dem ? nearestBelow(ctx, dem.lo) : null;
-    out.push({ dayIdx: d, day: DAYS[d]!, shape: it.shape, direction: it.direction, keyZoneId: it.zone, keyZoneType: it.zone ? ctx.zones.find(z => z.id === it.zone)?.zoneType ?? null : null,
+    const sup = nearestAbove(ctx, frontier), dem = nearestBelow(ctx, frontier), deep = dem ? nearestBelow(ctx, dem.lo) : null;
+    const keyZone = it.zone ? ctx.zones.find(z => z.id === it.zone) ?? null : null;
+    out.push({ dayIdx: d, day: DAYS[d]!, shape: it.shape, direction: it.direction, keyZoneId: it.zone, keyZoneType: keyZone?.zoneType ?? null,
       supplyZoneId: sup ? sup.id : null, demandZoneId: dem ? dem.id : null, deepDemandZoneId: deep ? deep.id : null, session: SESSION_OF[it.shape as Shape], confidence: it.confidence, gap: null });
+    // Advance frontier cleanly along directional breakouts so subsequent days reference the next structural E1 walls
+    if ((it.shape === 'BS' || it.shape === 'PBS') && keyZone) {
+      frontier = it.direction === 'up' ? keyZone.hi : it.direction === 'down' ? keyZone.lo : frontier;
+    } else if ((it.shape === 'R' || it.shape === 'RS' || it.shape === 'RWL' || it.shape === 'PRWL') && keyZone) {
+      frontier = (keyZone.lo + keyZone.hi) / 2;
+    }
     lastShaped = { shape: it.shape, day: DAYS[d]! };
     it.left -= 1;
     // the bridge's spillover (corrected E3 engine 8.0.2): a day under 65 percent confidence takes AT MOST ONE spillover day
-    // (fixed infinite-loop bug where `it.left = 1` previously repeated every day and froze the entire week on shape #1).
     if (!it.spilled && it.confidence < SPILLOVER_CONFIDENCE && it.left <= 0 && d < DAYS.length - 1 && i < items.length - 1) {
       it.spilled = true;
       it.left = 1;

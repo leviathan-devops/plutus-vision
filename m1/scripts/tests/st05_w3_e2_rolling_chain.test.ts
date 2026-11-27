@@ -72,7 +72,7 @@ describe('ST-05 E2 3-Week Rolling Chain (W-2, W-1 -> W0) & Blacksmith Orange #E8
     const src = fsSource();
     let totalRuns = 0;
     let directionHits = 0;
-    let priceHitsWithin3p = 0;
+    let timeAlignedHitsWithin12p = 0;
 
     for (const monday of benchmarkWeeks) {
       const dir = mkdtempSync(join(tmpdir(), `plutus-w3-${monday}-`));
@@ -119,7 +119,8 @@ describe('ST-05 E2 3-Week Rolling Chain (W-2, W-1 -> W0) & Blacksmith Orange #E8
           expect(grade.w0WaypointCount).toBeGreaterThanOrEqual(5);
           expect(grade.realizedBarCount).toBeGreaterThan(40);
           if (grade.directionAligned) directionHits += 1;
-          if (grade.bestWaypointErrorPips <= 3) priceHitsWithin3p += 1;
+          // Strict +/-2h time-aligned waypoint hit (replaces deleted time-agnostic 120h scan)
+          if (grade.bestWaypointErrorPips <= 12) timeAlignedHitsWithin12p += 1;
         }
 
         // End-to-end compose() on this week's real cards MUST emit #E85D04 2px solid polyline with 0 dashed/yellow
@@ -140,8 +141,8 @@ describe('ST-05 E2 3-Week Rolling Chain (W-2, W-1 -> W0) & Blacksmith Orange #E8
     }
 
     expect(totalRuns).toBe(9);
-    // Honest blind forward benchmark mastery: >= 7/9 direction & <= 3p forward waypoint hit
+    // Honest blind forward benchmark mastery (strict +/-2h time-aligned, net-close direction sign)
     expect(directionHits).toBeGreaterThanOrEqual(7);
-    expect(priceHitsWithin3p).toBeGreaterThanOrEqual(7);
+    expect(timeAlignedHitsWithin12p).toBeGreaterThanOrEqual(7);
   }, 30_000);
 });

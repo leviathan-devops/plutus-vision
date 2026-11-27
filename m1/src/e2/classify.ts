@@ -64,7 +64,7 @@ const isRejection = (e: Ev): boolean => e.kind === 'SWEEP' || e.kind === 'WICK_R
 /** The current shape of (zones, pre-cutoff 1H bars). bars at or after the cutoff are refused by the organ itself. */
 export function classify(zones: readonly CardZone[], bars: readonly Bar[], h4: readonly Bar[], unit: number, cutoff: number): Classification {
   const win = bars.filter(b => b.time < cutoff).slice(-LOOKBACK_SESSIONS * SESSION_BARS);
-  const ip = zones.filter(z => z.score >= 6);
+  const ip = zones.filter(z => z.score >= 6 && z.hi > z.lo && Number.isFinite(z.lo) && Number.isFinite(z.hi));
   const unclassified = (evidence: string[]): Classification => ({ shape: 'UNCLASSIFIED', base: null, direction: 'range', confidence: null, value: 0, anchorZoneId: null, anchorZfp: null, rule: null, evidence });
   if (!win.length) return unclassified(['no pre-cutoff 1H bars']);
   const T: ZoneTouches[] = zoneTouches(ip, win, unit, cutoff, win[0]!.time);
