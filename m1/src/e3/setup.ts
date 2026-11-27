@@ -75,6 +75,12 @@ export interface Setup {
   cascadeSource: 'native';
   anchorZoneId: string; anchorZoneName: string; anchorZoneClassification: StructuralZone['classification'];
   anchorZoneReactionCount: number;
+  /** Exact W0 E2 inflection timestamp where the trajectory visits this setup's entry corridor (ms UTC). */
+  entryWindowMs?: number;
+  /** Exact W0 E2 target arrival timestamp inside Mon->Fri (ms UTC; never shifted into W+1). */
+  targetWindowMs?: number;
+  /** Conditional ladder parent setupId when scaling along an E2 continuation leg. */
+  ladderOf?: string | null;
   entryAudit: string; slAudit: string; tpAudit: string;
   repairs: Repair[];
   gaps: string[];
@@ -83,6 +89,7 @@ export interface Setup {
 export const RRR_FLOOR = E3_RRR_MIN;          // Wave W4 Matrix Vision v5.3 hard floor: RRR >= 4.0
 export const TP_TO_SL_MIN = 1.2;
 export const GOLDEN_SL_MAX_PIPS = 9.5;
+export const SL_NOISE_FLOOR_PIPS = 10.5;      // Wave W2: institutional shield floor surviving London manipulation sweeps
 export const SL_CEILING_PIPS = E3_SL_MAX_PIPS; // Wave W4 Matrix Vision v5.3 hard SL cap: <= 18p
 export const SHIELD_PIPS = 20;
 /** 8.6 (7.3): the furthest an anchor can lie from the spot and still be reached on a day of a given shape, in pips
@@ -157,11 +164,19 @@ export function buildSetup(
     storyline: DayDirection;
     prevShape: string | null;
     dxyCompass?: Readonly<DxyCompass>;
+    w0Direction?: DayDirection;
   },
 ): Setup | Refusal {
   const { card, unit, pip } = ctx;
   const setupId = `${day.day.slice(0, 3).toUpperCase()}-${direction[0]}-${zone.id.replace(/\s+/g, '_').slice(0, 40)}`;
   const refuse = (reason: RejectReason, detail: string): Refusal => ({ setupId, reason, detail });
+  // Wave W2: zero E2-vs-E3 directional contradictions — when W0 trajectory is directional, E3 strictly obeys
+  if (ctx.w0Direction === 'up' && direction === 'SHORT') {
+    return refuse('NARRATIVE_MISALIGNED', `${setupId}: SHORT contradicts W0 E2 bullish trajectory (up)`);
+  }
+  if (ctx.w0Direction === 'down' && direction === 'LONG') {
+    return refuse('NARRATIVE_MISALIGNED', `${setupId}: LONG contradicts W0 E2 bearish trajectory (down)`);
+  }
   // Phase 1's residue: a day Engine 2 left without a shape yields nothing, and says so
   if (day.shape === null) return refuse('DAY_WITHOUT_SHAPE', `${day.day}: ${day.refusal ?? 'no shape'}`);
   // Phase 2: the direction-appropriate anchor - a LONG at demand, a SHORT at supply; never a LONG at supply
@@ -433,10 +448,24 @@ export function buildSetup(
     tp,
   });
   entry = refined.entry;
-  const sl = refined.sl;
+  let sl = refined.sl;
   const slMethod: Setup['slMethod'] = refined.tier;
-  const rrr = refined.rrr;
-  const slPips = refined.slPips;
+  let rrr = refined.rrr;
+  let slPips = refined.slPips;
+  // Wave W2 Institutional Noise-Shield Floor: widen < 10.5p stops up to 11.5p (max affordable <= 18p that
+  // preserves RRR >= 4.0) so HTF entries survive London/NY manipulation wicks without bloating TP distance.
+  let noiseShieldApplied = false;
+  if (refined.ok && slPips < SL_NOISE_FLOOR_PIPS) {
+    const rewardPips = Math.abs(tp - entry) / pip;
+    const maxAffordableSl = Math.min(SL_CEILING_PIPS, rewardPips / E3_RRR_MIN);
+    const targetSlPips = Math.min(11.5, Math.floor(maxAffordableSl * 10) / 10);
+    if (targetSlPips > slPips + 0.5 && targetSlPips <= SL_CEILING_PIPS && rewardPips / targetSlPips >= E3_RRR_MIN) {
+      sl = round5(direction === 'LONG' ? entry - targetSlPips * pip : entry + targetSlPips * pip);
+      slPips = Math.abs(entry - sl) / pip;
+      rrr = Math.round((rewardPips / slPips) * 100) / 100;
+      noiseShieldApplied = true;
+    }
+  }
   const repairs: Repair[] = refined.attempts.slice(1).map(a => ({
     attempt: a.attempt,
     oldSl: refined.attempts[0]!.sl,
@@ -523,7 +552,7 @@ export function buildSetup(
     anchorHitWindow: { start: `${day.day} 00:00 UTC`, end: `${day.day} 23:59 UTC`, confidence: day.confidence },
     dayCatalysts: [], directionValidation: dv, cascadeSource: 'native',
     anchorZoneId: zone.id, anchorZoneName: zone.id, anchorZoneClassification: zone.classification, anchorZoneReactionCount: zone.battles,
-    entryAudit, slAudit: `${refined.tier} (B=${bleed.score}/5 [${bleed.activeFactors.join(',') || 'clean'}]) stop at ${sl} (${slPips.toFixed(1)}p)`, tpAudit: `Law-14 single TP (-1.75p front-run) at ${tpAnchor}${momentum ? ' (breakout day: mitigated zones passed)' : ''}`,
+    entryAudit, slAudit: `${refined.tier} (B=${bleed.score}/5 [${bleed.activeFactors.join(',') || 'clean'}]${noiseShieldApplied ? ', noise-shield>=10.5p' : ''}) stop at ${sl} (${slPips.toFixed(1)}p)`, tpAudit: `Law-14 single TP (-1.75p front-run) at ${tpAnchor}${momentum ? ' (breakout day: mitigated zones passed)' : ''}`,
     repairs,
     gaps: ['E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated', 'E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied'],
   };

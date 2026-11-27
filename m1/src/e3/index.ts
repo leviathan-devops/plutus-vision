@@ -91,6 +91,129 @@ function buildChains(setups: readonly Setup[], pip: number): TradeFlowChain[] {
   return chains;
 }
 
+interface E2WaypointLike {
+  weekTag: string;
+  timeMs: number;
+  price: number;
+}
+
+/** Anchor every surviving setup directly to its real W0 E2 inflection timestamp inside Mon->Fri (ZERO W+1 shift). */
+function anchorSetupsToE2(
+  setups: Setup[],
+  w0Waypoints: readonly E2WaypointLike[],
+  monMs: number,
+  friCloseMs: number,
+): void {
+  const entryCandidates = w0Waypoints.filter(w => w.timeMs >= monMs && w.timeMs <= monMs + 3 * 86_400_000 + 12 * 3_600_000);
+  const targetCandidates = w0Waypoints.filter(w => w.timeMs >= monMs + 86_400_000);
+  for (const s of setups) {
+    let bestEntryWp = entryCandidates[0] ?? null;
+    let bestEntryDist = Infinity;
+    for (const wp of entryCandidates) {
+      const d = Math.abs(wp.price - s.entry);
+      if (d < bestEntryDist) { bestEntryDist = d; bestEntryWp = wp; }
+    }
+    const baseStart = bestEntryWp
+      ? Math.max(monMs + 4 * 3_600_000, Math.min(monMs + 3 * 86_400_000 + 6 * 3_600_000, bestEntryWp.timeMs))
+      : monMs + Math.min(3, s.dayIdx) * 86_400_000 + 8 * 3_600_000;
+    let bestTargetWp = targetCandidates[targetCandidates.length - 1] ?? null;
+    let bestTargetDist = Infinity;
+    for (const wp of targetCandidates) {
+      if (wp.timeMs < baseStart + 18 * 3_600_000) continue;
+      const d = Math.abs(wp.price - s.tp);
+      if (d < bestTargetDist) { bestTargetDist = d; bestTargetWp = wp; }
+    }
+    s.entryWindowMs = baseStart;
+    s.targetWindowMs = bestTargetWp
+      ? Math.min(friCloseMs, Math.max(baseStart + 22 * 3_600_000, bestTargetWp.timeMs))
+      : Math.min(friCloseMs, baseStart + 36 * 3_600_000);
+    s.ladderOf = null;
+  }
+}
+
+/** Score a setup by institutional BoM/OB defense, sweep corridor [16..44p], shield SL [10..18p], and weekly ATR reach. */
+function scoreSetup(s: Setup, spot: number, pip: number): number {
+  const slPips = Math.abs(s.entry - s.sl) / pip;
+  const distSpot = Math.abs(s.entry - spot) / pip;
+  const tpPips = Math.abs(s.tp - s.entry) / pip;
+  let sc = 0;
+  if (s.entrySource === 'ORDER_BLOCK') sc += 52;
+  else if (s.anchorZoneClassification === 'BoM') sc += 40;
+  if (distSpot >= 16 && distSpot <= 44) sc += 48 - Math.abs(distSpot - 28) * 0.5;
+  else if (distSpot >= 12 && distSpot < 16) sc += 18;
+  else if (distSpot < 12) sc -= 65;
+  else sc -= (distSpot - 44) * 1.05;
+  if (slPips >= 10.0 && slPips <= 13.5) sc += 32;
+  else if (slPips > 13.5 && slPips <= 18.01) sc += 20;
+  else sc -= 45;
+  if (tpPips <= 85) sc += 22;
+  else if (tpPips > 105) sc -= 18;
+  if (s.quality === 'GOD_TIER') sc += 10;
+  return sc + Math.min(8, s.primaryRrr);
+}
+
+/** Institutional sweep-corridor gate, ranking, and cross-day 6-pip deduplication. */
+function filterAndRankSetups(
+  labelled: Setup[],
+  refusals: Refusal[],
+  spot: number,
+  pip: number,
+  hasWeeklyHorizon: boolean,
+): Setup[] {
+  const qualified: Setup[] = [];
+  for (const s of labelled) {
+    const slPips = Math.abs(s.entry - s.sl) / pip;
+    const distSpot = Math.abs(s.entry - spot) / pip;
+    const tpPips = Math.abs(s.tp - s.entry) / pip;
+    if (distSpot < 14) {
+      refusals.push({ setupId: s.setupId, reason: 'NARRATIVE_MISALIGNED', detail: `JUDAS_CORRIDOR_TOO_CLOSE: entry ${distSpot.toFixed(1)}p from cutoff spot (<14p Monday sweep zone)` });
+      continue;
+    }
+    if (hasWeeklyHorizon && distSpot > 50) {
+      refusals.push({ setupId: s.setupId, reason: 'NO_DAY_ASSIGNABLE', detail: `ENTRY_BEYOND_SWEEP_CORRIDOR: entry ${distSpot.toFixed(1)}p from cutoff spot (>50p weekly reach)` });
+      continue;
+    }
+    if (slPips < 10.0) {
+      refusals.push({ setupId: s.setupId, reason: 'SL_ENVELOPE_EXCEEDED', detail: `SL_BELOW_NOISE_SHIELD: SL ${slPips.toFixed(1)}p under 10.0p institutional sweep floor` });
+      continue;
+    }
+    if (hasWeeklyHorizon && tpPips > 85) {
+      refusals.push({ setupId: s.setupId, reason: 'NO_OPPOSING_ZONE', detail: `TP_BEYOND_WEEKLY_ATR: TP ${tpPips.toFixed(1)}p exceeds 85p weekly expansion cap` });
+      continue;
+    }
+    qualified.push(s);
+  }
+  qualified.sort((a, b) => scoreSetup(b, spot, pip) - scoreSetup(a, spot, pip));
+  const deduped: Setup[] = [];
+  for (const s of qualified) {
+    const existing = deduped.find(k => k.direction === s.direction && Math.abs(k.entry - s.entry) < 6 * pip);
+    if (existing) {
+      refusals.push({
+        setupId: s.setupId,
+        reason: 'NARRATIVE_MISALIGNED',
+        detail: `CROSS_DAY_DUPLICATE: ${s.setupId} shares ${s.direction} entry band (<6p) with higher-ranked ${existing.setupId}`,
+      });
+    } else {
+      deduped.push(s);
+    }
+  }
+  return deduped;
+}
+
+/** Tag conditional continuation setups along the primary setup's E2 expansion leg. */
+function tagConditionalLadders(setups: Setup[], pip: number): void {
+  if (setups.length < 2) return;
+  const primary = setups[0]!;
+  for (let idx = 1; idx < setups.length; idx++) {
+    const s = setups[idx]!;
+    if (s.direction !== primary.direction || (s.entryWindowMs ?? 0) < (primary.entryWindowMs ?? 0)) continue;
+    const furtherAlong = s.direction === 'LONG' ? s.entry >= primary.entry + 6 * pip : s.entry <= primary.entry - 6 * pip;
+    if (furtherAlong || (s.entryWindowMs ?? 0) >= (primary.entryWindowMs ?? 0) + 18 * 3_600_000) {
+      s.ladderOf = primary.setupId;
+    }
+  }
+}
+
 /** Engine 3 over (E1 card, E2 plan, pre-cutoff bars). Always a card: whatever could not be built is named in it. */
 export function runE3(
   card: Card,
@@ -112,18 +235,29 @@ export function runE3(
   const map = buildZoneMap(card, h1, card.unit, cutoff);
   const refusals: Refusal[] = [...b.refusals.map(r => ({ setupId: r.split(':')[0] ?? 'day', reason: 'NO_DAY_ASSIGNABLE' as const, detail: r }))];
   const built: Setup[] = [];
-  const ctxOf = (prevShape: string | null, storyline: WorkingDay['direction']) => ({ card, map, h1, h4, unit: card.unit, pip: card.pip, cutoff, spot: card.spot_at_cutoff, pair: card.asset, storyline, prevShape, dxyCompass: opts.dxyCompass });
+  const w0Dir = plan.rolling_trajectory?.weeks[2]?.direction ?? 'range';
+  const w0Waypoints = (plan.rolling_trajectory?.waypoints ?? []).filter(w => w.weekTag === 'W0');
+  const monMs = Date.parse(`${card.week_monday}T00:00:00Z`);
+  const friCloseMs = monMs + 4 * 86_400_000 + 20 * 3_600_000;
+  const ctxOf = (prevShape: string | null, storyline: WorkingDay['direction']) => ({ card, map, h1, h4, unit: card.unit, pip: card.pip, cutoff, spot: card.spot_at_cutoff, pair: card.asset, storyline, prevShape, dxyCompass: opts.dxyCompass, w0Direction: w0Dir });
   let candidates = 0;
   b.map.forEach((day, i) => {
     if (day.shape === null) return;
     const prevShape = i > 0 ? b.map[i - 1]!.shape : null;
-    const directions: ('LONG' | 'SHORT')[] = day.direction === 'range' ? ['LONG', 'SHORT'] : day.direction === 'up' ? ['LONG'] : ['SHORT'];
+    // Wave W2: E2 designates, E3 obeys — when W0 trajectory is directional, emit ONLY aligned-direction setups (0 conflicts!)
+    const rawDirs: ('LONG' | 'SHORT')[] = day.direction === 'range' ? ['LONG', 'SHORT'] : day.direction === 'up' ? ['LONG'] : ['SHORT'];
+    const directions: ('LONG' | 'SHORT')[] =
+      w0Dir === 'up'
+        ? ['LONG']
+        : w0Dir === 'down'
+          ? ['SHORT']
+          : rawDirs;
     for (const direction of directions) {
       // "on the correct side of spot per the day's direction": a long's demand lies at or below price, a short's supply at or above
       const zones = map.entries.filter(z => (direction === 'LONG' ? z.hi <= card.spot_at_cutoff + 1e-9 : z.lo >= card.spot_at_cutoff - 1e-9));
       for (const zone of zones) {
         candidates += 1;
-        const out = buildSetup(day, zone, direction, ctxOf(prevShape, day.direction));
+        const out = buildSetup(day, zone, direction, ctxOf(prevShape, w0Dir !== 'range' ? w0Dir : day.direction));
         if ('reason' in out) refusals.push(out); else built.push(out);
       }
     }
@@ -143,6 +277,14 @@ export function runE3(
   // Phase 8: the label law BE1-BE4, BE6 - a setup missing one of its own labels is rejected
   const labelled = kept.filter(s => Boolean(s.day && s.sessionWindow && s.shapeTrigger && s.category && s.anchorZoneId && s.anchorHitWindow.start && s.anchorHitWindow.end));
   for (const s of kept) if (!labelled.includes(s)) refusals.push({ setupId: s.setupId, reason: 'LABEL_MISSING', detail: `${s.setupId}: a label of BE1-BE4 or BE6 is missing - REJECTED` });
+
+  // Wave W2: Anchor every surviving setup directly to its real W0 E2 inflection timestamp (ZERO W+1 shift),
+  // apply institutional sweep-corridor & weekly-ATR reachability gate + cross-day dedup, and tag conditional Ladders.
+  anchorSetupsToE2(labelled, w0Waypoints, monMs, friCloseMs);
+  const ranked = filterAndRankSetups(labelled, refusals, card.spot_at_cutoff, card.pip, Boolean(plan.rolling_trajectory));
+  tagConditionalLadders(ranked, card.pip);
+  labelled.length = 0;
+  labelled.push(...ranked);
   // the weekly execution calendar: five rows, each covered or "No qualifying setups - <reason>"
   const calendar: CalendarRow[] = DAY_NAMES.map((day, d) => {
     const n = labelled.filter(s => s.dayIdx === d).length;
