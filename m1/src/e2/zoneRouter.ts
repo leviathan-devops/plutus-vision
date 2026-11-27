@@ -270,13 +270,13 @@ function routeDirectionalWeek(
 
   let tuePx: number;
   if (isRecoveryStart) {
-    // Recovery / Reverse-Whiplash Power-of-3 (AMD): Mon NY peaks at opposing wall, Tue breaks back across open, Wed distributes
-    sink.push({ rawMs: monMs + 16 * HOUR_MS, price: manipPx, shape: monShape, clockType: 'UNSCHEDULED_30M', zone: manipulationZone, label: `Mon ${monShape} ${isUp ? 'Demand Sweep' : 'Supply Sweep'}` });
-    const tueRawPx = round5(spot + (targetPx - spot) * 0.18);
+    // Recovery / Reverse-Whiplash Power-of-3 (AMD): Mon London (11:00Z) peaks at opposing wall, Tue NY breaks structure, Wed distributes
+    sink.push({ rawMs: monMs + 11 * HOUR_MS, price: manipPx, shape: monShape, clockType: 'UNSCHEDULED_30M', zone: manipulationZone, label: `Mon ${monShape} ${isUp ? 'Demand Sweep' : 'Supply Sweep'}` });
+    const tueRawPx = round5(spot + (targetPx - spot) * 0.28);
     const tueSnap = hasRetestRung && Math.abs((isUp ? firstWall!.lo : firstWall!.hi) - tueRawPx) <= 12 * pip;
     tuePx = tueSnap ? (isUp ? firstWall!.lo : firstWall!.hi) : tueRawPx;
     sink.push({ rawMs: monMs + DAY_MS + 14 * HOUR_MS, price: tuePx, shape: tueShape, clockType: 'SCHEDULED_5M', zone: tueSnap ? firstWall : null, label: `Tue ${tueShape} Structure Break` });
-    const wedRawPx = round5(spot + (targetPx - spot) * 0.60);
+    const wedRawPx = round5(spot + (targetPx - spot) * 0.64);
     const wedZone = ladder.find(z => Math.abs((isUp ? z.lo : z.hi) - wedRawPx) <= 14 * pip) ?? null;
     const wedPx = wedZone ? (isUp ? wedZone.lo : wedZone.hi) : wedRawPx;
     sink.push({ rawMs: monMs + 2 * DAY_MS + 14 * HOUR_MS, price: wedPx, shape: dayShapeAt(2), clockType: 'SCHEDULED_5M', zone: wedZone, label: `Wed ${dayShapeAt(2)} Distribution` });

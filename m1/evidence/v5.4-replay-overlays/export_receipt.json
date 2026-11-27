@@ -1,7 +1,7 @@
 {
   "build": {
     "pinePath": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/m1/out/plutus-vision-v5.4-live.pine",
-    "pineSha256": "c6bad141e788be659628df730fdcd3b9ae9f3fdf9a4d15503c3074b5ec08c2cc",
+    "pineSha256": "6ac7b7467f904ef6b25893e358cec77df0fcab74da620a5fb5735be19345278a",
     "bytes": 172453,
     "zones": 89,
     "sd": 44,
