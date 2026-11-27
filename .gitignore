@@ -13,3 +13,5 @@ dist-tmp/
 *.mp4
 *.mov
 *.wav
+# Regenerable intermediate card dumps (keep compiled plutus-vision-v5.4-live.pine tracked)
+m1/out/v5.4-cards/

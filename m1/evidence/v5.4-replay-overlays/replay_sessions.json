@@ -1,0 +1,50 @@
+[
+  {
+    "symbol": "DXY",
+    "week": "2026-07-06",
+    "fri": "2026-07-10T21:00:00Z",
+    "session": "bt-mwypjdwv-81ms0g"
+  },
+  {
+    "symbol": "EURUSD",
+    "week": "2026-04-20",
+    "fri": "2026-04-24T21:00:00Z",
+    "session": "bt-mwypjdxs-00ykti"
+  },
+  {
+    "symbol": "EURUSD",
+    "week": "2026-07-06",
+    "fri": "2026-07-10T21:00:00Z",
+    "session": "bt-mwypjdy7-l90erw"
+  },
+  {
+    "symbol": "GBPUSD",
+    "week": "2026-07-06",
+    "fri": "2026-07-10T21:00:00Z",
+    "session": "bt-mwypjdyo-sg4490"
+  },
+  {
+    "symbol": "EURUSD",
+    "week": "2026-07-27",
+    "fri": "2026-07-31T21:00:00Z",
+    "session": "bt-mwypje0c-yyn2x5"
+  },
+  {
+    "symbol": "DXY",
+    "week": "2025-12-08",
+    "fri": "2025-12-12T21:00:00Z",
+    "session": "bt-mwypje0t-ixjss5"
+  },
+  {
+    "symbol": "EURUSD",
+    "week": "2026-08-17",
+    "fri": "2026-08-21T21:00:00Z",
+    "session": "bt-mwypje17-efztb6"
+  },
+  {
+    "symbol": "DXY",
+    "week": "2026-11-09",
+    "fri": "2026-11-13T21:00:00Z",
+    "session": "bt-mwypje2b-iirep9"
+  }
+]

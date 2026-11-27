@@ -220,17 +220,22 @@ function routeDirectionalWeek(
   const dayShapeAt = (idx: number): string => days[idx]?.shape ?? 'BS';
   const maxReach = Math.max(1.15 * weeklyAtr, 130 * pip);
   const minLeg = Math.max(10 * pip, 0.14 * weeklyAtr);
-  const manipReach = Math.max(18 * pip, 0.35 * weeklyAtr);
   const ladder = zoneLadder(ipZones, spot, weeklyDir, minLeg, maxReach);
   const hasBreakoutSurge = days.some(d => d.shape === 'BS' || d.shape === 'PBS');
 
-  const manipulationZone = pickZoneInDir(ipZones, spot, oppDir, 4 * pip, manipReach, false);
-  const manipMaxDist = Math.min(20 * pip, 0.20 * weeklyAtr);
+  const monShape = dayShapeAt(0);
+  const tueShape = dayShapeAt(1);
+  // Genuine 2-day Recovery/Reverse-Whiplash consolidation (Mon & Tue BOTH R/RWL, never contradicting a Tue BS breakout!)
+  const isRecoveryStart = (monShape === 'R' || monShape === 'RWL' || monShape === 'PRWL') && (tueShape === 'R' || tueShape === 'RWL' || tueShape === 'PRWL');
+  const manipMinDist = isRecoveryStart ? 10 * pip : 4 * pip;
+  const manipReach = isRecoveryStart ? Math.max(30 * pip, 0.28 * weeklyAtr) : Math.max(18 * pip, 0.35 * weeklyAtr);
+  const manipulationZone = pickZoneInDir(ipZones, spot, oppDir, manipMinDist, manipReach, isRecoveryStart);
+  const manipMaxDist = isRecoveryStart ? Math.min(28 * pip, 0.24 * weeklyAtr) : Math.min(20 * pip, 0.20 * weeklyAtr);
   const manipPx = manipulationZone
     ? isUp
       ? Math.max(spot - manipMaxDist, manipulationZone.hi)
       : Math.min(spot + manipMaxDist, manipulationZone.lo)
-    : round5(isUp ? spot - Math.min(14 * pip, 0.14 * weeklyAtr) : spot + Math.min(14 * pip, 0.14 * weeklyAtr));
+    : round5(isUp ? spot - Math.min(isRecoveryStart ? 22 * pip : 14 * pip, (isRecoveryStart ? 0.18 : 0.14) * weeklyAtr) : spot + Math.min(isRecoveryStart ? 22 * pip : 14 * pip, (isRecoveryStart ? 0.18 : 0.14) * weeklyAtr));
 
   const desiredTravel = hasBreakoutSurge ? Math.max(46 * pip, 0.64 * weeklyAtr) : Math.max(36 * pip, 0.46 * weeklyAtr);
   const hardWallMinDist = hasBreakoutSurge ? Math.max(34 * pip, 0.44 * weeklyAtr) : Math.max(26 * pip, 0.34 * weeklyAtr);
@@ -263,28 +268,42 @@ function routeDirectionalWeek(
     firstWall.id !== primaryTargetZone.id &&
     Math.abs((isUp ? firstWall.lo : firstWall.hi) - targetPx) >= 16 * pip;
 
-  // Vertex 1 (Mon 08:30Z): London manipulation sweep into opposing E1 zone (Primary E3 Entry)
-  sink.push({ rawMs: monMs + 8.5 * HOUR_MS, price: manipPx, shape: dayShapeAt(0), clockType: 'UNSCHEDULED_30M', zone: manipulationZone, label: `Mon ${dayShapeAt(0)} ${isUp ? 'Demand Sweep' : 'Supply Sweep'}` });
+  let tuePx: number;
+  if (isRecoveryStart) {
+    // Recovery / Reverse-Whiplash Power-of-3 (AMD): Mon NY peaks at opposing wall, Tue breaks back across open, Wed distributes
+    sink.push({ rawMs: monMs + 16 * HOUR_MS, price: manipPx, shape: monShape, clockType: 'UNSCHEDULED_30M', zone: manipulationZone, label: `Mon ${monShape} ${isUp ? 'Demand Sweep' : 'Supply Sweep'}` });
+    const tueRawPx = round5(spot + (targetPx - spot) * 0.18);
+    const tueSnap = hasRetestRung && Math.abs((isUp ? firstWall!.lo : firstWall!.hi) - tueRawPx) <= 12 * pip;
+    tuePx = tueSnap ? (isUp ? firstWall!.lo : firstWall!.hi) : tueRawPx;
+    sink.push({ rawMs: monMs + DAY_MS + 14 * HOUR_MS, price: tuePx, shape: tueShape, clockType: 'SCHEDULED_5M', zone: tueSnap ? firstWall : null, label: `Tue ${tueShape} Structure Break` });
+    const wedRawPx = round5(spot + (targetPx - spot) * 0.60);
+    const wedZone = ladder.find(z => Math.abs((isUp ? z.lo : z.hi) - wedRawPx) <= 14 * pip) ?? null;
+    const wedPx = wedZone ? (isUp ? wedZone.lo : wedZone.hi) : wedRawPx;
+    sink.push({ rawMs: monMs + 2 * DAY_MS + 14 * HOUR_MS, price: wedPx, shape: dayShapeAt(2), clockType: 'SCHEDULED_5M', zone: wedZone, label: `Wed ${dayShapeAt(2)} Distribution` });
+  } else {
+    // Vertex 1 (Mon 08:30Z): London manipulation sweep into opposing E1 zone (Primary E3 Entry)
+    sink.push({ rawMs: monMs + 8.5 * HOUR_MS, price: manipPx, shape: monShape, clockType: 'UNSCHEDULED_30M', zone: manipulationZone, label: `Mon ${monShape} ${isUp ? 'Demand Sweep' : 'Supply Sweep'}` });
 
-  // Vertex 2 (Tue 14:00Z): Initial structure break (~34% of weekly travel)
-  const tueRawPx = round5(spot + (targetPx - spot) * 0.34);
-  const tueSnap = hasRetestRung && Math.abs((isUp ? firstWall!.lo : firstWall!.hi) - tueRawPx) <= 14 * pip;
-  const tuePx = tueSnap ? (isUp ? firstWall!.lo : firstWall!.hi) : tueRawPx;
-  sink.push({ rawMs: monMs + DAY_MS + 14 * HOUR_MS, price: tuePx, shape: dayShapeAt(1), clockType: 'SCHEDULED_5M', zone: tueSnap ? firstWall : null, label: `Tue ${dayShapeAt(1)} Structure Break` });
+    // Vertex 2 (Tue 14:00Z): Initial structure break (~34% of weekly travel)
+    const tueRawPx = round5(spot + (targetPx - spot) * 0.34);
+    const tueSnap = hasRetestRung && Math.abs((isUp ? firstWall!.lo : firstWall!.hi) - tueRawPx) <= 14 * pip;
+    tuePx = tueSnap ? (isUp ? firstWall!.lo : firstWall!.hi) : tueRawPx;
+    sink.push({ rawMs: monMs + DAY_MS + 14 * HOUR_MS, price: tuePx, shape: dayShapeAt(1), clockType: 'SCHEDULED_5M', zone: tueSnap ? firstWall : null, label: `Tue ${dayShapeAt(1)} Structure Break` });
 
-  // Vertex 3 (Wed 14:00Z): Mid-week expansion (~68% of weekly travel — Ladder Entry / Continuation)
-  const wedRawPx = round5(spot + (targetPx - spot) * 0.68);
-  const wedZone = ladder.find(z => Math.abs((isUp ? z.lo : z.hi) - wedRawPx) <= 14 * pip) ?? null;
-  const wedPx = wedZone ? (isUp ? wedZone.lo : wedZone.hi) : wedRawPx;
-  sink.push({ rawMs: monMs + 2 * DAY_MS + 14 * HOUR_MS, price: wedPx, shape: dayShapeAt(2), clockType: 'SCHEDULED_5M', zone: wedZone, label: `Wed ${dayShapeAt(2)} Expansion` });
+    // Vertex 3 (Wed 14:00Z): Mid-week expansion (~68% of weekly travel — Ladder Entry / Continuation)
+    const wedRawPx = round5(spot + (targetPx - spot) * 0.68);
+    const wedZone = ladder.find(z => Math.abs((isUp ? z.lo : z.hi) - wedRawPx) <= 14 * pip) ?? null;
+    const wedPx = wedZone ? (isUp ? wedZone.lo : wedZone.hi) : wedRawPx;
+    sink.push({ rawMs: monMs + 2 * DAY_MS + 14 * HOUR_MS, price: wedPx, shape: dayShapeAt(2), clockType: 'SCHEDULED_5M', zone: wedZone, label: `Wed ${dayShapeAt(2)} Expansion` });
+  }
 
   // Vertex 4 (Thu 18:00Z): Primary E1 Structural Target / Hard Wall arrival (zone attached ONLY if price actually snapped to it)
   sink.push({ rawMs: monMs + 3 * DAY_MS + 18 * HOUR_MS, price: targetPx, shape: dayShapeAt(3), clockType: 'SCHEDULED_5M', zone: attachedTargetZone, label: `Thu ${dayShapeAt(3)} Target (${attachedTargetZone?.name ?? 'ATR Target'})` });
 
-  // Vertex 5 (Fri 20:00Z): Terminal close (modest 10-18% Hard-Wall profit-taking; no Friday outer-rung overshoot)
+  // Vertex 5 (Fri 20:00Z): Terminal close (profit-taking retrace off Thursday extreme)
   const targetZfp = attachedTargetZone?.zfp ?? 40;
   const totalMove = targetPx - spot;
-  const bounceFrac = targetZfp < 25 ? 0.18 : targetZfp < 40 ? 0.12 : 0.04;
+  const bounceFrac = isRecoveryStart ? (targetZfp < 30 ? 0.24 : 0.18) : (targetZfp < 25 ? 0.18 : targetZfp < 40 ? 0.12 : 0.04);
   const rawFri = targetPx - totalMove * bounceFrac;
   const candTermZone = pickZoneInDir(ipZones, targetPx, oppDir, 4 * pip, Math.abs(totalMove) * 0.24, false);
   const snappedTerm = candTermZone !== null && Math.abs((candTermZone.lo + candTermZone.hi) / 2 - rawFri) <= 12 * pip;

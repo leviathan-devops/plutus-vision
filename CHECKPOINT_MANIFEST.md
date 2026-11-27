@@ -23,3 +23,4 @@
 - **2026-11-27T06:36:15Z** · `PlutusVision-v5.4-W1-RealZonePhysics` — W1 PASS: Real E1 zone-to-zone E2 physics, DXY-inverse cascade, 0 synthetic shortcuts, 30/30 bun tests pass (files=228)
 - **2026-11-27T07:05:43Z** · `PlutusVision-v5.4-W2-CanonicalE1AndPathCoupledE3` — Wave W2: Path-coupled E3+Ladder, lookahead-zero canonical E1/E2/E3 compose (zero slot shift), ST-03/ST-04 green, External Reviewer A PASS (files=229)
 - **2026-11-27T07:39:09Z** · `PlutusVision-v5.4-W3-HonestWalkForwardOOS` — Wave W3: Honest +-2h OOS walk-forward grader (48 strict Monday 00:00Z asset-weeks), 0-byte +500p future-bar shock kill test, External Quant Claim Auditor B PASS (files=233)
+- **2026-11-27T08:59:17Z** · `PlutusVision-v5.4-W4-LivePineboxOverlayReplay` — Wave W4: Live Pinebox Export, Mon->Fri Replay Overlays & EXCEEDS_FABLE=TRUE (52.5/60 vs Fable 22.5/60) (files=325, visual=`visual/PlutusVision-v5.4-W4-LivePineboxOverlayReplay.png` sha=`25514fae0767e383`)

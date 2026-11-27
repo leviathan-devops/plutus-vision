@@ -1,0 +1,83 @@
+{
+  "build": {
+    "pinePath": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/m1/out/plutus-vision-v5.4-live.pine",
+    "pineSha256": "c6bad141e788be659628df730fdcd3b9ae9f3fdf9a4d15503c3074b5ec08c2cc",
+    "bytes": 172453,
+    "zones": 89,
+    "sd": 44,
+    "ulmv": 60,
+    "polylineSegments": 105,
+    "fableBoxes": 11,
+    "lint": {
+      "ok": true,
+      "dashedCount": 0,
+      "dottedCount": 0,
+      "legacyLszCount": 0,
+      "yellowPolylineCount": 0,
+      "lookaheadOnCount": 0,
+      "hasBlacksmithOrange": true,
+      "violations": []
+    },
+    "weeks": [
+      {
+        "week": "2025-12-08",
+        "dxyBias": "down",
+        "dxyE3": 2,
+        "euE3": 1,
+        "guE3": 0
+      },
+      {
+        "week": "2026-04-20",
+        "dxyBias": "up",
+        "dxyE3": 0,
+        "euE3": 0,
+        "guE3": 0
+      },
+      {
+        "week": "2026-07-06",
+        "dxyBias": "range",
+        "dxyE3": 1,
+        "euE3": 1,
+        "guE3": 1
+      },
+      {
+        "week": "2026-07-27",
+        "dxyBias": "down",
+        "dxyE3": 0,
+        "euE3": 2,
+        "guE3": 0
+      },
+      {
+        "week": "2026-08-17",
+        "dxyBias": "down",
+        "dxyE3": 1,
+        "euE3": 1,
+        "guE3": 0
+      },
+      {
+        "week": "2026-11-09",
+        "dxyBias": "up",
+        "dxyE3": 0,
+        "euE3": 0,
+        "guE3": 0
+      },
+      {
+        "week": "2026-11-16",
+        "dxyBias": "up",
+        "dxyE3": 0,
+        "euE3": 1,
+        "guE3": 0
+      }
+    ]
+  },
+  "export": {
+    "webUrl": "http://127.0.0.1:35445",
+    "roomPort": 9453,
+    "putStatus": 200,
+    "getStatus": 200,
+    "indicatorName": "Plutus Vision v5.3 Matrix Vision",
+    "listedInMyScripts": true,
+    "shaMatch": true,
+    "ok": true
+  }
+}
