@@ -232,8 +232,8 @@ function routeDirectionalWeek(
       : Math.min(spot + manipMaxDist, manipulationZone.lo)
     : round5(isUp ? spot - Math.min(14 * pip, 0.14 * weeklyAtr) : spot + Math.min(14 * pip, 0.14 * weeklyAtr));
 
-  const desiredTravel = hasBreakoutSurge ? Math.max(58 * pip, 0.88 * weeklyAtr) : Math.max(44 * pip, 0.68 * weeklyAtr);
-  const hardWallMinDist = hasBreakoutSurge ? Math.max(44 * pip, 0.58 * weeklyAtr) : Math.max(32 * pip, 0.44 * weeklyAtr);
+  const desiredTravel = hasBreakoutSurge ? Math.max(46 * pip, 0.64 * weeklyAtr) : Math.max(36 * pip, 0.46 * weeklyAtr);
+  const hardWallMinDist = hasBreakoutSurge ? Math.max(34 * pip, 0.44 * weeklyAtr) : Math.max(26 * pip, 0.34 * weeklyAtr);
   const firstWall: CardZone | null = ladder[0] ?? null;
   let primaryTargetZone: CardZone | null = null;
   for (const z of ladder) {

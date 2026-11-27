@@ -264,12 +264,15 @@ async function main() {
   });
   const organsOk = organResults.every(o => o.ok);
 
-  // 4. Multi-week benchmark grading & real Pine v6 composition
+  // 4. Multi-week benchmark grading & real Pine v6 composition (strict ±2h honest grader)
   const benchmark = await runBenchmarkGrading();
   const benchmarkOk =
     benchmark.unclassifiedCount === 0 &&
-    benchmark.directionHits >= 10 &&
-    benchmark.priceHitsWithin3p >= 9 &&
+    benchmark.directionAccuracyPct >= 75.0 &&
+    benchmark.medianTimeAlignedMaePips !== null &&
+    benchmark.medianTimeAlignedMaePips <= 22.0 &&
+    benchmark.medianHourlyPearsonR !== null &&
+    benchmark.medianHourlyPearsonR >= 0.45 &&
     benchmark.allSetupsCompliant &&
     benchmark.pineLint.ok &&
     benchmark.pineLint.hasBlacksmithOrange;
@@ -325,7 +328,9 @@ async function main() {
       totalAssetWeeks: benchmark.totalAssetWeeks,
       unclassifiedCount: benchmark.unclassifiedCount,
       directionHits: benchmark.directionHits,
-      priceHitsWithin3p: benchmark.priceHitsWithin3p,
+      directionAccuracyPct: benchmark.directionAccuracyPct,
+      medianTimeAlignedMaePips: benchmark.medianTimeAlignedMaePips,
+      medianHourlyPearsonR: benchmark.medianHourlyPearsonR,
       totalE3Setups: benchmark.totalE3Setups,
       allSetupsCompliant: benchmark.allSetupsCompliant,
       pinePath: benchmark.pinePath,

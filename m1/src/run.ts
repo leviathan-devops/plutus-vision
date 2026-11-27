@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { runWindow } from './window';
-import { loadBars, dailyBars, weeklyBars, type Bar } from './bars';
+import { loadBars, dailyBars, weeklyBars, type Bar, type BarSource } from './bars';
 import { fsSource } from './fs-source';
 import { pillar1, overlappingWeeks } from './p1';
 import { pillar2 } from './p2';
@@ -87,12 +87,19 @@ export interface RunE1Options {
   freeFeeds?: FreeMacroFeedsBundle;
   /** Optional immutable DXY compass context received by an isolated pair worker. */
   dxyCompass?: Readonly<DxyCompass>;
+  /** Optional BarSource override (used by ST-05 +500p future-bar shock leakage kill test). */
+  source?: BarSource;
+  /** Optional strict pre-Monday 00:00Z cutoff (zero Monday bars read; used for ST-05 & Backtest Monday 00:00Z replay). */
+  preMondayCutoff?: boolean;
 }
 
 /** One E1 run for (asset, week). outDir defaults to m1/out; a measurement run passes another directory and so never
  *  comes near a frozen card (the freeze guard below applies to m1/out only). */
 export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/out`, opts: RunE1Options = {}) {
-  const w = runWindow(asset, monday); const src = fsSource();
+  const baseW = runWindow(asset, monday);
+  const monMs = Date.parse(`${monday}T00:00:00Z`);
+  const w = opts.preMondayCutoff ? { ...baseW, cutoffUtc: monMs } : baseW;
+  const src = opts.source ?? fsSource();
   // THE WEEK'S EVIDENCE IS RESOLVED FIRST (the blueprint's R0 -> R1): a week without it refuses before a single
   // bar is read, by name, with the harvest command as the remedy — unless Blueprint §4 ACTIVE_PILLAR_NORMALIZED_MODE
   // is explicitly requested for unarchived historical weeks.
@@ -103,9 +110,14 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
   if (ev && !ev.protocol_a && !opts.allowArchiveAbsentMode)
     throw new E1Refusal('E1_PROTOCOL_A_UNAVAILABLE', `${wk!.path} carries no Protocol A extraction - rebuild it: bun m1/src/harvest.ts --asset ${asset} --week ${monday} --tool-run <e1-tool run dir>`);
   const unit = unitFor(asset), pip = pipFor(asset);   // pip-parity scale for the canon's absolute constants (m1/src/units.ts)
-  const from = w.openUtc - 400 * 86_400_000;
-  const h1 = await loadBars(src, asset, '1H', from, w.renderToUtc); const h4 = await loadBars(src, asset, '4H', from, w.renderToUtc);
-  const preH1 = h1.filter(b => b.time < w.cutoffUtc);
+  // Prefer full 400-day EMA200 warmup; clamp only to the earliest available month in the bar store for older OOS weeks (>= 280d).
+  const availH1 = (await src.months(asset === 'DXY' ? 'TVC_DXY' : `FX_${asset}`, '1H')).sort();
+  const earliestMs = availH1.length > 0 ? Date.parse(`${availH1[0]}-01T00:00:00Z`) : w.openUtc - 400 * 86_400_000;
+  const from = Math.max(earliestMs, w.openUtc - 400 * 86_400_000);
+  // Causal firewall: load and filter strictly < w.cutoffUtc so zero post-cutoff bars ever enter E1, E2, or E3.
+  const h1 = (await loadBars(src, asset, '1H', from, w.cutoffUtc)).filter(b => b.time < w.cutoffUtc);
+  const h4 = (await loadBars(src, asset, '4H', from, w.cutoffUtc)).filter(b => b.time < w.cutoffUtc);
+  const preH1 = h1;
   const ulmvFrom = w.cutoffUtc - 21 * 86_400_000;
   let pre30m: Bar[] = [];
   let pre15m: Bar[] = [];
@@ -146,7 +158,7 @@ export async function runE1(asset: string, monday: string, outDir = `${ROOT}m1/o
     const pubT = Date.parse(x.published_at);
     let dxyRef: number | null = null; let dxyRefAt = 'n/a (native strike map)';
     if (asset === 'DXY') {
-      const dxy15 = await loadBars(src, 'DXY', '15m', pubT - 86_400_000, pubT + 900_000);
+      const dxy15 = (await loadBars(src, 'DXY', '15m', pubT - 86_400_000, Math.min(pubT + 900_000, w.cutoffUtc))).filter(b => b.time < w.cutoffUtc);
       const ref = [...dxy15].reverse().find(b => b.time <= pubT)!;
       dxyRef = ref.open; dxyRefAt = `TVC:DXY 15m bar ${new Date(ref.time).toISOString()} open (publication ${x.published_at})`;
     }
@@ -293,7 +305,7 @@ export type RunE1Result = Awaited<ReturnType<typeof runE1>>;
 export async function runFanOutWeek(
   monday: string,
   outDir = `${ROOT}m1/out`,
-  opts: { allowArchiveAbsentMode?: boolean; liveFeeds?: boolean } = {},
+  opts: { allowArchiveAbsentMode?: boolean; liveFeeds?: boolean; source?: BarSource; preMondayCutoff?: boolean } = {},
 ): Promise<FanOutResult<RunE1Result, RunE1Result, RunE1Result>> {
   const freeFeeds = opts.liveFeeds ? await collectFreeMacroFeeds() : undefined;
   return executeDxyParallelFanOut<RunE1Result, RunE1Result, RunE1Result>({
@@ -302,6 +314,8 @@ export async function runFanOutWeek(
       const dxyOut = await runE1('DXY', monday, outDir, {
         allowArchiveAbsentMode: opts.allowArchiveAbsentMode,
         freeFeeds,
+        source: opts.source,
+        preMondayCutoff: opts.preMondayCutoff,
       });
       if (!dxyOut.compass) {
         throw new E1Refusal('DXY_COMPASS_UNAVAILABLE', `DXY run for ${monday} failed to emit coordinate-free dxy-compass.json`);
@@ -312,11 +326,15 @@ export async function runFanOutWeek(
       runE1('EURUSD', monday, outDir, {
         allowArchiveAbsentMode: opts.allowArchiveAbsentMode,
         dxyCompass: ctx.compass,
+        source: opts.source,
+        preMondayCutoff: opts.preMondayCutoff,
       }),
     runGbpUsd: async (ctx: IsolatedPairContext) =>
       runE1('GBPUSD', monday, outDir, {
         allowArchiveAbsentMode: opts.allowArchiveAbsentMode,
         dxyCompass: ctx.compass,
+        source: opts.source,
+        preMondayCutoff: opts.preMondayCutoff,
       }),
   });
 }

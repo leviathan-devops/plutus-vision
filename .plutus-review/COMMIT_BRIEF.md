@@ -1,22 +1,19 @@
 ## Milestone Token
-PlutusVision-v5.4-W2-CanonicalE1AndPathCoupledE3
+PlutusVision-v5.4-W3-HonestWalkForwardOOS
 
 ## Blueprint Sections
-- `docs/specs/PLUTUS_VISION_v5.4_REAL_PREDICTION_MASTER_PROMPT.md` (§§5 W2, 7, 8, 10.2, 11, 12.1)
-- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` (E1 Canonical Grammar, E3 Two-Tier Shield SL, R-07 Filter, E3->E4 Firewall)
-- `docs/blueprints/DESIGN_BLUEPRINT_v5.3_MATRIX_VISION.md` (Zero Dashed Lines, Blacksmith Orange `#E85D04`, UnifiedLMV Solid Green)
+- `docs/specs/PLUTUS_VISION_v5.4_REAL_PREDICTION_MASTER_PROMPT.md` (§§4.4, 5 W3, 8, 10.3, 11, 12.2)
+- `docs/specs/PLUTUS_VISION_v5.3_MASTER_BUILD_SPEC.md` (Causal Pre-Cutoff Firewall, E3 HTF Anchor Law, Conservative SL-Before-TP Execution)
 
 ## What Was Accomplished
-- Enforced strict 3-layer `w0Direction` alignment across `m1/src/e3/index.ts`, `m1/src/e3/setup.ts`, and `m1/src/compose.ts` so E3 setups never contradict a directional W0 E2 trajectory (`0` E2-vs-E3 conflicts).
-- Anchored every surviving E3 setup (`entryWindowMs`, `targetWindowMs`) strictly to real W0 E2 inflection/target waypoints inside Mon–Fri (zero `W+1` shifting), added conditional `ladderOf` tagging, cross-day 6-pip entry deduplication, institutional sweep-corridor & weekly-ATR reachability gates (`14..50p` sweep corridor, `SL >= 10.0p`, `TP <= 85p`), and institutional noise-shield SL widening (`SL_NOISE_FLOOR_PIPS = 10.5p` -> up to `11.5p` while strictly preserving `SL <= 18.0p` and `RRR >= 4.0`).
-- Removed `slotHoursMid`, `e2MidWeek`, and `e2StartCut` mid-week forecast erasure from `m1/src/compose.ts` so the full pre-Monday E2 trajectory and Mon–Fri E3 boxes persist intact during Backtest Room replay.
-- Neutralized both V1 `barmerge.lookahead_on` calls in memory inside `applyV1BaselineTransforms()` without touching immutable `baseline/v1-ship-approved-working-baseline/plutus-vision-v1.pine` (SHA256 `82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43`), and added `lookaheadOnCount` enforcement to `lintPineLineGrammar()`.
-- Restored full canonical E1 institutional zone labels (`NAME | DEGREE | ZFP% | Tier/BoM/MoM + confluence`) in the disjoint left corridor (`e1IpLblX`), both `P8` and `P3` gold Option Strike Targets in the right lane (`e1OptLblX`), and per-day E2 shape headers (`e2dTxt`) in a dedicated top rail.
-- Added `m1/scripts/tests/st03_st04_v54_w2_e3_and_compose.test.ts` verifying `ST-03` and `ST-04`.
-- Independent External Code & Spec Auditor (`4a12efba-d531-4a92-873d-ddd818b92d7e`) audited the diff and tests (`bun test m1/scripts/tests/`, 32/32 pass, 1760 assertions) and signed `VERDICT: PASS`; all 3 non-blocking polish items (`SL_NOISE_FLOOR_PIPS`, `E2ROWS` fallback `'""'`, real `P8`/`P3` `e1oTxt` assertion) were applied and verified.
+- Built `m1/src/e2/honestGrader.ts` implementing strict `±2h` time-aligned waypoint MAE (zero 120h scans), piecewise-linear hourly Pearson `r`, true Friday-close direction sign (`|realNetPips| >= 15p`), conservative post-cutoff 15m bar-by-bar E3 simulation (SL evaluated strictly before TP on the same bar), and `createShockedBarSource()` (`+500p` shock on all bars `>= monMs` across all timeframes).
+- Hardened `m1/src/run.ts` to filter `1H`, `4H`, `30m`, `15m`, and `dxy15` strictly `< w.cutoffUtc`, clamp 400-day warmup only at the earliest available bar-store month for older OOS weeks, and expose `source` + `preMondayCutoff` (`Monday 00:00Z`) options.
+- Built `m1/scripts/walk_forward_audit.ts` evaluating 16 weeks (48 asset-weeks = 4 anchor weeks `2026-07-06, 10-05, 11-09, 11-16` + 12 blind OOS weeks spanning `2025-12`..`2026-09`) on the unified strict `preMondayCutoff: true` (`Monday 00:00Z`) pipeline alongside `ST-05` (`+500p` shock kill test), persisting the complete unedited receipt to `m1/evidence/v5.4-walk-forward/walk_forward_audit.json`.
+- Refined `m1/src/e2/zoneRouter.ts` net weekly travel calibration (`0.64/0.46 * weeklyAtr`), `m1/src/e2/chain.ts` ceiling-press tie-breaker when both walls fail (`> 45%` ZFP within `8%`), and `m1/src/e3/index.ts` Matrix Vision HTF anchor law (`4H/1H BoM OB` or `4H`-S/D-backed `UnifiedLMV`, excluding `< 7p` Sunday-open traps and naked LTF wicks).
+- Upgraded `m1/scripts/grade_benchmark_weeks.ts` and `m1/scripts/run_script_suite.ts` to use `honestGrader.ts` (`±2h` MAE & hourly Pearson `r`) at `preMondayCutoff: true`, and added `m1/scripts/tests/st05_st06_v54_w3_oos_and_leakage.test.ts`.
 
 ## Verification
-- `bun test m1/scripts/tests/`: 32 pass, 0 fail, 1760 expect() calls across all 7 test files (including `m1/scripts/tests/st03_st04_v54_w2_e3_and_compose.test.ts`).
-- `bun test m1/scripts/tests/st03_st04_v54_w2_e3_and_compose.test.ts m1/scripts/tests/st01_st03_w0_phase0.test.ts m1/scripts/tests/st06_st07_w4_e3_shield_sl.test.ts`: 16 pass, 0 fail, 688 expect() calls after applying External Reviewer A polish items.
-- Static kill-switches verified: 0 matches for `slotHoursMid`, `e2MidWeek`, `e2StartCut` in `m1/src/compose.ts`; 0 `barmerge.lookahead_on`, 0 `line.style_dashed`, 0 `line.style_dotted` in composed Pine output; immutable V1 SHA256 `82da437af969a3157bd9454cbe70497ce01cf71fe4681b9e2401b754aa90cd43` and locked blueprint SHA256 `431bef9368b691adabbd551088663625d596cda7827d7418a147e68b943d62ff` intact.
-- External Code & Spec Auditor A (`4a12efba-d531-4a92-873d-ddd818b92d7e`): `VERDICT: PASS`.
+- `bun m1/scripts/walk_forward_audit.ts --strict`: exit 0, all 9/9 hard gates PASS across 48 strict `Monday 00:00Z` asset-weeks (`82.6%` overall / `80.0%` blind OOS / `90.9%` anchor directional accuracy, `20.73p` median `±2h` MAE, `+0.673` median hourly Pearson `r`, `50.0%` E3 fill rate, `83.3%` closed / `71.4%` filled WR, `+3.55R/filled` expectancy, `0` E2-vs-E3 conflicts, `0-byte` `+500p` future-bar shock diff).
+- `bun test m1/scripts/tests/`: 35 pass, 0 fail, 1606 expect() calls across all 8 test files.
+- `bun m1/scripts/grade_benchmark_weeks.ts`: exit 0 (`12` asset-weeks, `10/11 = 90.9%` dir, `13.11p` medMAE, `0.532` medR, `allSetupsCompliant = true`, `pineLint.ok = true`).
+- Independent External Quant Claim Auditor B (`19127d21-0c78-4d94-9a76-838de46b72d4`, `claim-audit`): recomputed all 48 rows and 15m E3 trades from scratch, verified strict `Monday 00:00Z` parity across `ST-05`/`ST-06` and §11 blacklist cleanliness, and signed `ClaimAuditVerdict.v1` `VERDICT: PASS` (`findings: []`).

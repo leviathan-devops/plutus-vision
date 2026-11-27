@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runFanOutWeek } from '../src/run';
 import { readE2Card } from '../src/e2/index';
-import { gradeRollingE2Forecast } from '../src/e2/rollingWindow';
+import { gradeE2TimeAligned, medianOf } from '../src/e2/honestGrader';
 import type { E3Card } from '../src/e3/index';
 import { compose, lintPineLineGrammar } from '../src/compose';
 import { loadBars } from '../src/bars';
@@ -26,9 +26,9 @@ export interface AssetWeekGrade {
   unclassified: boolean;
   ulmvCount: number;
   w0ForwardWaypoints: number;
-  bestWaypointErrorPips: number | null;
-  medianPriceErrorPips: number | null;
-  minTimingErrorMin: number | null;
+  meanTimeAlignedMaePips: number | null;
+  medianTimeAlignedMaePips: number | null;
+  hourlyPearsonR: number | null;
   directionAligned: boolean | null;
   e3Setups: number;
   e3AllHighOrGodTier: boolean;
@@ -45,7 +45,9 @@ export interface BenchmarkGradeReport {
   unclassifiedCount: number;
   gradedWeeksCount: number;
   directionHits: number;
-  priceHitsWithin3p: number;
+  directionAccuracyPct: number;
+  medianTimeAlignedMaePips: number | null;
+  medianHourlyPearsonR: number | null;
   totalE3Setups: number;
   allSetupsCompliant: boolean;
   pinePath: string;
@@ -70,7 +72,7 @@ export async function runBenchmarkGrading(): Promise<BenchmarkGradeReport> {
   const rows: AssetWeekGrade[] = [];
 
   for (const monday of BENCHMARK_WEEKS) {
-    const fan = await runFanOutWeek(monday, cardsDir, { allowArchiveAbsentMode: true });
+    const fan = await runFanOutWeek(monday, cardsDir, { allowArchiveAbsentMode: true, preMondayCutoff: true });
     const entries = [
       ['DXY', fan.dxyOutput],
       ['EURUSD', fan.eurusd.result],
@@ -83,21 +85,21 @@ export async function runBenchmarkGrading(): Promise<BenchmarkGradeReport> {
       const pip = pipFor(asset);
       const rt = plan.rolling_trajectory!;
 
-      // Post-hoc blind grading when full post-cutoff W0 30m bars exist
-      let bestErr: number | null = null;
-      let medErr: number | null = null;
-      let tErr: number | null = null;
+      // Post-hoc blind grading strictly within ±2h on post-cutoff realized 1H bars
+      let meanMae: number | null = null;
+      let medMae: number | null = null;
+      let pearsonR: number | null = null;
       let dirOk: boolean | null = null;
       let fwdCount = rt.waypoints.filter(w => w.weekTag === 'W0' && !w.label.startsWith('W0 CUTOFF')).length;
       try {
         const monMs = Date.parse(`${monday}T00:00:00Z`);
-        const w0Bars = await loadBars(src, asset, '30m', rt.cutoffMs, monMs + 5 * 86_400_000);
-        if (w0Bars.length >= 20) {
-          const g = gradeRollingE2Forecast(rt, w0Bars, pip);
+        const w0Bars = await loadBars(src, asset, '1H', rt.cutoffMs, monMs + 5 * 86_400_000);
+        if (w0Bars.length >= 10) {
+          const g = gradeE2TimeAligned(rt, w0Bars, pip, 2);
           fwdCount = g.w0WaypointCount;
-          bestErr = Number.isFinite(g.bestWaypointErrorPips) ? g.bestWaypointErrorPips : null;
-          medErr = Number.isFinite(g.medianPriceErrorPips) ? g.medianPriceErrorPips : null;
-          tErr = Number.isFinite(g.minTimingErrorMin) ? g.minTimingErrorMin : null;
+          meanMae = g.meanWaypointMaePips;
+          medMae = g.medianWaypointMaePips;
+          pearsonR = g.hourlyPearsonR;
           dirOk = g.directionAligned;
         }
       } catch {
@@ -119,9 +121,9 @@ export async function runBenchmarkGrading(): Promise<BenchmarkGradeReport> {
         unclassified: plan.current.shape === 'UNCLASSIFIED',
         ulmvCount: out.card.unified_lmv.length,
         w0ForwardWaypoints: fwdCount,
-        bestWaypointErrorPips: bestErr,
-        medianPriceErrorPips: medErr,
-        minTimingErrorMin: tErr,
+        meanTimeAlignedMaePips: meanMae,
+        medianTimeAlignedMaePips: medMae,
+        hourlyPearsonR: pearsonR,
         directionAligned: dirOk,
         e3Setups: e3.setups.length,
         e3AllHighOrGodTier,
@@ -142,14 +144,19 @@ export async function runBenchmarkGrading(): Promise<BenchmarkGradeReport> {
   }
 
   const graded = rows.filter(r => r.directionAligned !== null);
+  const directionHits = graded.filter(r => r.directionAligned === true).length;
+  const maes = rows.map(r => r.meanTimeAlignedMaePips).filter((v): v is number => v !== null && Number.isFinite(v));
+  const rs = rows.map(r => r.hourlyPearsonR).filter((v): v is number => v !== null && Number.isFinite(v));
   const report: BenchmarkGradeReport = {
     generatedAt: new Date().toISOString(),
     weeks: BENCHMARK_WEEKS,
     totalAssetWeeks: rows.length,
     unclassifiedCount: rows.filter(r => r.unclassified).length,
     gradedWeeksCount: graded.length,
-    directionHits: graded.filter(r => r.directionAligned === true).length,
-    priceHitsWithin3p: graded.filter(r => r.bestWaypointErrorPips !== null && r.bestWaypointErrorPips <= 3.0).length,
+    directionHits,
+    directionAccuracyPct: graded.length > 0 ? Math.round((100 * directionHits) / graded.length * 10) / 10 : 0,
+    medianTimeAlignedMaePips: medianOf(maes) === null ? null : Math.round(medianOf(maes)! * 100) / 100,
+    medianHourlyPearsonR: medianOf(rs) === null ? null : Math.round(medianOf(rs)! * 1000) / 1000,
     totalE3Setups: rows.reduce((s, r) => s + r.e3Setups, 0),
     allSetupsCompliant: rows.every(r => r.e3AllHighOrGodTier && r.e3AllRrrGte4 && r.e3AllSlLte18p),
     pinePath: pineRel,
@@ -178,7 +185,9 @@ if (import.meta.main) {
     unclassifiedCount: report.unclassifiedCount,
     gradedWeeksCount: report.gradedWeeksCount,
     directionHits: report.directionHits,
-    priceHitsWithin3p: report.priceHitsWithin3p,
+    directionAccuracyPct: report.directionAccuracyPct,
+    medianTimeAlignedMaePips: report.medianTimeAlignedMaePips,
+    medianHourlyPearsonR: report.medianHourlyPearsonR,
     totalE3Setups: report.totalE3Setups,
     allSetupsCompliant: report.allSetupsCompliant,
     pinePath: report.pinePath,

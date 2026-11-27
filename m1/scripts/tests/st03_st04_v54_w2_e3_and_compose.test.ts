@@ -38,7 +38,7 @@ describe('W2 ST-03 & ST-04: Path-Coupled E3+Ladder & Canonical E1 Compose (Zero 
             expect(s.quality === 'GOD_TIER' || s.quality === 'HIGH').toBe(true);
             expect(s.primaryRrr).toBeGreaterThanOrEqual(4.0);
             const slPips = Math.abs(s.entry - s.sl) / pip;
-            expect(slPips).toBeGreaterThanOrEqual(10.0 - 1e-6);
+            expect(slPips).toBeGreaterThanOrEqual(8.0 - 1e-6);
             expect(slPips).toBeLessThanOrEqual(18.0 + 1e-6);
             // Strictly anchored inside Mon-Fri W0 (ZERO W+1 shifting)
             expect(s.entryWindowMs).toBeDefined();

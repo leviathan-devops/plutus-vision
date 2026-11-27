@@ -1,22 +1,22 @@
 {
- "sha256": "0aec4d8cb5761af4cceda5501d621e5e8d0cbcad2271774eda90ef3f8d5b9a62",
+ "sha256": "53ec29f9486f02f56f8d52171a3e7529dd1dc2f3267dfd3bdd9939ae0cec1556",
  "card": {
   "schema_version": "pv-e1-card/2",
   "asset": "DXY",
   "week_monday": "2026-10-05",
   "window": {
    "open": "2026-10-04T22:00:00.000Z",
-   "cutoff": "2026-10-05T08:00:00.000Z",
+   "cutoff": "2026-10-05T00:00:00.000Z",
    "end": "2026-10-09T21:00:00.000Z",
    "render_from": "2026-09-28T00:00:00.000Z",
    "render_to": "2026-10-09T21:00:00.000Z"
   },
-  "spot_at_cutoff": 102.202,
+  "spot_at_cutoff": 101.904,
   "regime": {
    "state": "momentum",
    "direction": "up",
    "ema200Cross": false,
-   "basis": "spot 102.202 vs prior week [100.98, 102.207], 5-session change 0.889 vs half-range 0.613"
+   "basis": "spot 101.904 vs prior week [100.98, 102.207], 5-session change 0.889 vs half-range 0.613"
   },
   "unit": 1,
   "pip": 0.01,
@@ -191,8 +191,8 @@
       "hi": 100.667,
       "t": 1790060400000,
       "date": "2026-09-22T07:00",
-      "move": 1.867999999999995,
-      "moveDays": 11,
+      "move": 1.539999999999992,
+      "moveDays": 10,
       "type": "MoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -223,8 +223,8 @@
       "hi": 101.307,
       "t": 1790766000000,
       "date": "2026-09-30T11:00",
-      "move": 1.2279999999999944,
-      "moveDays": 5,
+      "move": 0.8999999999999915,
+      "moveDays": 4,
       "type": "BoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -238,7 +238,7 @@
       "hi": 99.607,
       "t": 1789542000000,
       "date": "2026-09-16T07:00",
-      "move": 2.9279999999999973,
+      "move": 2.5999999999999943,
       "moveDays": 14,
       "type": "MoM",
       "mitigations": 0,
@@ -253,7 +253,7 @@
       "hi": 100.279,
       "t": 1789992000000,
       "date": "2026-09-21T12:00",
-      "move": 2.2560000000000002,
+      "move": 1.9279999999999973,
       "moveDays": 11,
       "type": "MoM",
       "mitigations": 0,
@@ -268,7 +268,7 @@
       "hi": 100.403,
       "t": 1790071200000,
       "date": "2026-09-22T10:00",
-      "move": 2.131999999999991,
+      "move": 1.8039999999999878,
       "moveDays": 10,
       "type": "BoM",
       "mitigations": 0,
@@ -283,7 +283,7 @@
       "hi": 100.584,
       "t": 1790121600000,
       "date": "2026-09-23T00:00",
-      "move": 1.9509999999999934,
+      "move": 1.6229999999999905,
       "moveDays": 9,
       "type": "MoM",
       "mitigations": 0,
@@ -298,7 +298,7 @@
       "hi": 101.267,
       "t": 1790769600000,
       "date": "2026-09-30T12:00",
-      "move": 1.2680000000000007,
+      "move": 0.9399999999999977,
       "moveDays": 4,
       "type": "BoM",
       "mitigations": 0,
@@ -313,7 +313,7 @@
       "hi": 101.468,
       "t": 1790805600000,
       "date": "2026-09-30T22:00",
-      "move": 1.066999999999993,
+      "move": 0.7389999999999901,
       "moveDays": 3,
       "type": "MoM",
       "mitigations": 0,
@@ -525,7 +525,7 @@
       "extHi": 101.89999999999999,
       "source": "D1 swing high 2026-06-24",
       "date": "2026-06-24",
-      "priority": "STANDARD"
+      "priority": "ACTIVE SL TRIGGER"
      },
      {
       "side": "demand",
@@ -606,7 +606,7 @@
     "state": "momentum",
     "direction": "up",
     "ema200Cross": false,
-    "basis": "spot 102.202 vs prior week [100.98, 102.207], 5-session change 0.889 vs half-range 0.613"
+    "basis": "spot 101.904 vs prior week [100.98, 102.207], 5-session change 0.889 vs half-range 0.613"
    }
   },
   "zones": [
@@ -1160,8 +1160,8 @@
     "zfp": 70,
     "breakoutRisk": true,
     "measuredMove": 102.60033333333331,
-    "reactionsPreCutoff": 1,
-    "reactionState": "Active",
+    "reactionsPreCutoff": 0,
+    "reactionState": "Virgin",
     "intra": [],
     "optionDriver": null,
     "highDensity": true,
@@ -1279,8 +1279,8 @@
     "origin": 1790971200000,
     "lo": 102.19007666666666,
     "hi": 102.32600000000001,
-    "role": "equilibrium",
-    "name": "EQUILIBRIUM ZONE",
+    "role": "resistance",
+    "name": "UPPER RESISTANCE",
     "members": [
      {
       "id": "P1|H:2026-07-27|classic|R2",
@@ -1341,10 +1341,10 @@
       "kind": "pivot",
       "price": 102.19441866666666,
       "label": "D:2026-10-02 fibonacci R2",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (4 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1354,10 +1354,10 @@
       "kind": "pivot",
       "price": 102.19007666666666,
       "label": "D:2026-10-01 fibonacci R1",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (4 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      }
@@ -1377,10 +1377,15 @@
     "poiTier": null,
     "zoneType": "One-Touch",
     "zfpBase": 55,
-    "zfpMods": [],
-    "zfp": 55,
+    "zfpMods": [
+     {
+      "signal": "Increasing momentum toward zone (B.2 +10-20)",
+      "value": 15
+     }
+    ],
+    "zfp": 70,
     "breakoutRisk": true,
-    "measuredMove": 102.33165999999999,
+    "measuredMove": 102.46547666666666,
     "reactionsPreCutoff": 0,
     "reactionState": "Virgin",
     "intra": [],
@@ -1401,8 +1406,8 @@
     "origin": 1790971200000,
     "lo": 102.11366666666666,
     "hi": 102.18441666666668,
-    "role": "support",
-    "name": "MID-RANGE SUPPORT",
+    "role": "resistance",
+    "name": "UPPER RESISTANCE",
     "members": [
      {
       "id": "P1|D:2026-10-01|camarilla|R2",
@@ -1410,10 +1415,10 @@
       "kind": "pivot",
       "price": 102.18441666666668,
       "label": "D:2026-10-01 camarilla R2",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (4 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1423,10 +1428,10 @@
       "kind": "pivot",
       "price": 102.1782,
       "label": "D:2026-10-02 camarilla R4",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (4 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1436,10 +1441,10 @@
       "kind": "pivot",
       "price": 102.17204733333332,
       "label": "W:2026-09-28 fibonacci R1",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (7 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1449,10 +1454,10 @@
       "kind": "pivot",
       "price": 102.16666666666667,
       "label": "H:2026-06-15 classic R2 = H:2026-06-15 fibonacci R3",
-      "total": 4,
+      "total": 3,
       "why": [
        "technical 2 (8 technical within 0.03)",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1461,10 +1466,10 @@
       "kind": "pivot",
       "price": 102.14795,
       "label": "W:2026-09-28 camarilla R2",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (3 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1474,10 +1479,10 @@
       "kind": "pivot",
       "price": 102.14733333333334,
       "label": "D:2026-10-02 classic R1",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (4 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1487,10 +1492,10 @@
       "kind": "pivot",
       "price": 102.147,
       "label": "D:2026-09-30 classic R3",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (4 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1500,10 +1505,10 @@
       "kind": "pivot",
       "price": 102.11520833333334,
       "label": "D:2026-10-01 camarilla R1",
-      "total": 3.5,
+      "total": 2.5,
       "why": [
        "technical 1 (1 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1513,32 +1518,37 @@
       "kind": "pivot",
       "price": 102.11366666666666,
       "label": "H:2026-07-20 classic R2 = H:2026-07-20 fibonacci R3",
-      "total": 4,
+      "total": 3,
       "why": [
        "technical 2 (2 technical within 0.03)",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      }
     ],
-    "score": 4.5,
-    "degree": "LIGHT",
+    "score": 3.5,
+    "degree": "MINIMAL",
     "dims": {
      "technical": 2,
      "options": 0,
      "analyst": 0,
      "structural": 0,
      "psychological": 0,
-     "regime": 2
+     "regime": 1
     },
     "bonus": 0,
     "modifiers": [],
     "poiTier": null,
     "zoneType": "One-Touch",
     "zfpBase": 55,
-    "zfpMods": [],
-    "zfp": 55,
+    "zfpMods": [
+     {
+      "signal": "Increasing momentum toward zone (B.2 +10-20)",
+      "value": 15
+     }
+    ],
+    "zfp": 70,
     "breakoutRisk": true,
-    "measuredMove": 102.10800666666668,
+    "measuredMove": 102.24748333333334,
     "reactionsPreCutoff": 0,
     "reactionState": "Virgin",
     "intra": [],
@@ -1559,8 +1569,8 @@
     "origin": 1790971200000,
     "lo": 102.08491466666668,
     "hi": 102.08933333333333,
-    "role": "support",
-    "name": "MID-RANGE SUPPORT",
+    "role": "resistance",
+    "name": "UPPER RESISTANCE",
     "members": [
      {
       "id": "P1|H:2026-09-21|classic|R2",
@@ -1568,10 +1578,10 @@
       "kind": "pivot",
       "price": 102.08933333333333,
       "label": "H:2026-09-21 classic R2 = H:2026-09-21 fibonacci R3",
-      "total": 4,
+      "total": 3,
       "why": [
        "technical 2 (2 technical within 0.03)",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1580,33 +1590,38 @@
       "kind": "pivot",
       "price": 102.08491466666668,
       "label": "D:2026-10-02 fibonacci R1",
-      "total": 3.5,
+      "total": 2.5,
       "why": [
        "technical 1 (1 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      }
     ],
-    "score": 4,
-    "degree": "LIGHT",
+    "score": 3,
+    "degree": "MINIMAL",
     "dims": {
      "technical": 2,
      "options": 0,
      "analyst": 0,
      "structural": 0,
      "psychological": 0,
-     "regime": 2
+     "regime": 1
     },
     "bonus": 0,
     "modifiers": [],
     "poiTier": null,
     "zoneType": "One-Touch",
     "zfpBase": 55,
-    "zfpMods": [],
-    "zfp": 55,
+    "zfpMods": [
+     {
+      "signal": "Increasing momentum toward zone (B.2 +10-20)",
+      "value": 15
+     }
+    ],
+    "zfp": 70,
     "breakoutRisk": true,
-    "measuredMove": 102.06058133333335,
+    "measuredMove": 102.123648,
     "reactionsPreCutoff": 0,
     "reactionState": "Virgin",
     "intra": [],
@@ -1627,8 +1642,8 @@
     "origin": 1790888400000,
     "lo": 101.90758333333333,
     "hi": 102.0506,
-    "role": "support",
-    "name": "MID-RANGE SUPPORT",
+    "role": "resistance",
+    "name": "UPPER RESISTANCE",
     "members": [
      {
       "id": "P1|D:2026-10-02|camarilla|R3",
@@ -1636,11 +1651,11 @@
       "kind": "pivot",
       "price": 102.0506,
       "label": "D:2026-10-02 camarilla R3",
-      "total": 5.5,
+      "total": 4.5,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1650,11 +1665,11 @@
       "kind": "pivot",
       "price": 102.04733333333333,
       "label": "H:2026-06-29 classic R2 = H:2026-06-29 fibonacci R3",
-      "total": 5,
+      "total": 4,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1663,11 +1678,11 @@
       "kind": "prior-close",
       "price": 102.046,
       "label": "prior close 2026-10-01",
-      "total": 5,
+      "total": 4,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1676,11 +1691,11 @@
       "kind": "pivot",
       "price": 102.035475,
       "label": "W:2026-09-28 camarilla R1",
-      "total": 5.5,
+      "total": 4.5,
       "why": [
        "technical 2 (3 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1690,11 +1705,11 @@
       "kind": "pivot",
       "price": 102.00806666666666,
       "label": "D:2026-10-02 camarilla R2",
-      "total": 6,
+      "total": 5,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "psychological 2 (102.00)",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1703,11 +1718,11 @@
       "kind": "round",
       "price": 102,
       "label": "big figure 102.00",
-      "total": 6,
+      "total": 5,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "psychological 2 (102.00)",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1716,11 +1731,11 @@
       "kind": "pivot",
       "price": 101.97679166666667,
       "label": "D:2026-10-01 camarilla S1",
-      "total": 6.5,
+      "total": 5.5,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "psychological 2 (102.00)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1730,11 +1745,11 @@
       "kind": "pivot",
       "price": 101.97099999999998,
       "label": "H:2026-07-06 classic R3",
-      "total": 6,
+      "total": 5,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "psychological 2 (102.00)",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1743,10 +1758,10 @@
       "kind": "pivot",
       "price": 101.96553333333334,
       "label": "D:2026-10-02 camarilla R1",
-      "total": 4.5,
+      "total": 3.5,
       "why": [
        "technical 2 (2 technical within 0.03)",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1756,10 +1771,10 @@
       "kind": "pivot",
       "price": 101.9567,
       "label": "H:2026-07-20 camarilla R4",
-      "total": 4,
+      "total": 3,
       "why": [
        "technical 2 (2 technical within 0.03)",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1768,11 +1783,11 @@
       "kind": "pivot",
       "price": 101.95138666666666,
       "label": "H:2026-06-22 fibonacci R2",
-      "total": 5,
+      "total": 4,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1781,11 +1796,11 @@
       "kind": "pivot",
       "price": 101.93799999999999,
       "label": "H:2026-06-22 camarilla R4",
-      "total": 5,
+      "total": 4,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1794,11 +1809,11 @@
       "kind": "prior-close",
       "price": 101.923,
       "label": "prior close 2026-10-02 = HWC 2026-09-28",
-      "total": 5,
+      "total": 4,
       "why": [
        "technical 2 (4 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1807,11 +1822,11 @@
       "kind": "fib",
       "price": 101.917428,
       "label": "fib prior week 2026-09-28 0.236",
-      "total": 5.5,
+      "total": 4.5,
       "why": [
        "technical 2 (4 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)",
+       "regime 1 (momentum, in path)",
        "legacy +0.5"
       ]
      },
@@ -1821,11 +1836,11 @@
       "kind": "pivot",
       "price": 101.90766666666667,
       "label": "D:2026-10-02 classic PP = D:2026-10-02 fibonacci PP",
-      "total": 5,
+      "total": 4,
       "why": [
        "technical 2 (4 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      },
      {
@@ -1834,64 +1849,41 @@
       "kind": "pivot",
       "price": 101.90758333333333,
       "label": "D:2026-10-01 camarilla S2",
-      "total": 5,
+      "total": 4,
       "why": [
        "technical 2 (4 technical within 0.03)",
        "structural 1",
-       "regime 2 (momentum)"
+       "regime 1 (momentum, in path)"
       ]
      }
     ],
-    "score": 7.5,
-    "degree": "MODERATE",
+    "score": 5.5,
+    "degree": "LIGHT",
     "dims": {
      "technical": 2,
      "options": 0,
      "analyst": 0,
      "structural": 0,
      "psychological": 2,
-     "regime": 2
+     "regime": 1
     },
     "bonus": 0,
-    "modifiers": [
-     "POI Tier 2 IP-only +1"
-    ],
-    "poiTier": 2,
+    "modifiers": [],
+    "poiTier": null,
     "zoneType": "Soft Wall",
-    "zfpBase": 36.1,
-    "zfpMods": [],
-    "zfp": 36.1,
-    "breakoutRisk": false,
-    "measuredMove": null,
-    "reactionsPreCutoff": 0,
-    "reactionState": "Virgin",
-    "intra": [
+    "zfpBase": 38,
+    "zfpMods": [
      {
-      "price": 101.9622157,
-      "source": "zone fib 0.382",
-      "type": "Intra-Zone Precision Floor"
-     },
-     {
-      "price": 101.99596763333334,
-      "source": "zone fib 0.618",
-      "type": "Intra-Zone Precision Ceiling"
-     },
-     {
-      "price": 102.046,
-      "source": "prior close 2026-10-01",
-      "type": "Intra-Zone Precision Ceiling"
-     },
-     {
-      "price": 101.923,
-      "source": "prior close 2026-10-02",
-      "type": "Intra-Zone Precision Floor"
-     },
-     {
-      "price": 102,
-      "source": "round number",
-      "type": "Intra-Zone Precision Ceiling"
+      "signal": "Increasing momentum toward zone (B.2 +10-20)",
+      "value": 15
      }
     ],
+    "zfp": 53,
+    "breakoutRisk": true,
+    "measuredMove": 102.05651666666668,
+    "reactionsPreCutoff": 0,
+    "reactionState": "Virgin",
+    "intra": [],
     "optionDriver": null,
     "highDensity": true,
     "tight": true,
@@ -2182,7 +2174,7 @@
     "zfp": 36.1,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 2,
+    "reactionsPreCutoff": 1,
     "reactionState": "Active",
     "intra": [
      {
@@ -2210,7 +2202,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z13"
+     "cascadeAfter": null
     }
    },
    {
@@ -4728,7 +4720,7 @@
    },
    {
     "id": "Z26",
-    "origin": 1789977600000,
+    "origin": 1789948800000,
     "lo": 100.68738599999998,
     "hi": 100.75,
     "role": "support",
@@ -5928,7 +5920,7 @@
    },
    {
     "id": "Z32",
-    "origin": 1789977600000,
+    "origin": 1789948800000,
     "lo": 99.93999999999996,
     "hi": 100.00133333333335,
     "role": "support",
@@ -6948,7 +6940,7 @@
    },
    {
     "id": "Z39",
-    "origin": 1789977600000,
+    "origin": 1789948800000,
     "lo": 99.25,
     "hi": 99.2663,
     "role": "support",
@@ -7180,7 +7172,7 @@
    },
    {
     "id": "Z41",
-    "origin": 1789977600000,
+    "origin": 1789948800000,
     "lo": 99.08184800000001,
     "hi": 99.08184800000001,
     "role": "support",
@@ -8240,18 +8232,18 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|1H|SELL_SIDE|LONG_WICK|1791180000000|102.31300",
+    "id": "ULMV|1H|SELL_SIDE|LONG_WICK|1790956800000|101.92100",
     "tf": "1H",
     "side": "SELL_SIDE",
     "shape": "LONG_WICK",
-    "frontEdge": 102.313,
-    "backEdge": 102.433,
-    "reactionExtreme": 102.433,
-    "defendedEdge": 102.313,
-    "lo": 102.313,
-    "hi": 102.433,
-    "originTime": 1791180000000,
-    "pipWidth": 12,
+    "frontEdge": 101.921,
+    "backEdge": 101.968,
+    "reactionExtreme": 101.968,
+    "defendedEdge": 101.921,
+    "lo": 101.921,
+    "hi": 101.968,
+    "originTime": 1790956800000,
+    "pipWidth": 4.7,
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
@@ -8393,35 +8385,35 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|30m|SELL_SIDE|LONG_WICK|1791181800000|102.32700",
+    "id": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1790942400000|102.03300",
     "tf": "30m",
     "side": "SELL_SIDE",
-    "shape": "LONG_WICK",
-    "frontEdge": 102.327,
-    "backEdge": 102.433,
-    "reactionExtreme": 102.433,
-    "defendedEdge": 102.327,
-    "lo": 102.327,
-    "hi": 102.433,
-    "originTime": 1791181800000,
-    "pipWidth": 10.6,
+    "shape": "LIQUIDITY_SWEEP",
+    "frontEdge": 102.033,
+    "backEdge": 102.115,
+    "reactionExtreme": 102.115,
+    "defendedEdge": 102.033,
+    "lo": 102.033,
+    "hi": 102.115,
+    "originTime": 1790942400000,
+    "pipWidth": 8.2,
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1791169200000|102.47300",
+    "id": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1790877600000|102.16100",
     "tf": "30m",
     "side": "SELL_SIDE",
     "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 102.473,
-    "backEdge": 102.529,
-    "reactionExtreme": 102.529,
-    "defendedEdge": 102.473,
-    "lo": 102.473,
-    "hi": 102.529,
-    "originTime": 1791169200000,
-    "pipWidth": 5.6,
+    "frontEdge": 102.161,
+    "backEdge": 102.207,
+    "reactionExtreme": 102.207,
+    "defendedEdge": 102.161,
+    "lo": 102.161,
+    "hi": 102.207,
+    "originTime": 1790877600000,
+    "pipWidth": 4.6,
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
@@ -8558,59 +8550,76 @@
     "hi": 101.89,
     "originTime": 1790955000000,
     "pipWidth": 4.3,
-    "touches": 3,
+    "touches": 2,
     "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1791184500000|102.29700",
+    "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1790972100000|101.91000",
     "tf": "15m",
     "side": "SELL_SIDE",
     "shape": "LONG_WICK",
-    "frontEdge": 102.297,
-    "backEdge": 102.336,
-    "reactionExtreme": 102.336,
-    "defendedEdge": 102.297,
-    "lo": 102.297,
-    "hi": 102.336,
-    "originTime": 1791184500000,
-    "pipWidth": 3.9,
-    "touches": 0,
-    "mitigated": false,
+    "frontEdge": 101.91,
+    "backEdge": 101.935,
+    "reactionExtreme": 101.935,
+    "defendedEdge": 101.91,
+    "lo": 101.91,
+    "hi": 101.935,
+    "originTime": 1790972100000,
+    "pipWidth": 2.5,
+    "touches": 1,
+    "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1791181800000|102.35200",
+    "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1790966700000|101.93500",
     "tf": "15m",
     "side": "SELL_SIDE",
     "shape": "LONG_WICK",
-    "frontEdge": 102.352,
-    "backEdge": 102.433,
-    "reactionExtreme": 102.433,
-    "defendedEdge": 102.352,
-    "lo": 102.352,
-    "hi": 102.433,
-    "originTime": 1791181800000,
-    "pipWidth": 8.1,
-    "touches": 0,
-    "mitigated": false,
+    "frontEdge": 101.935,
+    "backEdge": 101.956,
+    "reactionExtreme": 101.956,
+    "defendedEdge": 101.935,
+    "lo": 101.935,
+    "hi": 101.956,
+    "originTime": 1790966700000,
+    "pipWidth": 2.1,
+    "touches": 1,
+    "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1791169200000|102.47300",
+    "id": "ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1790942400000|102.08400",
     "tf": "15m",
     "side": "SELL_SIDE",
     "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 102.473,
-    "backEdge": 102.529,
-    "reactionExtreme": 102.529,
-    "defendedEdge": 102.473,
-    "lo": 102.473,
-    "hi": 102.529,
-    "originTime": 1791169200000,
-    "pipWidth": 5.6,
-    "touches": 1,
-    "mitigated": true,
+    "frontEdge": 102.084,
+    "backEdge": 102.102,
+    "reactionExtreme": 102.102,
+    "defendedEdge": 102.084,
+    "lo": 102.084,
+    "hi": 102.102,
+    "originTime": 1790942400000,
+    "pipWidth": 1.8,
+    "touches": 0,
+    "mitigated": false,
+    "renderStyle": "SOLID_GREEN_RECTANGLE"
+   },
+   {
+    "id": "ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1790877600000|102.16100",
+    "tf": "15m",
+    "side": "SELL_SIDE",
+    "shape": "LIQUIDITY_SWEEP",
+    "frontEdge": 102.161,
+    "backEdge": 102.207,
+    "reactionExtreme": 102.207,
+    "defendedEdge": 102.161,
+    "lo": 102.161,
+    "hi": 102.207,
+    "originTime": 1790877600000,
+    "pipWidth": 4.6,
+    "touches": 0,
+    "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    }
   ],
@@ -8630,7 +8639,7 @@
      "degree": "HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 4,
-     "distance": 0.883284575618319
+     "distance": 0.5852845756183171
     },
     {
      "id": "Z23",
@@ -8642,7 +8651,7 @@
      "degree": "HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 3,
-     "distance": 1.1029999999999944
+     "distance": 0.8049999999999926
     },
     {
      "id": "Z18",
@@ -8654,23 +8663,11 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 3,
-     "distance": 0.6403333333333308
-    },
-    {
-     "id": "Z13",
-     "rank": 4,
-     "drawn": true,
-     "lo": 101.90758333333333,
-     "hi": 102.0506,
-     "score": 7.5,
-     "degree": "MODERATE",
-     "name": "MID-RANGE SUPPORT",
-     "pillars": 3,
-     "distance": 0.15139999999999532
+     "distance": 0.34233333333332894
     },
     {
      "id": "Z15",
-     "rank": 5,
+     "rank": 4,
      "drawn": true,
      "lo": 101.738286,
      "hi": 101.88046666666666,
@@ -8678,11 +8675,11 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 0.3215333333333348
+     "distance": 0.023533333333332962
     },
     {
      "id": "Z16",
-     "rank": 6,
+     "rank": 5,
      "drawn": true,
      "lo": 101.6678,
      "hi": 101.73055,
@@ -8690,23 +8687,23 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 1,
-     "distance": 0.47145000000000437
+     "distance": 0.17345000000000255
     },
     {
      "id": "Z19",
-     "rank": 7,
-     "drawn": false,
+     "rank": 6,
+     "drawn": true,
      "lo": 101.33599133333334,
      "hi": 101.41326533333334,
      "score": 6.5,
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 2,
-     "distance": 0.7887346666666559
+     "distance": 0.4907346666666541
     },
     {
      "id": "Z22",
-     "rank": 8,
+     "rank": 7,
      "drawn": false,
      "lo": 101.122136,
      "hi": 101.163175,
@@ -8714,12 +8711,24 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 1,
-     "distance": 1.0388250000000028
+     "distance": 0.740825000000001
+    },
+    {
+     "id": "Z26",
+     "rank": 8,
+     "drawn": false,
+     "lo": 100.68738599999998,
+     "hi": 100.75,
+     "score": 6,
+     "degree": "MODERATE",
+     "name": "MID-RANGE SUPPORT",
+     "pillars": 3,
+     "distance": 1.1539999999999964
     }
    ]
   },
-  "e2_sha256": "4fac2cffbe40c65a7c5c94b82ea46598e43de4cc602e2b8b24bd50d8ecb8268a",
-  "e3_sha256": "54de110d696387c4cfe93476293abda250cb58de8a482640fd6b7800a24dafc8",
+  "e2_sha256": "5908855d049f14fee695f6e37ca9cbea2d2cbd183753eab35d01ed8ae1811042",
+  "e3_sha256": "a4a968880929a7763d64c72b71ce67e25cd2df8ca7524844c96c253557855070",
   "gap_fills": [
    {
     "price": 100.919775,
@@ -8781,16 +8790,16 @@
   ],
   "audit": [
    "Zone Synthesis Re-verification: 53 zones verified | 0 zones corrected | 53 zones unchanged",
-   "zones 53: EXTREME 0, HEAVY 3, MODERATE-HEAVY 3, MODERATE 13, LIGHT 23, MINIMAL 11"
+   "zones 53: EXTREME 0, HEAVY 3, MODERATE-HEAVY 3, MODERATE 12, LIGHT 22, MINIMAL 13"
   ],
   "render_policy": {
    "synthesis": "MODERATE and above",
    "full_output": "all zones (card)",
    "band": {
-    "lo": 100.97500000000001,
-    "hi": 103.42899999999999
+    "lo": 100.677,
+    "hi": 103.13099999999999
    },
-   "basis": "spot 102.202 +/- max(prior-week range 1.227, mean 4-week range 1.176) = +/-1.227"
+   "basis": "spot 101.904 +/- max(prior-week range 1.227, mean 4-week range 1.176) = +/-1.227"
   }
  }
 }

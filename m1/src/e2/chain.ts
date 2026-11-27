@@ -86,6 +86,15 @@ export function nextShape(cur: Pick<Classification, 'shape' | 'base' | 'directio
       // DO NOT fabricate a downward break — the floor holds and momentum pushes upward into open air.
       if (cz === null && fz !== null && fz <= 40) return mk('BS', 'up', f, `6.4.1 (W1 open-air guard): floor ${f!.id} holds (ZFP ${fz}% <= 40) with open air above - BS upward`, 'MODERATE');
       if (fz === null && cz !== null && cz <= 40) return mk('BS', 'down', c, `6.4.1 (W1 open-air guard): ceiling ${c!.id} holds (ZFP ${cz}% <= 40) with open air below - BS downward`, 'MODERATE');
+      // When both bounding walls are failing (> 45% ZFP) within 8% ZFP and price is actively pressing
+      // directly under the ceiling (cDist < 65% of fDist), the pressed ceiling gives way first.
+      if (c && f && cz !== null && fz !== null && cz > 45 && fz > 45 && fz > cz && fz - cz <= 8) {
+        const cDist = Math.max(0, c.lo - ctx.spot);
+        const fDist = Math.max(0, ctx.spot - f.hi);
+        if (cDist < fDist * 0.65) {
+          return mk('BS', 'up', c, `6.4.1: both walls failing (ceiling ${cz}%, floor ${fz}%) and price presses ceiling ${c.id} first - BS upward`, 'HIGH');
+        }
+      }
       const ceilingFails = cz !== null && cz > 45 && (fz === null || cz >= fz);
       const floorFails = fz !== null && fz > 45 && (cz === null || fz > cz);
       if (ceilingFails) return mk('BS', 'up', c, `6.4.1: the ceiling ${c!.id} is failing (ZFP ${cz}% > 45) - the breakout is imminent, upward`, 'HIGH');

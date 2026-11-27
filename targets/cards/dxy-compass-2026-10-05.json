@@ -1,57 +1,57 @@
 {
   "schema": "pv-dxy-compass/1",
   "week_monday": "2026-10-05",
-  "cutoff_utc": "2026-10-05T08:00:00.000Z",
-  "dxy_e1_sha": "sha256:0aec4d8cb5761af4cceda5501d621e5e8d0cbcad2271774eda90ef3f8d5b9a62",
-  "dxy_e2_sha": "sha256:4fac2cffbe40c65a7c5c94b82ea46598e43de4cc602e2b8b24bd50d8ecb8268a",
-  "generated_at_ms": 1795735101476,
+  "cutoff_utc": "2026-10-05T00:00:00.000Z",
+  "dxy_e1_sha": "sha256:53ec29f9486f02f56f8d52171a3e7529dd1dc2f3267dfd3bdd9939ae0cec1556",
+  "dxy_e2_sha": "sha256:5908855d049f14fee695f6e37ca9cbea2d2cbd183753eab35d01ed8ae1811042",
+  "generated_at_ms": 1795764948166,
   "macro_bias": "up",
   "regime_state": "momentum",
-  "energy_recovery_lock": false,
+  "energy_recovery_lock": true,
   "day_shapes": [
     {
       "day": "Monday",
-      "shape": "SS",
-      "dir": "range",
+      "shape": "R",
+      "dir": "up",
       "clock_anchors_utc": [
-        "07:00Z",
-        "08:00Z"
+        "15:00Z",
+        "16:30Z"
       ]
     },
     {
       "day": "Tuesday",
-      "shape": "SS",
-      "dir": "range",
+      "shape": "R",
+      "dir": "up",
       "clock_anchors_utc": [
-        "07:00Z",
-        "08:00Z"
+        "15:00Z",
+        "16:30Z"
       ]
     },
     {
       "day": "Wednesday",
-      "shape": "SS",
-      "dir": "range",
+      "shape": "WL",
+      "dir": "up",
       "clock_anchors_utc": [
-        "07:00Z",
-        "08:00Z"
+        "15:00Z",
+        "16:30Z"
       ]
     },
     {
       "day": "Thursday",
-      "shape": "SS",
-      "dir": "range",
+      "shape": "WL",
+      "dir": "up",
       "clock_anchors_utc": [
-        "07:00Z",
-        "08:00Z"
+        "15:00Z",
+        "16:30Z"
       ]
     },
     {
       "day": "Friday",
-      "shape": "BS",
-      "dir": "down",
+      "shape": "WL",
+      "dir": "up",
       "clock_anchors_utc": [
-        "12:30Z",
-        "14:00Z"
+        "15:00Z",
+        "16:30Z"
       ]
     }
   ],
@@ -64,14 +64,14 @@
     "GBPUSD": "SHORT"
   },
   "active_e2_shape": {
-    "current_shape": "SS",
-    "base": "SS",
-    "direction": "range",
+    "current_shape": "R",
+    "base": "R",
+    "direction": "up",
     "chain": [
-      "SS",
-      "BS",
       "R",
-      "WL"
+      "WL",
+      "RWL",
+      "SS"
     ],
     "confidence": 0.6
   },
@@ -82,7 +82,7 @@
       "degree": "HEAVY",
       "zfp": 60,
       "direction_from_spot": "BELOW",
-      "distance_pips": 88.3
+      "distance_pips": 58.5
     },
     {
       "id": "Z22",
@@ -90,7 +90,7 @@
       "degree": "MODERATE",
       "zfp": 5,
       "direction_from_spot": "BELOW",
-      "distance_pips": 103.9
+      "distance_pips": 74.1
     },
     {
       "id": "Z23",
@@ -98,7 +98,7 @@
       "degree": "HEAVY",
       "zfp": 60,
       "direction_from_spot": "BELOW",
-      "distance_pips": 110.3
+      "distance_pips": 80.5
     },
     {
       "id": "Z37",
@@ -106,45 +106,45 @@
       "degree": "HEAVY",
       "zfp": 33,
       "direction_from_spot": "BELOW",
-      "distance_pips": 260.9
+      "distance_pips": 231.1
     }
   ],
   "nearest_macro_wall_distance_pips": null,
   "sweep_clocks": [
     {
       "day": "Monday",
-      "session": "London Open",
+      "session": "NY Mid",
       "clock_type": "UNSCHEDULED_30M",
-      "utc_window": "07:00-09:30 UTC",
-      "catalyst": "E2 SS (range)"
+      "utc_window": "15:00-17:30 UTC",
+      "catalyst": "E2 R (up)"
     },
     {
       "day": "Tuesday",
-      "session": "London Open",
+      "session": "NY Mid",
       "clock_type": "UNSCHEDULED_30M",
-      "utc_window": "07:00-09:30 UTC",
-      "catalyst": "E2 SS (range)"
+      "utc_window": "15:00-17:30 UTC",
+      "catalyst": "E2 R (up)"
     },
     {
       "day": "Wednesday",
-      "session": "London Open",
+      "session": "NY Mid",
       "clock_type": "UNSCHEDULED_30M",
-      "utc_window": "07:00-09:30 UTC",
-      "catalyst": "E2 SS (range)"
+      "utc_window": "15:00-17:30 UTC",
+      "catalyst": "E2 WL (up)"
     },
     {
       "day": "Thursday",
-      "session": "London Open",
+      "session": "NY Mid",
       "clock_type": "UNSCHEDULED_30M",
-      "utc_window": "07:00-09:30 UTC",
-      "catalyst": "E2 SS (range)"
+      "utc_window": "15:00-17:30 UTC",
+      "catalyst": "E2 WL (up)"
     },
     {
       "day": "Friday",
-      "session": "NY Overlap",
+      "session": "NY Mid",
       "clock_type": "UNSCHEDULED_30M",
-      "utc_window": "12:00-15:00 UTC",
-      "catalyst": "E2 BS (down)"
+      "utc_window": "15:00-17:30 UTC",
+      "catalyst": "E2 WL (up)"
     },
     {
       "day": "Daily Mon-Fri",

@@ -1,22 +1,22 @@
 {
- "sha256": "280c7d68b20a876222089f56cdb11e6cf6a599459223128d36038a0f868370ad",
+ "sha256": "08d21d6fc349b1b450c52f57d0e919a6ac2ad5a77a4cf583181075968ede6d4c",
  "card": {
   "schema_version": "pv-e1-card/2",
   "asset": "DXY",
   "week_monday": "2026-11-16",
   "window": {
    "open": "2026-11-15T22:00:00.000Z",
-   "cutoff": "2026-11-16T09:00:00.000Z",
+   "cutoff": "2026-11-16T00:00:00.000Z",
    "end": "2026-11-20T21:00:00.000Z",
    "render_from": "2026-11-09T00:00:00.000Z",
    "render_to": "2026-11-20T21:00:00.000Z"
   },
-  "spot_at_cutoff": 103.363,
+  "spot_at_cutoff": 103.402,
   "regime": {
    "state": "momentum",
    "direction": "up",
    "ema200Cross": false,
-   "basis": "spot 103.363 vs prior week [101.488, 103.436], 5-session change 1.712 vs half-range 0.974"
+   "basis": "spot 103.402 vs prior week [101.488, 103.436], 5-session change 1.712 vs half-range 0.974"
   },
   "unit": 1,
   "pip": 0.01,
@@ -214,8 +214,8 @@
       "hi": 101.772,
       "t": 1794297600000,
       "date": "2026-11-10T08:00",
-      "move": 1.7609999999999957,
-      "moveDays": 6,
+      "move": 1.6899999999999977,
+      "moveDays": 5,
       "type": "BoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -229,8 +229,8 @@
       "hi": 102.3,
       "t": 1794355200000,
       "date": "2026-11-11T00:00",
-      "move": 1.233000000000004,
-      "moveDays": 5,
+      "move": 1.1620000000000061,
+      "moveDays": 4,
       "type": "MoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -244,8 +244,8 @@
       "hi": 102.945,
       "t": 1794470400000,
       "date": "2026-11-12T08:00",
-      "move": 0.5880000000000081,
-      "moveDays": 4,
+      "move": 0.5170000000000101,
+      "moveDays": 3,
       "type": "MoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -297,7 +297,7 @@
       "hi": 101.59,
       "t": 1794297600000,
       "date": "2026-11-10T08:00",
-      "move": 1.8960000000000008,
+      "move": 1.850999999999999,
       "moveDays": 6,
       "type": "BoM",
       "mitigations": 0,
@@ -312,7 +312,7 @@
       "hi": 102.893,
       "t": 1794477600000,
       "date": "2026-11-12T10:00",
-      "move": 0.5930000000000035,
+      "move": 0.5480000000000018,
       "moveDays": 4,
       "type": "MoM",
       "mitigations": 0,
@@ -446,7 +446,7 @@
     "state": "momentum",
     "direction": "up",
     "ema200Cross": false,
-    "basis": "spot 103.363 vs prior week [101.488, 103.436], 5-session change 1.712 vs half-range 0.974"
+    "basis": "spot 103.402 vs prior week [101.488, 103.436], 5-session change 1.712 vs half-range 0.974"
    }
   },
   "zones": [
@@ -1140,7 +1140,7 @@
    {
     "id": "Z9",
     "origin": 1794603600000,
-    "lo": 103.34366666666666,
+    "lo": 103.34033333333333,
     "hi": 103.44582666666669,
     "role": "equilibrium",
     "name": "EQUILIBRIUM ZONE",
@@ -1217,11 +1217,11 @@
       "kind": "pivot",
       "price": 103.40166666666666,
       "label": "H:2026-10-26 classic R3",
-      "total": 4,
+      "total": 5,
       "why": [
        "technical 2 (2 technical within 0.03)",
        "structural 1",
-       "regime 1 (momentum, in path)"
+       "regime 2 (momentum)"
       ]
      },
      {
@@ -1230,10 +1230,10 @@
       "kind": "pivot",
       "price": 103.37516666666666,
       "label": "D:2026-11-13 camarilla S1",
-      "total": 2.5,
+      "total": 3.5,
       "why": [
        "technical 1 (1 technical within 0.03)",
-       "regime 1 (momentum, in path)",
+       "regime 2 (momentum)",
        "legacy +0.5"
       ]
      },
@@ -1243,10 +1243,10 @@
       "kind": "pivot",
       "price": 103.37433333333328,
       "label": "H:2026-10-05 classic R3",
-      "total": 3,
+      "total": 4,
       "why": [
        "technical 2 (2 technical within 0.03)",
-       "regime 1 (momentum, in path)"
+       "regime 2 (momentum)"
       ]
      },
      {
@@ -1273,9 +1273,21 @@
        "technical 2 (3 technical within 0.03)",
        "regime 2 (momentum)"
       ]
+     },
+     {
+      "id": "P1|D:2026-11-13|camarilla|S2",
+      "pillar": "P1",
+      "kind": "pivot",
+      "price": 103.34033333333333,
+      "label": "D:2026-11-13 camarilla S2",
+      "total": 4,
+      "why": [
+       "technical 2 (4 technical within 0.03)",
+       "regime 2 (momentum)"
+      ]
      }
     ],
-    "score": 4.5,
+    "score": 5,
     "degree": "LIGHT",
     "dims": {
      "technical": 2,
@@ -1283,7 +1295,7 @@
      "analyst": 0,
      "structural": 1,
      "psychological": 0,
-     "regime": 1
+     "regime": 2
     },
     "bonus": 0,
     "modifiers": [],
@@ -1311,61 +1323,6 @@
    },
    {
     "id": "Z10",
-    "origin": 1794780000000,
-    "lo": 103.34033333333333,
-    "hi": 103.34033333333333,
-    "role": "support",
-    "name": "MID-RANGE SUPPORT",
-    "members": [
-     {
-      "id": "P1|D:2026-11-13|camarilla|S2",
-      "pillar": "P1",
-      "kind": "pivot",
-      "price": 103.34033333333333,
-      "label": "D:2026-11-13 camarilla S2",
-      "total": 4,
-      "why": [
-       "technical 2 (4 technical within 0.03)",
-       "regime 2 (momentum)"
-      ]
-     }
-    ],
-    "score": 4,
-    "degree": "LIGHT",
-    "dims": {
-     "technical": 2,
-     "options": 0,
-     "analyst": 0,
-     "structural": 0,
-     "psychological": 0,
-     "regime": 2
-    },
-    "bonus": 0,
-    "modifiers": [],
-    "poiTier": null,
-    "zoneType": "One-Touch",
-    "zfpBase": 55,
-    "zfpMods": [],
-    "zfp": 55,
-    "breakoutRisk": true,
-    "measuredMove": 103.337,
-    "reactionsPreCutoff": 0,
-    "reactionState": "Virgin",
-    "intra": [],
-    "optionDriver": null,
-    "highDensity": true,
-    "tight": true,
-    "postConsolidation": false,
-    "clusterQualified": false,
-    "zfpRules": {
-     "springReleaseAt": null,
-     "springRelease": 25,
-     "cascade": 25,
-     "cascadeAfter": null
-    }
-   },
-   {
-    "id": "Z11",
     "origin": 1794780000000,
     "lo": 103.25485,
     "hi": 103.32480000000001,
@@ -1469,7 +1426,7 @@
     }
    },
    {
-    "id": "Z12",
+    "id": "Z11",
     "origin": 1794520800000,
     "lo": 103.1169,
     "hi": 103.25,
@@ -1682,7 +1639,7 @@
     }
    },
    {
-    "id": "Z13",
+    "id": "Z12",
     "origin": 1794780000000,
     "lo": 103.06582666666668,
     "hi": 103.09315000000001,
@@ -1761,7 +1718,7 @@
     }
    },
    {
-    "id": "Z14",
+    "id": "Z13",
     "origin": 1791928800000,
     "lo": 102.909,
     "hi": 103.05386666666666,
@@ -2086,7 +2043,7 @@
     }
    },
    {
-    "id": "Z15",
+    "id": "Z14",
     "origin": 1794477600000,
     "lo": 102.83970000000001,
     "hi": 102.90387133333333,
@@ -2214,11 +2171,11 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z14"
+     "cascadeAfter": "Z13"
     }
    },
    {
-    "id": "Z16",
+    "id": "Z15",
     "origin": 1794470400000,
     "lo": 102.79979533333334,
     "hi": 102.801,
@@ -2309,8 +2266,8 @@
     }
    },
    {
-    "id": "Z17",
-    "origin": 1793610000000,
+    "id": "Z16",
+    "origin": 1793577600000,
     "lo": 102.65632466666665,
     "hi": 102.78533333333336,
     "role": "support",
@@ -2573,11 +2530,11 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z15"
+     "cascadeAfter": "Z14"
     }
    },
    {
-    "id": "Z18",
+    "id": "Z17",
     "origin": 1794780000000,
     "lo": 102.58457933333332,
     "hi": 102.63133333333333,
@@ -2712,7 +2669,7 @@
     }
    },
    {
-    "id": "Z19",
+    "id": "Z18",
     "origin": 1791151200000,
     "lo": 102.42266666666667,
     "hi": 102.535,
@@ -3004,7 +2961,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z17"
+     "cascadeAfter": "Z16"
     },
     "core": {
      "lo": 102.42266666666667,
@@ -3016,8 +2973,8 @@
     }
    },
    {
-    "id": "Z20",
-    "origin": 1793610000000,
+    "id": "Z19",
+    "origin": 1793577600000,
     "lo": 102.310942,
     "hi": 102.41099999999999,
     "role": "support",
@@ -3214,7 +3171,7 @@
     }
    },
    {
-    "id": "Z21",
+    "id": "Z20",
     "origin": 1794348000000,
     "lo": 102.16040833333334,
     "hi": 102.30359166666666,
@@ -3462,7 +3419,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z19"
+     "cascadeAfter": "Z18"
     },
     "core": {
      "lo": 102.16040833333334,
@@ -3474,8 +3431,8 @@
     }
    },
    {
-    "id": "Z22",
-    "origin": 1793610000000,
+    "id": "Z21",
+    "origin": 1793577600000,
     "lo": 102.08881666666667,
     "hi": 102.155475,
     "role": "support",
@@ -3660,8 +3617,8 @@
     }
    },
    {
-    "id": "Z23",
-    "origin": 1793610000000,
+    "id": "Z22",
+    "origin": 1793577600000,
     "lo": 101.9567,
     "hi": 102.07200000000003,
     "role": "support",
@@ -3841,8 +3798,8 @@
     "zfp": 36.1,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 0,
-    "reactionState": "Virgin",
+    "reactionsPreCutoff": 1,
+    "reactionState": "Active",
     "intra": [
      {
       "price": 102.0007446,
@@ -3869,12 +3826,12 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z21"
+     "cascadeAfter": "Z20"
     }
    },
    {
-    "id": "Z24",
-    "origin": 1793610000000,
+    "id": "Z23",
+    "origin": 1793577600000,
     "lo": 101.86723333333333,
     "hi": 101.93633333333334,
     "role": "support",
@@ -4040,7 +3997,7 @@
     }
    },
    {
-    "id": "Z25",
+    "id": "Z24",
     "origin": 1794780000000,
     "lo": 101.810525,
     "hi": 101.8123333333333,
@@ -4126,7 +4083,7 @@
     }
    },
    {
-    "id": "Z26",
+    "id": "Z25",
     "origin": 1794261600000,
     "lo": 101.66666666666667,
     "hi": 101.80911666666667,
@@ -4431,11 +4388,11 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z23"
+     "cascadeAfter": "Z22"
     }
    },
    {
-    "id": "Z27",
+    "id": "Z26",
     "origin": 1793923200000,
     "lo": 101.57446933333334,
     "hi": 101.65350833333333,
@@ -4668,11 +4625,11 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z26"
+     "cascadeAfter": "Z25"
     }
    },
    {
-    "id": "Z28",
+    "id": "Z27",
     "origin": 1792620000000,
     "lo": 101.431062,
     "hi": 101.56117466666666,
@@ -4976,7 +4933,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z27"
+     "cascadeAfter": "Z26"
     },
     "core": {
      "lo": 101.431062,
@@ -4988,7 +4945,7 @@
     }
    },
    {
-    "id": "Z29",
+    "id": "Z28",
     "origin": 1790200800000,
     "lo": 101.36718800000001,
     "hi": 101.41408733333333,
@@ -5119,7 +5076,7 @@
     }
    },
    {
-    "id": "Z30",
+    "id": "Z29",
     "origin": 1790121600000,
     "lo": 101.19966666666667,
     "hi": 101.307,
@@ -5324,7 +5281,7 @@
     }
    },
    {
-    "id": "Z31",
+    "id": "Z30",
     "origin": 1790348400000,
     "lo": 101.099,
     "hi": 101.13393799999999,
@@ -5461,7 +5418,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z28"
+     "cascadeAfter": "Z27"
     },
     "core": {
      "lo": 101.272,
@@ -5473,7 +5430,7 @@
     }
    },
    {
-    "id": "Z32",
+    "id": "Z31",
     "origin": 1790766000000,
     "lo": 100.94504733333333,
     "hi": 101.06400000000001,
@@ -5677,11 +5634,11 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z31"
+     "cascadeAfter": "Z30"
     }
    },
    {
-    "id": "Z33",
+    "id": "Z32",
     "origin": 1790348400000,
     "lo": 100.80400000000003,
     "hi": 100.89533333333334,
@@ -5825,8 +5782,8 @@
     }
    },
    {
-    "id": "Z34",
-    "origin": 1793610000000,
+    "id": "Z33",
+    "origin": 1793577600000,
     "lo": 100.73099999999998,
     "hi": 100.75,
     "role": "support",
@@ -5894,7 +5851,7 @@
     }
    },
    {
-    "id": "Z35",
+    "id": "Z34",
     "origin": 1794780000000,
     "lo": 100.65299999999999,
     "hi": 100.66717466666667,
@@ -5959,7 +5916,7 @@
     }
    },
    {
-    "id": "Z36",
+    "id": "Z35",
     "origin": 1790121600000,
     "lo": 100.47633333333334,
     "hi": 100.56066666666665,
@@ -6052,7 +6009,7 @@
     }
    },
    {
-    "id": "Z37",
+    "id": "Z36",
     "origin": 1789516800000,
     "lo": 100.32566666666668,
     "hi": 100.378,
@@ -6143,8 +6100,8 @@
     }
    },
    {
-    "id": "Z38",
-    "origin": 1793610000000,
+    "id": "Z37",
+    "origin": 1793577600000,
     "lo": 100.15913333333334,
     "hi": 100.25,
     "role": "support",
@@ -6249,8 +6206,8 @@
     }
    },
    {
-    "id": "Z39",
-    "origin": 1793610000000,
+    "id": "Z38",
+    "origin": 1793577600000,
     "lo": 99.949515,
     "hi": 100.00133333333335,
     "role": "support",
@@ -6358,7 +6315,7 @@
     }
    },
    {
-    "id": "Z40",
+    "id": "Z39",
     "origin": 1788300000000,
     "lo": 99.863,
     "hi": 99.88599999999997,
@@ -6440,7 +6397,7 @@
     }
    },
    {
-    "id": "Z41",
+    "id": "Z40",
     "origin": 1787868000000,
     "lo": 99.726,
     "hi": 99.75,
@@ -6522,7 +6479,7 @@
     }
    },
    {
-    "id": "Z42",
+    "id": "Z41",
     "origin": 1794780000000,
     "lo": 99.62343333333334,
     "hi": 99.633864,
@@ -6589,7 +6546,7 @@
     }
    },
    {
-    "id": "Z43",
+    "id": "Z42",
     "origin": 1789516800000,
     "lo": 99.44486666666667,
     "hi": 99.537,
@@ -6669,7 +6626,7 @@
     }
    },
    {
-    "id": "Z44",
+    "id": "Z43",
     "origin": 1788998400000,
     "lo": 99.199,
     "hi": 99.2663,
@@ -6750,7 +6707,7 @@
     }
    },
    {
-    "id": "Z45",
+    "id": "Z44",
     "origin": 1794780000000,
     "lo": 99.17413599999999,
     "hi": 99.17413599999999,
@@ -6805,8 +6762,8 @@
     }
    },
    {
-    "id": "Z46",
-    "origin": 1793610000000,
+    "id": "Z45",
+    "origin": 1793577600000,
     "lo": 99.094,
     "hi": 99.116,
     "role": "support",
@@ -6872,7 +6829,7 @@
     }
    },
    {
-    "id": "Z47",
+    "id": "Z46",
     "origin": 1789344000000,
     "lo": 99,
     "hi": 99.073,
@@ -6940,7 +6897,7 @@
     }
    },
    {
-    "id": "Z48",
+    "id": "Z47",
     "origin": 1788386400000,
     "lo": 98.831,
     "hi": 98.831,
@@ -6994,7 +6951,7 @@
     }
    },
    {
-    "id": "Z49",
+    "id": "Z48",
     "origin": 1788998400000,
     "lo": 98.706,
     "hi": 98.75,
@@ -7075,7 +7032,7 @@
     }
    },
    {
-    "id": "Z50",
+    "id": "Z49",
     "origin": 1787176800000,
     "lo": 98.557,
     "hi": 98.599,
@@ -7178,7 +7135,7 @@
     }
    },
    {
-    "id": "Z51",
+    "id": "Z50",
     "origin": 1794780000000,
     "lo": 98.42999999999999,
     "hi": 98.42999999999999,
@@ -7232,7 +7189,7 @@
     }
    },
    {
-    "id": "Z52",
+    "id": "Z51",
     "origin": 1794780000000,
     "lo": 97.16799999999999,
     "hi": 97.16799999999999,
@@ -7339,35 +7296,35 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|1H|BUY_SIDE|LONG_WICK|1794592800000|103.31700",
+    "id": "ULMV|1H|BUY_SIDE|LONG_WICK|1794585600000|103.32000",
     "tf": "1H",
     "side": "BUY_SIDE",
     "shape": "LONG_WICK",
-    "frontEdge": 103.383,
-    "backEdge": 103.317,
-    "reactionExtreme": 103.317,
-    "defendedEdge": 103.383,
-    "lo": 103.317,
-    "hi": 103.383,
-    "originTime": 1794592800000,
-    "pipWidth": 6.6,
-    "touches": 3,
+    "frontEdge": 103.365,
+    "backEdge": 103.32,
+    "reactionExtreme": 103.32,
+    "defendedEdge": 103.365,
+    "lo": 103.32,
+    "hi": 103.365,
+    "originTime": 1794585600000,
+    "pipWidth": 4.5,
+    "touches": 1,
     "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|1794801600000|103.44400",
+    "id": "ULMV|1H|BUY_SIDE|LONG_WICK|1794603600000|103.36500",
     "tf": "1H",
-    "side": "SELL_SIDE",
-    "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 103.444,
-    "backEdge": 103.483,
-    "reactionExtreme": 103.483,
-    "defendedEdge": 103.444,
-    "lo": 103.444,
-    "hi": 103.483,
-    "originTime": 1794801600000,
-    "pipWidth": 3.9,
+    "side": "BUY_SIDE",
+    "shape": "LONG_WICK",
+    "frontEdge": 103.41,
+    "backEdge": 103.365,
+    "reactionExtreme": 103.365,
+    "defendedEdge": 103.41,
+    "lo": 103.365,
+    "hi": 103.41,
+    "originTime": 1794603600000,
+    "pipWidth": 4.5,
     "touches": 1,
     "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
@@ -7492,19 +7449,19 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|15m|BUY_SIDE|LONG_WICK|1793905200000|101.48000",
-    "tf": "15m",
+    "id": "ULMV|30m|BUY_SIDE|LONG_WICK|1794603600000|103.36500",
+    "tf": "30m",
     "side": "BUY_SIDE",
     "shape": "LONG_WICK",
-    "frontEdge": 101.513,
-    "backEdge": 101.48,
-    "reactionExtreme": 101.48,
-    "defendedEdge": 101.513,
-    "lo": 101.48,
-    "hi": 101.513,
-    "originTime": 1793905200000,
-    "pipWidth": 3.3,
-    "touches": 2,
+    "frontEdge": 103.407,
+    "backEdge": 103.365,
+    "reactionExtreme": 103.365,
+    "defendedEdge": 103.407,
+    "lo": 103.365,
+    "hi": 103.407,
+    "originTime": 1794603600000,
+    "pipWidth": 4.2,
+    "touches": 1,
     "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
@@ -7626,6 +7583,23 @@
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
+   },
+   {
+    "id": "ULMV|15m|BUY_SIDE|LONG_WICK|1794604500000|103.37200",
+    "tf": "15m",
+    "side": "BUY_SIDE",
+    "shape": "LONG_WICK",
+    "frontEdge": 103.407,
+    "backEdge": 103.372,
+    "reactionExtreme": 103.372,
+    "defendedEdge": 103.407,
+    "lo": 103.372,
+    "hi": 103.407,
+    "originTime": 1794604500000,
+    "pipWidth": 3.5,
+    "touches": 2,
+    "mitigated": true,
+    "renderStyle": "SOLID_GREEN_RECTANGLE"
    }
   ],
   "synthesis": {
@@ -7635,7 +7609,7 @@
    "drawn": 6,
    "zones": [
     {
-     "id": "Z28",
+     "id": "Z27",
      "rank": 1,
      "drawn": true,
      "lo": 101.431062,
@@ -7644,10 +7618,10 @@
      "degree": "HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 4,
-     "distance": 1.8018253333333405
+     "distance": 1.840825333333342
     },
     {
-     "id": "Z19",
+     "id": "Z18",
      "rank": 2,
      "drawn": true,
      "lo": 102.42266666666667,
@@ -7656,10 +7630,10 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 4,
-     "distance": 0.828000000000003
+     "distance": 0.8670000000000044
     },
     {
-     "id": "Z14",
+     "id": "Z13",
      "rank": 3,
      "drawn": true,
      "lo": 102.909,
@@ -7668,10 +7642,10 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 3,
-     "distance": 0.30913333333333526
+     "distance": 0.34813333333333674
     },
     {
-     "id": "Z21",
+     "id": "Z20",
      "rank": 4,
      "drawn": true,
      "lo": 102.16040833333334,
@@ -7680,10 +7654,10 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 3,
-     "distance": 1.0594083333333373
+     "distance": 1.0984083333333388
     },
     {
-     "id": "Z17",
+     "id": "Z16",
      "rank": 5,
      "drawn": true,
      "lo": 102.65632466666665,
@@ -7692,10 +7666,10 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 0.5776666666666443
+     "distance": 0.6166666666666458
     },
     {
-     "id": "Z15",
+     "id": "Z14",
      "rank": 6,
      "drawn": true,
      "lo": 102.83970000000001,
@@ -7704,10 +7678,10 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 2,
-     "distance": 0.45912866666667185
+     "distance": 0.4981286666666733
     },
     {
-     "id": "Z23",
+     "id": "Z22",
      "rank": 7,
      "drawn": false,
      "lo": 101.9567,
@@ -7716,10 +7690,10 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 2,
-     "distance": 1.2909999999999684
+     "distance": 1.3299999999999699
     },
     {
-     "id": "Z26",
+     "id": "Z25",
      "rank": 8,
      "drawn": false,
      "lo": 101.66666666666667,
@@ -7728,10 +7702,10 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 1.5538833333333315
+     "distance": 1.592883333333333
     },
     {
-     "id": "Z27",
+     "id": "Z26",
      "rank": 9,
      "drawn": false,
      "lo": 101.57446933333334,
@@ -7740,12 +7714,12 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 1.7094916666666649
+     "distance": 1.7484916666666663
     }
    ]
   },
-  "e2_sha256": "d7db94443f1160f8258330881eb2b24cfc051a716d3057c3eaaf53d7b440b433",
-  "e3_sha256": "fad3042e227aa0c7864dd0023f0160ef9557fca3d195bf45a77cf9478cdbf943",
+  "e2_sha256": "80b54467280df72c48df5f5472cb63e5a41828bf6ae26d6d2b4eadac9f1351c4",
+  "e3_sha256": "6527ecd0d052ad7b2af1cea12bc3357b0a8d91bf6c4fc0d53b114972303b4b4f",
   "gap_fills": [
    {
     "price": 101.41408733333333,
@@ -7779,7 +7753,7 @@
     ]
    }
   ],
-  "reverify": "Zone Synthesis Re-verification: 52 zones verified | 0 zones corrected | 52 zones unchanged",
+  "reverify": "Zone Synthesis Re-verification: 51 zones verified | 0 zones corrected | 51 zones unchanged",
   "missing_data": [
    {
     "protocol": "ARCHIVE_ABSENT_P3_P4",
@@ -7798,17 +7772,17 @@
    }
   ],
   "audit": [
-   "Zone Synthesis Re-verification: 52 zones verified | 0 zones corrected | 52 zones unchanged",
-   "zones 52: EXTREME 0, HEAVY 1, MODERATE-HEAVY 5, MODERATE 5, LIGHT 31, MINIMAL 10"
+   "Zone Synthesis Re-verification: 51 zones verified | 0 zones corrected | 51 zones unchanged",
+   "zones 51: EXTREME 0, HEAVY 1, MODERATE-HEAVY 5, MODERATE 5, LIGHT 30, MINIMAL 10"
   ],
   "render_policy": {
    "synthesis": "MODERATE and above",
    "full_output": "all zones (card)",
    "band": {
-    "lo": 101.41499999999999,
-    "hi": 105.311
+    "lo": 101.454,
+    "hi": 105.35000000000001
    },
-   "basis": "spot 103.363 +/- max(prior-week range 1.948, mean 4-week range 1.197) = +/-1.948"
+   "basis": "spot 103.402 +/- max(prior-week range 1.948, mean 4-week range 1.197) = +/-1.948"
   }
  }
 }

@@ -1,10 +1,10 @@
 {
   "schema": "pv-dxy-compass/1",
   "week_monday": "2026-11-16",
-  "cutoff_utc": "2026-11-16T09:00:00.000Z",
-  "dxy_e1_sha": "sha256:280c7d68b20a876222089f56cdb11e6cf6a599459223128d36038a0f868370ad",
-  "dxy_e2_sha": "sha256:d7db94443f1160f8258330881eb2b24cfc051a716d3057c3eaaf53d7b440b433",
-  "generated_at_ms": 1795735105248,
+  "cutoff_utc": "2026-11-16T00:00:00.000Z",
+  "dxy_e1_sha": "sha256:08d21d6fc349b1b450c52f57d0e919a6ac2ad5a77a4cf583181075968ede6d4c",
+  "dxy_e2_sha": "sha256:80b54467280df72c48df5f5472cb63e5a41828bf6ae26d6d2b4eadac9f1351c4",
+  "generated_at_ms": 1795764952195,
   "macro_bias": "up",
   "regime_state": "momentum",
   "energy_recovery_lock": true,
@@ -77,20 +77,20 @@
   },
   "hard_walls": [
     {
-      "id": "Z26",
+      "id": "Z25",
       "role": "support",
       "degree": "MODERATE",
       "zfp": 5,
       "direction_from_spot": "BELOW",
-      "distance_pips": 155.4
+      "distance_pips": 159.3
     },
     {
-      "id": "Z28",
+      "id": "Z27",
       "role": "support",
       "degree": "HEAVY",
       "zfp": 60,
       "direction_from_spot": "BELOW",
-      "distance_pips": 180.2
+      "distance_pips": 184.1
     }
   ],
   "nearest_macro_wall_distance_pips": null,

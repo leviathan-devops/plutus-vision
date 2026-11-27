@@ -1,22 +1,22 @@
 {
- "sha256": "cb35e286ef58779b161f8d02b8ba5639562c898c3c1a9da386090d859bb4929b",
+ "sha256": "25ce0a3711924408b6368318c1cde09e9d27f8503d14e2ef7a3daa22b1eb8397",
  "card": {
   "schema_version": "pv-e1-card/2",
   "asset": "GBPUSD",
   "week_monday": "2026-07-06",
   "window": {
    "open": "2026-07-05T22:00:00.000Z",
-   "cutoff": "2026-07-06T08:00:00.000Z",
+   "cutoff": "2026-07-06T00:00:00.000Z",
    "end": "2026-07-10T21:00:00.000Z",
    "render_from": "2026-06-29T00:00:00.000Z",
    "render_to": "2026-07-10T21:00:00.000Z"
   },
-  "spot_at_cutoff": 1.33487,
+  "spot_at_cutoff": 1.33522,
   "regime": {
    "state": "consolidation",
    "direction": "up",
    "ema200Cross": false,
-   "basis": "spot 1.33487 vs prior week [1.31908, 1.33846], 5-session change 0.009 vs half-range 0.010"
+   "basis": "spot 1.33522 vs prior week [1.31908, 1.33846], 5-session change 0.009 vs half-range 0.010"
   },
   "unit": 0.01,
   "pip": 0.0001,
@@ -201,7 +201,7 @@
     "audit": [
      "P5 Step 0: D1 sessions 154 (180d) | qualified swings 27 (legacy 13, 180d extension ON) | minor swings 12",
      "P5 Step 0d: order blocks 16 (high-conviction 8)",
-     "P5 Step 0f/0g: 4H zones 97 (live 3) | 1H zones 186 (live 6)"
+     "P5 Step 0f/0g: 4H zones 97 (live 3) | 1H zones 186 (live 7)"
     ],
     "sd": [
      {
@@ -212,7 +212,7 @@
       "t": 1781686800000,
       "date": "2026-06-17T09:00",
       "move": 0.02593000000000001,
-      "moveDays": 17,
+      "moveDays": 16,
       "type": "BoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -227,7 +227,7 @@
       "t": 1782435600000,
       "date": "2026-06-26T01:00",
       "move": 0.018299999999999983,
-      "moveDays": 9,
+      "moveDays": 8,
       "type": "BoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -242,12 +242,27 @@
       "t": 1782954000000,
       "date": "2026-07-02T01:00",
       "move": 0.008979999999999988,
-      "moveDays": 4,
+      "moveDays": 3,
       "type": "MoM",
       "mitigations": 0,
       "mitigationTimes": [],
       "brokenAt": null,
       "postConsolidation": false
+     },
+     {
+      "tf": "1H",
+      "side": "supply",
+      "lo": 1.3450199999999999,
+      "hi": 1.34599,
+      "t": 1781499600000,
+      "date": "2026-06-15T05:00",
+      "move": 0.030999999999999917,
+      "moveDays": 19,
+      "type": "BoM",
+      "mitigations": 0,
+      "mitigationTimes": [],
+      "brokenAt": null,
+      "postConsolidation": true
      },
      {
       "tf": "1H",
@@ -855,7 +870,7 @@
     "state": "consolidation",
     "direction": "up",
     "ema200Cross": false,
-    "basis": "spot 1.33487 vs prior week [1.31908, 1.33846], 5-session change 0.009 vs half-range 0.010"
+    "basis": "spot 1.33522 vs prior week [1.31908, 1.33846], 5-session change 0.009 vs half-range 0.010"
    }
   },
   "zones": [
@@ -2428,7 +2443,7 @@
    },
    {
     "id": "Z18",
-    "origin": 1782115200000,
+    "origin": 1782086400000,
     "lo": 1.3542900000000002,
     "hi": 1.35572,
     "role": "resistance",
@@ -3231,7 +3246,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z28"
+     "cascadeAfter": "Z27"
     }
    },
    {
@@ -3731,8 +3746,8 @@
       ]
      }
     ],
-    "score": 5,
-    "degree": "LIGHT",
+    "score": 6,
+    "degree": "MODERATE",
     "dims": {
      "technical": 0,
      "options": 0,
@@ -3742,27 +3757,54 @@
      "regime": 2
     },
     "bonus": 2,
-    "modifiers": [],
+    "modifiers": [
+     "POST-CONSOLIDATION ZONE +1"
+    ],
     "poiTier": null,
     "zoneType": "Soft Wall",
     "zfpBase": 38,
-    "zfpMods": [],
-    "zfp": 38,
+    "zfpMods": [
+     {
+      "signal": "Unmitigated BoM, virgin: guaranteed reaction (:1150) -> B.1 floor 5%",
+      "value": -33
+     }
+    ],
+    "zfp": 5,
     "breakoutRisk": false,
     "measuredMove": null,
     "reactionsPreCutoff": 0,
     "reactionState": "Virgin",
-    "intra": [],
+    "intra": [
+     {
+      "price": 1.34643979052,
+      "source": "zone fib 0.382",
+      "type": "Intra-Zone Precision Floor"
+     },
+     {
+      "price": 1.34666206948,
+      "source": "zone fib 0.618",
+      "type": "Intra-Zone Precision Ceiling"
+     }
+    ],
     "optionDriver": null,
     "highDensity": true,
     "tight": true,
-    "postConsolidation": false,
+    "postConsolidation": true,
     "clusterQualified": true,
+    "bom": {
+     "tf": "1H",
+     "type": "BoM",
+     "side": "supply",
+     "lo": 1.3450199999999999,
+     "hi": 1.34599,
+     "date": "2026-06-15T05:00",
+     "mitigations": 0
+    },
     "zfpRules": {
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": null
+     "cascadeAfter": "Z28"
     }
    },
    {
@@ -3779,6 +3821,19 @@
       "kind": "pivot",
       "price": 1.3459934166666667,
       "label": "H:2026-04-13 camarilla S1",
+      "total": 6,
+      "why": [
+       "technical 1 (0 technical within 0.0003)",
+       "structural 1",
+       "regime 2 (consolidation, in path)"
+      ]
+     },
+     {
+      "id": "P5|sd|1H|supply|2026-06-15T05:00|hi",
+      "pillar": "P5",
+      "kind": "sd-1h",
+      "price": 1.34599,
+      "label": "1H BoM supply 0X 2026-06-15T05:00",
       "total": 6,
       "why": [
        "technical 1 (0 technical within 0.0003)",
@@ -3907,6 +3962,20 @@
       ]
      },
      {
+      "id": "P5|sd|1H|supply|2026-06-15T05:00|lo",
+      "pillar": "P5",
+      "kind": "sd-1h",
+      "price": 1.3450199999999999,
+      "label": "1H BoM supply 0X 2026-06-15T05:00",
+      "total": 7,
+      "why": [
+       "technical 2 (2 technical within 0.0003)",
+       "structural 1",
+       "psychological 2 (1.3450)",
+       "regime 2 (consolidation, in path)"
+      ]
+     },
+     {
       "id": "P6|round|1.3450",
       "pillar": "P6",
       "kind": "round",
@@ -3966,18 +4035,18 @@
     "poiTier": 2,
     "zoneType": "Soft Wall",
     "zfpBase": 31.8,
-    "zfpMods": [
-     {
-      "signal": "Unmitigated BoM, virgin: guaranteed reaction (:1150) -> B.1 floor 5%",
-      "value": -26.8
-     }
-    ],
-    "zfp": 5,
+    "zfpMods": [],
+    "zfp": 31.8,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 0,
-    "reactionState": "Virgin",
+    "reactionsPreCutoff": 1,
+    "reactionState": "Active",
     "intra": [
+     {
+      "price": 1.345505,
+      "source": "1H zone 2026-06-15T05:00",
+      "type": "Intra-Zone Precision Ceiling"
+     },
      {
       "price": 1.3451655541666667,
       "source": "zone fib 0.382",
@@ -4003,9 +4072,9 @@
      "tf": "1H",
      "type": "BoM",
      "side": "supply",
-     "lo": 1.34186,
-     "hi": 1.34432,
-     "date": "2026-06-16T15:00",
+     "lo": 1.3450199999999999,
+     "hi": 1.34599,
+     "date": "2026-06-15T05:00",
      "mitigations": 0
     },
     "zfpRules": {
@@ -4293,7 +4362,7 @@
     "zfp": 38,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 3,
+    "reactionsPreCutoff": 4,
     "reactionState": "Depleted",
     "intra": [],
     "optionDriver": null,
@@ -5185,7 +5254,7 @@
    },
    {
     "id": "Z35",
-    "origin": 1782115200000,
+    "origin": 1782086400000,
     "lo": 1.3387433333333334,
     "hi": 1.33889425,
     "role": "resistance",
@@ -5880,8 +5949,8 @@
     "zfp": 55,
     "breakoutRisk": true,
     "measuredMove": 1.3362513233333333,
-    "reactionsPreCutoff": 1,
-    "reactionState": "Active",
+    "reactionsPreCutoff": 0,
+    "reactionState": "Virgin",
     "intra": [],
     "optionDriver": null,
     "highDensity": true,
@@ -5982,7 +6051,7 @@
        "technical 1 (1 technical within 0.0003)",
        "structural 1",
        "psychological 2 (1.3350)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -5997,7 +6066,7 @@
        "technical 2 (2 technical within 0.0003)",
        "structural 1",
        "psychological 2 (1.3350)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -6011,7 +6080,7 @@
        "technical 2 (2 technical within 0.0003)",
        "structural 1",
        "psychological 2 (1.3350)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -6025,7 +6094,7 @@
        "technical 2 (4 technical within 0.0003)",
        "structural 1",
        "psychological 2 (1.3350)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -6039,7 +6108,7 @@
        "technical 2 (3 technical within 0.0003)",
        "structural 1",
        "psychological 2 (1.3350)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -6309,7 +6378,7 @@
    },
    {
     "id": "Z40",
-    "origin": 1782115200000,
+    "origin": 1782086400000,
     "lo": 1.3334938333333333,
     "hi": 1.3339219166666665,
     "role": "support",
@@ -6431,8 +6500,8 @@
     "zfp": 38,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 3,
-    "reactionState": "Depleted",
+    "reactionsPreCutoff": 2,
+    "reactionState": "Active",
     "intra": [],
     "optionDriver": null,
     "highDensity": true,
@@ -11465,20 +11534,20 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317600000|1.33301",
+    "id": "ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026000000|1.33340",
     "tf": "1H",
     "side": "BUY_SIDE",
     "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 1.33342,
-    "backEdge": 1.33301,
-    "reactionExtreme": 1.33301,
-    "defendedEdge": 1.33342,
-    "lo": 1.33301,
-    "hi": 1.33342,
-    "originTime": 1783317600000,
-    "pipWidth": 4.1,
-    "touches": 0,
-    "mitigated": false,
+    "frontEdge": 1.33453,
+    "backEdge": 1.3334,
+    "reactionExtreme": 1.3334,
+    "defendedEdge": 1.33453,
+    "lo": 1.3334,
+    "hi": 1.33453,
+    "originTime": 1783026000000,
+    "pipWidth": 11.3,
+    "touches": 1,
+    "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
@@ -11618,37 +11687,37 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286",
+    "id": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1783026000000|1.33340",
     "tf": "30m",
     "side": "BUY_SIDE",
     "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 1.33342,
-    "backEdge": 1.33286,
-    "reactionExtreme": 1.33286,
-    "defendedEdge": 1.33342,
-    "lo": 1.33286,
-    "hi": 1.33342,
-    "originTime": 1783321200000,
-    "pipWidth": 5.6,
-    "touches": 0,
-    "mitigated": false,
+    "frontEdge": 1.33391,
+    "backEdge": 1.3334,
+    "reactionExtreme": 1.3334,
+    "defendedEdge": 1.33391,
+    "lo": 1.3334,
+    "hi": 1.33391,
+    "originTime": 1783026000000,
+    "pipWidth": 5.1,
+    "touches": 2,
+    "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530",
+    "id": "ULMV|30m|SELL_SIDE|LONG_WICK|1783074600000|1.33556",
     "tf": "30m",
     "side": "SELL_SIDE",
-    "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 1.3353,
-    "backEdge": 1.33566,
-    "reactionExtreme": 1.33566,
-    "defendedEdge": 1.3353,
-    "lo": 1.3353,
-    "hi": 1.33566,
-    "originTime": 1783296000000,
-    "pipWidth": 3.6,
-    "touches": 0,
-    "mitigated": false,
+    "shape": "LONG_WICK",
+    "frontEdge": 1.33556,
+    "backEdge": 1.33608,
+    "reactionExtreme": 1.33608,
+    "defendedEdge": 1.33556,
+    "lo": 1.33556,
+    "hi": 1.33608,
+    "originTime": 1783074600000,
+    "pipWidth": 5.2,
+    "touches": 2,
+    "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
@@ -11732,6 +11801,23 @@
     "hi": 1.34445,
     "originTime": 1781533800000,
     "pipWidth": 4.2,
+    "touches": 1,
+    "mitigated": true,
+    "renderStyle": "SOLID_GREEN_RECTANGLE"
+   },
+   {
+    "id": "ULMV|15m|BUY_SIDE|LONG_WICK|1782689400000|1.31919",
+    "tf": "15m",
+    "side": "BUY_SIDE",
+    "shape": "LONG_WICK",
+    "frontEdge": 1.31949,
+    "backEdge": 1.31919,
+    "reactionExtreme": 1.31919,
+    "defendedEdge": 1.31949,
+    "lo": 1.31919,
+    "hi": 1.31949,
+    "originTime": 1782689400000,
+    "pipWidth": 3,
     "touches": 1,
     "mitigated": true,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
@@ -11856,40 +11942,6 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286",
-    "tf": "15m",
-    "side": "BUY_SIDE",
-    "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 1.33342,
-    "backEdge": 1.33286,
-    "reactionExtreme": 1.33286,
-    "defendedEdge": 1.33342,
-    "lo": 1.33286,
-    "hi": 1.33342,
-    "originTime": 1783321200000,
-    "pipWidth": 5.6,
-    "touches": 0,
-    "mitigated": false,
-    "renderStyle": "SOLID_GREEN_RECTANGLE"
-   },
-   {
-    "id": "ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1783296900000|1.33530",
-    "tf": "15m",
-    "side": "SELL_SIDE",
-    "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 1.3353,
-    "backEdge": 1.33566,
-    "reactionExtreme": 1.33566,
-    "defendedEdge": 1.3353,
-    "lo": 1.3353,
-    "hi": 1.33566,
-    "originTime": 1783296900000,
-    "pipWidth": 3.6,
-    "touches": 0,
-    "mitigated": false,
-    "renderStyle": "SOLID_GREEN_RECTANGLE"
-   },
-   {
     "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1783081800000|1.33579",
     "tf": "15m",
     "side": "SELL_SIDE",
@@ -11995,7 +12047,7 @@
   "synthesis": {
    "rule": "MODERATE+ zones inside the display band, ranked by score, then independent pillars, then distance from the spot at the cutoff; at most max_drawn are drawn; every other candidate stays in the card behind the inspect toggle",
    "max_drawn": 6,
-   "candidates": 20,
+   "candidates": 21,
    "drawn": 6,
    "zones": [
     {
@@ -12008,7 +12060,7 @@
      "degree": "EXTREME",
      "name": "KEY SUPPORT BAND",
      "pillars": 4,
-     "distance": 0.008856666666666735
+     "distance": 0.009206666666666807
     },
     {
      "id": "Z28",
@@ -12020,7 +12072,7 @@
      "degree": "HEAVY",
      "name": "RESISTANCE CEILING",
      "pillars": 3,
-     "distance": 0.009783833333333325
+     "distance": 0.009433833333333252
     },
     {
      "id": "Z34",
@@ -12032,7 +12084,7 @@
      "degree": "HEAVY",
      "name": "RESISTANCE CEILING",
      "pillars": 3,
-     "distance": 0.0045399999999999885
+     "distance": 0.004189999999999916
     },
     {
      "id": "Z33",
@@ -12044,7 +12096,7 @@
      "degree": "HEAVY",
      "name": "RESISTANCE CEILING",
      "pillars": 3,
-     "distance": 0.005438020000000154
+     "distance": 0.005088020000000082
     },
     {
      "id": "Z43",
@@ -12056,7 +12108,7 @@
      "degree": "HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 3,
-     "distance": 0.0039938066666667105
+     "distance": 0.004343806666666783
     },
     {
      "id": "Z39",
@@ -12080,7 +12132,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 4,
-     "distance": 0.005725440419344974
+     "distance": 0.006075440419345046
     },
     {
      "id": "Z41",
@@ -12092,7 +12144,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 3,
-     "distance": 0.0016300000000000203
+     "distance": 0.001980000000000093
     },
     {
      "id": "Z31",
@@ -12104,7 +12156,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "UPPER RESISTANCE",
      "pillars": 3,
-     "distance": 0.006953333333333367
+     "distance": 0.006603333333333294
     },
     {
      "id": "Z37",
@@ -12116,7 +12168,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "UPPER RESISTANCE",
      "pillars": 4,
-     "distance": 0.0013065000000000992
+     "distance": 0.0009565000000000268
     },
     {
      "id": "Z46",
@@ -12128,7 +12180,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 4,
-     "distance": 0.007760499999999837
+     "distance": 0.00811049999999991
     },
     {
      "id": "Z55",
@@ -12140,7 +12192,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 2,
-     "distance": 0.018345500000000126
+     "distance": 0.018695500000000198
     },
     {
      "id": "Z45",
@@ -12152,7 +12204,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 3,
-     "distance": 0.007249250000000096
+     "distance": 0.007599250000000168
     },
     {
      "id": "Z50",
@@ -12164,7 +12216,7 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 0.011541919999999983
+     "distance": 0.011891920000000056
     },
     {
      "id": "Z24",
@@ -12176,7 +12228,7 @@
      "degree": "MODERATE",
      "name": "UPPER RESISTANCE",
      "pillars": 3,
-     "distance": 0.014444750000000006
+     "distance": 0.014094749999999934
     },
     {
      "id": "Z23",
@@ -12188,7 +12240,7 @@
      "degree": "MODERATE",
      "name": "UPPER RESISTANCE",
      "pillars": 2,
-     "distance": 0.015979999999999883
+     "distance": 0.01562999999999981
     },
     {
      "id": "Z48",
@@ -12200,7 +12252,7 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 1,
-     "distance": 0.010486666666666977
+     "distance": 0.01083666666666705
     },
     {
      "id": "Z53",
@@ -12212,7 +12264,7 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 2,
-     "distance": 0.015549999999999953
+     "distance": 0.015900000000000025
     },
     {
      "id": "Z52",
@@ -12224,7 +12276,7 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 0.014306750000000035
+     "distance": 0.014656750000000107
     },
     {
      "id": "Z54",
@@ -12236,12 +12288,24 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 0.017279999999999962
+     "distance": 0.017630000000000035
+    },
+    {
+     "id": "Z27",
+     "rank": 21,
+     "drawn": false,
+     "lo": 1.34608,
+     "hi": 1.3470218600000001,
+     "score": 6,
+     "degree": "MODERATE",
+     "name": "UPPER RESISTANCE",
+     "pillars": 2,
+     "distance": 0.01085999999999987
     }
    ]
   },
-  "e2_sha256": "546d2b7663236e380195e0a6a23406ce891dab97d518e50d6745719c773d9dde",
-  "e3_sha256": "87e8dae8f0945ad7a070e38c5eedf916fa0d86d4985a0f3027fd85f7f4b7f35b",
+  "e2_sha256": "1f36179be77d3c745cb4f4353d7e92cc2fa2eb9891c7861fee86d9029d2fc15a",
+  "e3_sha256": "94e81493ad61f541512db3e29a46d4026a1abd03f2365d92f6dddaa9caab2009",
   "gap_fills": [
    {
     "price": 1.356563333333333,
@@ -12323,14 +12387,6 @@
      "round",
      "minor-swing"
     ]
-   },
-   {
-    "price": 1.3463649166666667,
-    "signals": [
-     "pivot",
-     "swing-high",
-     "lsz"
-    ]
    }
   ],
   "reverify": "Zone Synthesis Re-verification: 74 zones verified | 0 zones corrected | 74 zones unchanged",
@@ -12353,16 +12409,16 @@
   ],
   "audit": [
    "Zone Synthesis Re-verification: 74 zones verified | 0 zones corrected | 74 zones unchanged",
-   "zones 74: EXTREME 1, HEAVY 4, MODERATE-HEAVY 10, MODERATE 8, LIGHT 30, MINIMAL 21"
+   "zones 74: EXTREME 1, HEAVY 4, MODERATE-HEAVY 10, MODERATE 9, LIGHT 29, MINIMAL 21"
   ],
   "render_policy": {
    "synthesis": "MODERATE and above",
    "full_output": "all zones (card)",
    "band": {
-    "lo": 1.31549,
-    "hi": 1.35425
+    "lo": 1.3158400000000001,
+    "hi": 1.3546
    },
-   "basis": "spot 1.33487 +/- max(prior-week range 0.019, mean 4-week range 0.019) = +/-0.019"
+   "basis": "spot 1.33522 +/- max(prior-week range 0.019, mean 4-week range 0.019) = +/-0.019"
   }
  }
 }

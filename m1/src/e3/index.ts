@@ -152,33 +152,54 @@ function scoreSetup(s: Setup, spot: number, pip: number): number {
   return sc + Math.min(8, s.primaryRrr);
 }
 
-/** Institutional sweep-corridor gate, ranking, and cross-day 6-pip deduplication. */
+/** Institutional HTF-anchor & sweep-corridor gate, ranking, and cross-day 6-pip deduplication. */
 function filterAndRankSetups(
   labelled: Setup[],
   refusals: Refusal[],
   spot: number,
   pip: number,
   hasWeeklyHorizon: boolean,
+  sdEntries: readonly { side: 'demand' | 'supply'; timeframe: string; lo: number; hi: number; classification: string }[],
 ): Setup[] {
+  const h4Sd = sdEntries.filter(z => z.timeframe === '4H');
   const qualified: Setup[] = [];
   for (const s of labelled) {
     const slPips = Math.abs(s.entry - s.sl) / pip;
     const distSpot = Math.abs(s.entry - spot) / pip;
     const tpPips = Math.abs(s.tp - s.entry) / pip;
-    if (distSpot < 14) {
-      refusals.push({ setupId: s.setupId, reason: 'NARRATIVE_MISALIGNED', detail: `JUDAS_CORRIDOR_TOO_CLOSE: entry ${distSpot.toFixed(1)}p from cutoff spot (<14p Monday sweep zone)` });
-      continue;
-    }
-    if (hasWeeklyHorizon && distSpot > 50) {
-      refusals.push({ setupId: s.setupId, reason: 'NO_DAY_ASSIGNABLE', detail: `ENTRY_BEYOND_SWEEP_CORRIDOR: entry ${distSpot.toFixed(1)}p from cutoff spot (>50p weekly reach)` });
-      continue;
-    }
-    if (slPips < 10.0) {
+    if (hasWeeklyHorizon) {
+      // Matrix Vision HTF Anchor Law: every weekly E3 setup MUST anchor to a 4H/1H BoM Order Block directly,
+      // OR a UnifiedLMV liquidity shield nested inside/in-front of a parent 4H S/D Order Block (<= 12p).
+      // Rejects naked floating 15m/30m micro-wicks (23% WR) and < 7p Sunday-open Judas traps.
+      const isBomOb = s.entrySource === 'ORDER_BLOCK' && s.anchorZoneClassification === 'BoM';
+      const wantSide = s.direction === 'LONG' ? 'demand' : 'supply';
+      const has4hParent = h4Sd.some(
+        sd => sd.side === wantSide && s.entry >= sd.lo - 12 * pip && s.entry <= sd.hi + 12 * pip,
+      );
+      if (!isBomOb && !has4hParent) {
+        refusals.push({ setupId: s.setupId, reason: 'UNBACKED_ENTRY', detail: `UNBACKED_LTF_ZONE: ${s.setupId} (${s.entrySource} ${s.anchorZoneClassification}) lacks 4H/1H BoM OB or 4H parent S/D backing` });
+        continue;
+      }
+      if (distSpot < 7.0) {
+        refusals.push({ setupId: s.setupId, reason: 'NARRATIVE_MISALIGNED', detail: `JUDAS_CORRIDOR_TOO_CLOSE: entry ${distSpot.toFixed(1)}p from cutoff spot (<7p Sunday/Monday open trap)` });
+        continue;
+      }
+      const maxReach = has4hParent ? 46 : 42;
+      if (distSpot > maxReach) {
+        refusals.push({ setupId: s.setupId, reason: 'NO_DAY_ASSIGNABLE', detail: `ENTRY_BEYOND_SWEEP_CORRIDOR: entry ${distSpot.toFixed(1)}p from cutoff spot (>${maxReach}p weekly reach)` });
+        continue;
+      }
+      const minSl = has4hParent ? 8.0 : 10.0;
+      if (slPips < minSl) {
+        refusals.push({ setupId: s.setupId, reason: 'SL_ENVELOPE_EXCEEDED', detail: `SL_BELOW_NOISE_SHIELD: SL ${slPips.toFixed(1)}p under ${minSl}p institutional sweep floor` });
+        continue;
+      }
+      if (tpPips > 95) {
+        refusals.push({ setupId: s.setupId, reason: 'NO_OPPOSING_ZONE', detail: `TP_BEYOND_WEEKLY_ATR: TP ${tpPips.toFixed(1)}p exceeds 95p weekly expansion cap` });
+        continue;
+      }
+    } else if (slPips < 10.0) {
       refusals.push({ setupId: s.setupId, reason: 'SL_ENVELOPE_EXCEEDED', detail: `SL_BELOW_NOISE_SHIELD: SL ${slPips.toFixed(1)}p under 10.0p institutional sweep floor` });
-      continue;
-    }
-    if (hasWeeklyHorizon && tpPips > 85) {
-      refusals.push({ setupId: s.setupId, reason: 'NO_OPPOSING_ZONE', detail: `TP_BEYOND_WEEKLY_ATR: TP ${tpPips.toFixed(1)}p exceeds 85p weekly expansion cap` });
       continue;
     }
     qualified.push(s);
@@ -281,7 +302,8 @@ export function runE3(
   // Wave W2: Anchor every surviving setup directly to its real W0 E2 inflection timestamp (ZERO W+1 shift),
   // apply institutional sweep-corridor & weekly-ATR reachability gate + cross-day dedup, and tag conditional Ladders.
   anchorSetupsToE2(labelled, w0Waypoints, monMs, friCloseMs);
-  const ranked = filterAndRankSetups(labelled, refusals, card.spot_at_cutoff, card.pip, Boolean(plan.rolling_trajectory));
+  const sdEntries = map.entries.filter(z => z.source === 'ORDER_BLOCK');
+  const ranked = filterAndRankSetups(labelled, refusals, card.spot_at_cutoff, card.pip, Boolean(plan.rolling_trajectory), sdEntries);
   tagConditionalLadders(ranked, card.pip);
   labelled.length = 0;
   labelled.push(...ranked);

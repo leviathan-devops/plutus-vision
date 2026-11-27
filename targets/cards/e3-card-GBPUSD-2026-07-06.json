@@ -1,5 +1,5 @@
 {
- "sha256": "87e8dae8f0945ad7a070e38c5eedf916fa0d86d4985a0f3027fd85f7f4b7f35b",
+ "sha256": "94e81493ad61f541512db3e29a46d4026a1abd03f2365d92f6dddaa9caab2009",
  "card": {
   "schema": "pv-e3-card/1",
   "statement": "E2 designates, E3 obeys. Every setup is anchored to an E1 zone and an E2 shape day. Close all positions by the New York close on Friday. The trading-speed adjustment is shown on every moved setup.",
@@ -8,80 +8,80 @@
     {
      "dayIdx": 0,
      "day": "Monday",
-     "shape": "BS",
-     "direction": "down",
-     "keyZoneId": "Z39",
+     "shape": "RWL",
+     "direction": "up",
+     "keyZoneId": "Z37",
      "keyZoneType": "Soft Wall",
-     "supplyZoneId": "Z34",
-     "demandZoneId": "Z43",
-     "deepDemandZoneId": "Z47",
+     "supplyZoneId": "Z37",
+     "demandZoneId": "Z41",
+     "deepDemandZoneId": "Z43",
      "dayOpenSpot": null,
-     "session": "NY Overlap",
-     "confidence": 0.6,
+     "session": "NY Mid",
+     "confidence": 0.68,
      "spillover": false,
      "refusal": null
     },
     {
      "dayIdx": 1,
      "day": "Tuesday",
-     "shape": "R",
-     "direction": "up",
-     "keyZoneId": "Z39",
+     "shape": "SS",
+     "direction": "range",
+     "keyZoneId": "Z34",
      "keyZoneType": "Soft Wall",
      "supplyZoneId": "Z34",
-     "demandZoneId": "Z43",
-     "deepDemandZoneId": "Z47",
+     "demandZoneId": "Z39",
+     "deepDemandZoneId": "Z41",
      "dayOpenSpot": null,
-     "session": "NY Overlap",
-     "confidence": 0.6,
-     "spillover": true,
+     "session": "London Open",
+     "confidence": 0.68,
+     "spillover": false,
      "refusal": null
     },
     {
      "dayIdx": 2,
      "day": "Wednesday",
-     "shape": "R",
-     "direction": "up",
-     "keyZoneId": "Z43",
+     "shape": "SS",
+     "direction": "range",
+     "keyZoneId": "Z34",
      "keyZoneType": "Soft Wall",
      "supplyZoneId": "Z34",
-     "demandZoneId": "Z43",
-     "deepDemandZoneId": "Z47",
+     "demandZoneId": "Z39",
+     "deepDemandZoneId": "Z41",
      "dayOpenSpot": null,
-     "session": "NY Mid",
-     "confidence": 0.85,
+     "session": "London Open",
+     "confidence": 0.75,
      "spillover": false,
      "refusal": null
     },
     {
      "dayIdx": 3,
      "day": "Thursday",
-     "shape": "WL",
-     "direction": "up",
-     "keyZoneId": "Z43",
+     "shape": "SS",
+     "direction": "range",
+     "keyZoneId": "Z34",
      "keyZoneType": "Soft Wall",
      "supplyZoneId": "Z34",
-     "demandZoneId": "Z43",
-     "deepDemandZoneId": "Z47",
+     "demandZoneId": "Z39",
+     "deepDemandZoneId": "Z41",
      "dayOpenSpot": null,
-     "session": "NY Mid",
-     "confidence": 0.6,
+     "session": "London Open",
+     "confidence": 0.75,
      "spillover": false,
      "refusal": null
     },
     {
      "dayIdx": 4,
      "day": "Friday",
-     "shape": "WL",
-     "direction": "up",
-     "keyZoneId": "Z43",
+     "shape": "BS",
+     "direction": "down",
+     "keyZoneId": "Z39",
      "keyZoneType": "Soft Wall",
      "supplyZoneId": "Z34",
-     "demandZoneId": "Z43",
-     "deepDemandZoneId": "Z47",
+     "demandZoneId": "Z39",
+     "deepDemandZoneId": "Z41",
      "dayOpenSpot": null,
-     "session": "NY Mid",
-     "confidence": 0.6,
+     "session": "NY Overlap",
+     "confidence": 0.8,
      "spillover": false,
      "refusal": null
     }
@@ -90,16 +90,16 @@
   },
   "setups": [
    {
-    "setupId": "WED-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "setupId": "TUE-S-SD_1H_BoM_supply_2026-06-17T17:00",
     "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.32653,
+    "direction": "SHORT",
+    "category": "Swing Scalp",
+    "quality": "GOD_TIER",
+    "entry": 1.33934,
     "entrySource": "ORDER_BLOCK",
-    "entryEdge": "top",
-    "sl": 1.32609,
-    "slAnchor": "SD 1H MoM demand 2026-07-01T21:00 (Tier 1: 3p outside backEdge)",
+    "entryEdge": "bottom",
+    "sl": 1.34062,
+    "slAnchor": "SD 1H BoM supply 2026-06-17T17:00 (Tier 1: 3p outside backEdge)",
     "slMethod": "TIER_1_DEFAULT",
     "slTier": "TIER_1_DEFAULT",
     "shieldBleedRisk": {
@@ -108,470 +108,30 @@
      "activeFactors": []
     },
     "verdictStatus": "VALID",
-    "tp": 1.336,
-    "tpAnchor": "Z37 (1H Soft Wall)",
+    "tp": 1.33409,
+    "tpAnchor": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1783026000000|1.33340 (30m LSZ)",
     "tpMethod": "Law-14-walk",
-    "primaryRrr": 21.52,
-    "confidenceScore": 95.8,
+    "primaryRrr": 4.1,
+    "confidenceScore": 87,
     "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": -10,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 6
-    },
-    "day": "Wednesday",
-    "dayIdx": 2,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "R @ Wednesday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Wednesday 00:00 UTC",
-     "end": "Wednesday 23:59 UTC",
-     "confidence": 0.85
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape R runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "SD 1H MoM demand 2026-07-01T21:00",
-    "anchorZoneName": "SD 1H MoM demand 2026-07-01T21:00",
-    "anchorZoneClassification": "MoM",
-    "anchorZoneReactionCount": 1,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=36.4%): top edge of SD 1H MoM demand 2026-07-01T21:00 (1.32793 -> 1.32801)",
-    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.32609 (4.4p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at Z37 (1H Soft Wall)",
-    "repairs": [
-     {
-      "attempt": 2,
-      "oldSl": 1.32609,
-      "newSl": 1.32609,
-      "oldTp": 1.336,
-      "newTp": 1.336,
-      "oldRrr": 4.161,
-      "newRrr": 21.523
-     }
-    ],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.32739,
-    "entrySource": "LQZ",
-    "entryEdge": "top",
-    "sl": 1.32609,
-    "slAnchor": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 0,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": []
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33513,
-    "tpAnchor": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 5.95,
-    "confidenceScore": 95.8,
-    "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": 0,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 16
-    },
-    "day": "Wednesday",
-    "dayIdx": 2,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "R @ Wednesday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Wednesday 00:00 UTC",
-     "end": "Wednesday 23:59 UTC",
-     "confidence": 0.85
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape R runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639",
-    "anchorZoneName": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639",
-    "anchorZoneClassification": "LSZ",
-    "anchorZoneReactionCount": 0,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, direct LMV/OB): top edge of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639 (1.32731 -> 1.32739)",
-    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.32609 (13.0p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "repairs": [],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.329,
-    "entrySource": "LQZ",
-    "entryEdge": "top",
-    "sl": 1.32832,
-    "slAnchor": "ULMV|15m|BUY_SIDE|LONG_WICK|1782970200000|1.32862 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 1,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": [
-      "b2_mitigatedThinLqzOrLvn"
-     ]
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33513,
-    "tpAnchor": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 9.02,
-    "confidenceScore": 97.3,
-    "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": 0,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 16
-    },
-    "day": "Wednesday",
-    "dayIdx": 2,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "R @ Wednesday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Wednesday 00:00 UTC",
-     "end": "Wednesday 23:59 UTC",
-     "confidence": 0.85
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape R runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "ULMV|15m|BUY_SIDE|LONG_WICK|1782970200000|1.32862",
-    "anchorZoneName": "ULMV|15m|BUY_SIDE|LONG_WICK|1782970200000|1.32862",
-    "anchorZoneClassification": "LSZ",
-    "anchorZoneReactionCount": 0,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=19.5%): top edge of ULMV|15m|BUY_SIDE|LONG_WICK|1782970200000|1.32862 (1.32892 -> 1.329)",
-    "slAudit": "TIER_1_DEFAULT (B=1/5 [b2_mitigatedThinLqzOrLvn]) stop at 1.32832 (6.8p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "repairs": [],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.32958,
-    "entrySource": "LQZ",
-    "entryEdge": "top",
-    "sl": 1.3289,
-    "slAnchor": "ULMV|15m|BUY_SIDE|LONG_WICK|1782972900000|1.32920 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 1,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": [
-      "b2_mitigatedThinLqzOrLvn"
-     ]
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33513,
-    "tpAnchor": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 8.16,
-    "confidenceScore": 98,
-    "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": 0,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 16
-    },
-    "day": "Wednesday",
-    "dayIdx": 2,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "R @ Wednesday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Wednesday 00:00 UTC",
-     "end": "Wednesday 23:59 UTC",
-     "confidence": 0.85
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape R runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "ULMV|15m|BUY_SIDE|LONG_WICK|1782972900000|1.32920",
-    "anchorZoneName": "ULMV|15m|BUY_SIDE|LONG_WICK|1782972900000|1.32920",
-    "anchorZoneClassification": "LSZ",
-    "anchorZoneReactionCount": 0,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, direct LMV/OB): top edge of ULMV|15m|BUY_SIDE|LONG_WICK|1782972900000|1.32920 (1.3295 -> 1.32958)",
-    "slAudit": "TIER_1_DEFAULT (B=1/5 [b2_mitigatedThinLqzOrLvn]) stop at 1.3289 (6.8p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "repairs": [],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.33022,
-    "entrySource": "LQZ",
-    "entryEdge": "top",
-    "sl": 1.32939,
-    "slAnchor": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 0,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": []
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33513,
-    "tpAnchor": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 5.92,
-    "confidenceScore": 98,
-    "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": 0,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 16
-    },
-    "day": "Wednesday",
-    "dayIdx": 2,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "R @ Wednesday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Wednesday 00:00 UTC",
-     "end": "Wednesday 23:59 UTC",
-     "confidence": 0.85
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape R runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969",
-    "anchorZoneName": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969",
-    "anchorZoneClassification": "LSZ",
-    "anchorZoneReactionCount": 0,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=25.1%): top edge of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969 (1.33014 -> 1.33022)",
-    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.32939 (8.3p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "repairs": [],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.3335,
-    "entrySource": "LQZ",
-    "entryEdge": "top",
-    "sl": 1.33256,
-    "slAnchor": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 0,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": []
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33752,
-    "tpAnchor": "ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1783060200000|1.33770 (15m LSZ)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 4.28,
-    "confidenceScore": 97.3,
-    "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": 0,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 16
-    },
-    "day": "Wednesday",
-    "dayIdx": 2,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "R @ Wednesday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Wednesday 00:00 UTC",
-     "end": "Wednesday 23:59 UTC",
-     "confidence": 0.85
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape R runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286",
-    "anchorZoneName": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286",
-    "anchorZoneClassification": "LSZ",
-    "anchorZoneReactionCount": 0,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, direct LMV/OB): top edge of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286 (1.33342 -> 1.3335)",
-    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.33256 (9.4p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1783060200000|1.33770 (15m LSZ)",
-    "repairs": [],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "FRI-L-SD_4H_BoM_demand_2026-06-26T01:00",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.31823,
-    "entrySource": "ORDER_BLOCK",
-    "entryEdge": "top",
-    "sl": 1.31771,
-    "slAnchor": "SD 4H BoM demand 2026-06-26T01:00 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 0,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": []
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.3313,
-    "tpAnchor": "OB D1 supply 2026-05-14 (D1 BoM)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 25.14,
-    "confidenceScore": 97.8,
-    "confluenceStack": {
-     "layer1_POI": 0,
+     "layer1_POI": 2,
      "layer2_options": 0,
      "layer3_reaction": 5,
      "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 20
+     "layer5_dayShape": 0,
+     "layer6_session": 3,
+     "layer7_storyline": 0,
+     "total": 13
     },
-    "day": "Friday",
-    "dayIdx": 4,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "WL @ Friday NY Mid",
-    "setupCategory": "HTF Swing",
+    "day": "Tuesday",
+    "dayIdx": 1,
+    "sessionWindow": "London Open",
+    "shapeTrigger": "SS @ Tuesday London Open",
+    "setupCategory": "Swing Scalp",
     "anchorHitWindow": {
-     "start": "Friday 00:00 UTC",
-     "end": "Friday 23:59 UTC",
-     "confidence": 0.6
+     "start": "Tuesday 00:00 UTC",
+     "end": "Tuesday 23:59 UTC",
+     "confidence": 0.68
     },
     "dayCatalysts": [],
     "directionValidation": {
@@ -579,512 +139,161 @@
      "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
      "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
      "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape WL runs up",
+     "check5_MacroShape": "The day's shape SS runs range",
      "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
+     "consensus": "SHORT",
+     "checksAgree": 3,
+     "checksDisagree": 0,
      "counterTrendRisk": "NONE"
     },
     "cascadeSource": "native",
-    "anchorZoneId": "SD 4H BoM demand 2026-06-26T01:00",
-    "anchorZoneName": "SD 4H BoM demand 2026-06-26T01:00",
+    "anchorZoneId": "SD 1H BoM supply 2026-06-17T17:00",
+    "anchorZoneName": "SD 1H BoM supply 2026-06-17T17:00",
     "anchorZoneClassification": "BoM",
-    "anchorZoneReactionCount": 7,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=14.9%): top edge of SD 4H BoM demand 2026-06-26T01:00 (1.32016 -> 1.32024)",
-    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.31771 (5.2p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at OB D1 supply 2026-05-14 (D1 BoM)",
-    "repairs": [
-     {
-      "attempt": 2,
-      "oldSl": 1.31771,
-      "newSl": 1.31771,
-      "oldTp": 1.3313,
-      "newTp": 1.3313,
-      "oldRrr": 4.372,
-      "newRrr": 25.135
-     }
-    ],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "FRI-L-SD_4H_MoM_demand_2026-07-02T01:00",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.32907,
-    "entrySource": "ORDER_BLOCK",
-    "entryEdge": "top",
-    "sl": 1.32739,
-    "slAnchor": "SD 4H MoM demand 2026-07-02T01:00 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 0,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": []
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33924,
-    "tpAnchor": "SD 1H BoM supply 2026-06-17T17:00 (1H BoM)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 6.05,
-    "confidenceScore": 97.3,
-    "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": -10,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 6
-    },
-    "day": "Friday",
-    "dayIdx": 4,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "WL @ Friday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Friday 00:00 UTC",
-     "end": "Friday 23:59 UTC",
-     "confidence": 0.6
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape WL runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "SD 4H MoM demand 2026-07-02T01:00",
-    "anchorZoneName": "SD 4H MoM demand 2026-07-02T01:00",
-    "anchorZoneClassification": "MoM",
-    "anchorZoneReactionCount": 1,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=25.1%): top edge of SD 4H MoM demand 2026-07-02T01:00 (1.32948 -> 1.32956)",
-    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.32739 (16.8p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at SD 1H BoM supply 2026-06-17T17:00 (1H BoM)",
-    "repairs": [
-     {
-      "attempt": 2,
-      "oldSl": 1.32739,
-      "newSl": 1.32739,
-      "oldTp": 1.33924,
-      "newTp": 1.33924,
-      "oldRrr": 4.461,
-      "newRrr": 6.054
-     }
-    ],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "FRI-L-SD_1H_MoM_demand_2026-07-01T21:00",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.32653,
-    "entrySource": "ORDER_BLOCK",
-    "entryEdge": "top",
-    "sl": 1.32609,
-    "slAnchor": "SD 1H MoM demand 2026-07-01T21:00 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 0,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": []
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.336,
-    "tpAnchor": "Z37 (1H Soft Wall)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 21.52,
-    "confidenceScore": 95.8,
-    "confluenceStack": {
-     "layer1_POI": 1,
-     "layer2_options": 0,
-     "layer3_reaction": -10,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 6
-    },
-    "day": "Friday",
-    "dayIdx": 4,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "WL @ Friday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Friday 00:00 UTC",
-     "end": "Friday 23:59 UTC",
-     "confidence": 0.6
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape WL runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "SD 1H MoM demand 2026-07-01T21:00",
-    "anchorZoneName": "SD 1H MoM demand 2026-07-01T21:00",
-    "anchorZoneClassification": "MoM",
-    "anchorZoneReactionCount": 1,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=36.4%): top edge of SD 1H MoM demand 2026-07-01T21:00 (1.32793 -> 1.32801)",
-    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.32609 (4.4p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at Z37 (1H Soft Wall)",
-    "repairs": [
-     {
-      "attempt": 2,
-      "oldSl": 1.32609,
-      "newSl": 1.32609,
-      "oldTp": 1.336,
-      "newTp": 1.336,
-      "oldRrr": 4.161,
-      "newRrr": 21.523
-     }
-    ],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.3151,
-    "entrySource": "LQZ",
-    "entryEdge": "top",
-    "sl": 1.31386,
-    "slAnchor": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782304200000|1.31416 (Tier 1: 3p outside backEdge)",
-    "slMethod": "TIER_1_DEFAULT",
-    "slTier": "TIER_1_DEFAULT",
-    "shieldBleedRisk": {
-     "score": 1,
-     "tier": "TIER_1_DEFAULT",
-     "activeFactors": [
-      "b2_mitigatedThinLqzOrLvn"
-     ]
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33513,
-    "tpAnchor": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 16.15,
-    "confidenceScore": 89,
-    "confluenceStack": {
-     "layer1_POI": 0,
-     "layer2_options": 0,
-     "layer3_reaction": 0,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 15
-    },
-    "day": "Friday",
-    "dayIdx": 4,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "WL @ Friday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Friday 00:00 UTC",
-     "end": "Friday 23:59 UTC",
-     "confidence": 0.6
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape WL runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782304200000|1.31416",
-    "anchorZoneName": "ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782304200000|1.31416",
-    "anchorZoneClassification": "LSZ",
-    "anchorZoneReactionCount": 1,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, direct LMV/OB): top edge of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782304200000|1.31416 (1.31502 -> 1.3151)",
-    "slAudit": "TIER_1_DEFAULT (B=1/5 [b2_mitigatedThinLqzOrLvn]) stop at 1.31386 (12.4p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
+    "anchorZoneReactionCount": 0,
+    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, direct LMV/OB): bottom edge of SD 1H BoM supply 2026-06-17T17:00 (1.33941 -> 1.33934)",
+    "slAudit": "TIER_1_DEFAULT (B=0/5 [clean]) stop at 1.34062 (12.8p)",
+    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1783026000000|1.33340 (30m LSZ)",
     "repairs": [],
     "gaps": [
      "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
      "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
-   },
-   {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
-    "pair": "GBPUSD",
-    "direction": "LONG",
-    "category": "HTF Swing",
-    "quality": "HIGH",
-    "entry": 1.32164,
-    "entrySource": "LQZ",
-    "entryEdge": "top",
-    "sl": 1.32054,
-    "slAnchor": "ULMV|15m|BUY_SIDE|LONG_WICK|1782722700000|1.32031 (Tier 2: 1.5p inside frontEdge)",
-    "slMethod": "TIER_2_RISK_AVERSE",
-    "slTier": "TIER_2_RISK_AVERSE",
-    "shieldBleedRisk": {
-     "score": 2,
-     "tier": "TIER_2_RISK_AVERSE",
-     "activeFactors": [
-      "b2_mitigatedThinLqzOrLvn",
-      "b5_lqz2MagneticWithin5to12p"
-     ]
-    },
-    "verdictStatus": "VALID",
-    "tp": 1.33513,
-    "tpAnchor": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "tpMethod": "Law-14-walk",
-    "primaryRrr": 12.26,
-    "confidenceScore": 91.3,
-    "confluenceStack": {
-     "layer1_POI": 0,
-     "layer2_options": 0,
-     "layer3_reaction": 0,
-     "layer4_tfStack": 3,
-     "layer5_dayShape": 5,
-     "layer6_session": 2,
-     "layer7_storyline": 5,
-     "total": 15
-    },
-    "day": "Friday",
-    "dayIdx": 4,
-    "sessionWindow": "NY Mid",
-    "shapeTrigger": "WL @ Friday NY Mid",
-    "setupCategory": "HTF Swing",
-    "anchorHitWindow": {
-     "start": "Friday 00:00 UTC",
-     "end": "Friday 23:59 UTC",
-     "confidence": 0.6
-    },
-    "dayCatalysts": [],
-    "directionValidation": {
-     "check1_4HTrend": "Bearish -> favors SHORT",
-     "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
-     "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
-     "check4_ZoneFailure": "No side failing alone -> Neutral",
-     "check5_MacroShape": "The day's shape WL runs up",
-     "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
-     "consensus": "LONG",
-     "checksAgree": 1,
-     "checksDisagree": 3,
-     "counterTrendRisk": "NONE"
-    },
-    "cascadeSource": "native",
-    "anchorZoneId": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782821700000|1.32123",
-    "anchorZoneName": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782821700000|1.32123",
-    "anchorZoneClassification": "LSZ",
-    "anchorZoneReactionCount": 1,
-    "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=15.3%): top edge of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782821700000|1.32123 (1.32156 -> 1.32164)",
-    "slAudit": "TIER_2_RISK_AVERSE (B=2/5 [b2_mitigatedThinLqzOrLvn,b5_lqz2MagneticWithin5to12p]) stop at 1.32054 (11.0p)",
-    "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783296000000|1.33530 (30m LSZ)",
-    "repairs": [],
-    "gaps": [
-     "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
-     "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
-    ]
+    ],
+    "entryWindowMs": 1783346400000,
+    "targetWindowMs": 1783432800000,
+    "ladderOf": null
    }
   ],
   "refusals": [
    {
-    "setupId": "MON-S-SD_4H_BoM_supply_2026-06-17T09:00",
-    "reason": "SL_ENVELOPE_EXCEEDED",
-    "detail": "MON-S-SD_4H_BoM_supply_2026-06-17T09:00: SL 19.9p exceeds v5.3 hard ceiling of 18p"
+    "setupId": "MON-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "MON-L-SD_4H_BoM_demand_2026-06-26T01:00: the entry lies 150 pips from the spot 1.33522, beyond a RWL day's reach of 120 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "MON-S-SD_1H_BoM_supply_2026-06-16T15:00",
-    "reason": "SL_ENVELOPE_EXCEEDED",
-    "detail": "MON-S-SD_1H_BoM_supply_2026-06-16T15:00: SL 26.9p exceeds v5.3 hard ceiling of 18p"
+    "setupId": "MON-L-SD_1H_BoM_demand_2026-06-25T11:00",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-SD_1H_BoM_demand_2026-06-25T11:00 is a reversal with no retest of SD 1H BoM demand 2026-06-25T11:00: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-SD_1H_MoM_supply_2026-06-17T13:00",
+    "setupId": "MON-L-SD_1H_MoM_demand_2026-06-29T04:00",
     "reason": "VIRGIN_MOM_DEATH_ZONE",
-    "detail": "SD 1H MoM supply 2026-06-17T13:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+    "detail": "SD 1H MoM demand 2026-06-29T04:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
    },
    {
-    "setupId": "MON-S-SD_1H_BoM_supply_2026-06-17T17:00",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-SD_1H_BoM_supply_2026-06-17T17:00: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-OB_D1_supply_2026-01-07",
+    "setupId": "MON-L-OB_D1_demand_2026-03-31",
     "reason": "BROKEN_ZONE",
-    "detail": "OB D1 supply 2026-01-07 is BROKEN: a bar closed through its defended edge"
+    "detail": "OB D1 demand 2026-03-31 is BROKEN: a bar closed through its defended edge"
    },
    {
-    "setupId": "MON-S-OB_D1_supply_2026-01-30",
+    "setupId": "MON-L-OB_D1_demand_2026-06-25",
     "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "MON-S-OB_D1_supply_2026-01-30: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "detail": "MON-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
-    "setupId": "MON-S-OB_D1_supply_2026-02-04",
-    "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "MON-S-OB_D1_supply_2026-02-04: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302: the entry lies 201 pips from the spot 1.33522, beyond a RWL day's reach of 120 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "MON-S-OB_D1_supply_2026-02-17",
-    "reason": "BROKEN_ZONE",
-    "detail": "OB D1 supply 2026-02-17 is BROKEN: a bar closed through its defended edge"
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820: the entry lies 136 pips from the spot 1.33522, beyond a RWL day's reach of 120 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "MON-S-OB_D1_supply_2026-02-26",
-    "reason": "BROKEN_ZONE",
-    "detail": "OB D1 supply 2026-02-26 is BROKEN: a bar closed through its defended edge"
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910 is a reversal with no retest of ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910800000|1.32187: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-OB_D1_demand_2026-04-24",
-    "reason": "ZONE_NOT_ON_THE_TRADE_SIDE",
-    "detail": "OB D1 demand 2026-04-24 is a demand zone: a SHORT anchors at supply only"
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 is a reversal with no retest of ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000|1.32797: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-OB_D1_supply_2026-05-01",
-    "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "MON-S-OB_D1_supply_2026-05-01: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "setupId": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "MON-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026: RRR 3.29 under 4 after 2 monotonic attempt(s)"
    },
    {
-    "setupId": "MON-S-OB_D1_supply_2026-05-12",
-    "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "MON-S-OB_D1_supply_2026-05-12: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230: the entry lies 201 pips from the spot 1.33522, beyond a RWL day's reach of 120 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "MON-S-OB_D1_supply_2026-05-26",
-    "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "MON-S-OB_D1_supply_2026-05-26: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a RWL day's reach of 120 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "MON-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782910800000|1.32187: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000: the entry lies 157 pips from the spot 1.33522, beyond a RWL day's reach of 120 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "MON-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782706500000|1.31960: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17832",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17832: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782722700000|1.32031: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a RWL day's reach of 120 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "MON-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782970200000|1.32862: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782972900000|1.32920: the zone has 0 battles before the cutoff"
    },
    {
-    "setupId": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17832",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17832: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
-   },
-   {
-    "setupId": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
-    "reason": "DIRECTION_VALIDATION_FAILED",
-    "detail": "MON-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815: verdict CONTRADICTED (CONSENSUS_FAILED): strict 6/6 consensus FAIL (passed=5/6, failed=1)"
+    "setupId": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
+    "reason": "REVERSAL_INCOMPLETE",
+    "detail": "MON-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969: the zone has 0 battles before the cutoff"
    },
    {
     "setupId": "TUE-L-SD_4H_BoM_demand_2026-06-26T01:00",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-SD_4H_BoM_demand_2026-06-26T01:00: the entry lies 146 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-SD_4H_BoM_demand_2026-06-26T01:00: the entry lies 150 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-SD_1H_BoM_demand_2026-06-25T11:00",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-SD_1H_BoM_demand_2026-06-25T11:00: the entry lies 179 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-SD_1H_BoM_demand_2026-06-25T11:00: the entry lies 182 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-SD_1H_MoM_demand_2026-06-29T04:00",
     "reason": "VIRGIN_MOM_DEATH_ZONE",
     "detail": "SD 1H MoM demand 2026-06-29T04:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+   },
+   {
+    "setupId": "TUE-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-L-SD_1H_MoM_demand_2026-07-01T21:00: the entry lies 72 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-OB_D1_demand_2026-03-31",
@@ -1094,72 +303,192 @@
    {
     "setupId": "TUE-L-OB_D1_demand_2026-06-25",
     "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "TUE-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "detail": "TUE-L-OB_D1_demand_2026-06-25: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
     "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302: the entry lies 198 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302: the entry lies 201 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820: the entry lies 133 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910: the entry lies 111 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910: the entry lies 115 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000: the entry lies 66 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026: RRR 3.29 under 4 after 3 monotonic attempt(s)"
    },
    {
     "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230: the entry lies 198 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230: the entry lies 201 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 132 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291: the entry lies 111 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291: the entry lies 115 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 78 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000: the entry lies 157 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000: the entry lies 150 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000: the entry lies 153 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000: the entry lies 141 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000: the entry lies 145 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 132 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 77 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 81 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-S-SD_4H_BoM_supply_2026-06-17T09:00",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "TUE-S-SD_4H_BoM_supply_2026-06-17T09:00: SL 19.9p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "TUE-S-SD_1H_BoM_supply_2026-06-15T05:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-S-SD_1H_BoM_supply_2026-06-15T05:00: the entry lies 97 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-S-SD_1H_BoM_supply_2026-06-16T15:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-S-SD_1H_BoM_supply_2026-06-16T15:00: the entry lies 66 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-S-SD_1H_MoM_supply_2026-06-17T13:00",
+    "reason": "VIRGIN_MOM_DEATH_ZONE",
+    "detail": "SD 1H MoM supply 2026-06-17T13:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-01-07",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-01-07 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-01-30",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "TUE-S-OB_D1_supply_2026-01-30: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-02-04",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "TUE-S-OB_D1_supply_2026-02-04: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-02-17",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-17 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-02-26",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-26 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_demand_2026-04-24",
+    "reason": "ZONE_NOT_ON_THE_TRADE_SIDE",
+    "detail": "OB D1 demand 2026-04-24 is a demand zone: a SHORT anchors at supply only"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-05-01",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "TUE-S-OB_D1_supply_2026-05-01: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-05-12",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "TUE-S-OB_D1_supply_2026-05-12: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "TUE-S-OB_D1_supply_2026-05-26",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "TUE-S-OB_D1_supply_2026-05-26: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000: RRR 3.22 under 4 after 2 monotonic attempt(s)"
+   },
+   {
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815: the entry lies 87 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815: the entry lies 87 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-SD_4H_BoM_demand_2026-06-26T01:00",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-SD_4H_BoM_demand_2026-06-26T01:00: the entry lies 146 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-SD_4H_BoM_demand_2026-06-26T01:00: the entry lies 150 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-SD_1H_BoM_demand_2026-06-25T11:00",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-SD_1H_BoM_demand_2026-06-25T11:00: the entry lies 179 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-SD_1H_BoM_demand_2026-06-25T11:00: the entry lies 182 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-SD_1H_MoM_demand_2026-06-29T04:00",
     "reason": "VIRGIN_MOM_DEATH_ZONE",
     "detail": "SD 1H MoM demand 2026-06-29T04:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+   },
+   {
+    "setupId": "WED-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-L-SD_1H_MoM_demand_2026-07-01T21:00: the entry lies 72 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-OB_D1_demand_2026-03-31",
@@ -1169,67 +498,192 @@
    {
     "setupId": "WED-L-OB_D1_demand_2026-06-25",
     "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "WED-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "detail": "WED-L-OB_D1_demand_2026-06-25: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
     "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302: the entry lies 198 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302: the entry lies 201 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820: the entry lies 133 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910: the entry lies 111 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910: the entry lies 115 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000: the entry lies 66 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026: RRR 3.29 under 4 after 3 monotonic attempt(s)"
    },
    {
     "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230: the entry lies 198 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230: the entry lies 201 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 132 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291: the entry lies 111 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291: the entry lies 115 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 78 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000: the entry lies 157 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000: the entry lies 150 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000: the entry lies 153 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000: the entry lies 141 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000: the entry lies 145 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 132 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
     "reason": "NO_DAY_ASSIGNABLE",
-    "detail": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 77 pips from the spot 1.33487, beyond a R day's reach of 75 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+    "detail": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 81 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-S-SD_4H_BoM_supply_2026-06-17T09:00",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "WED-S-SD_4H_BoM_supply_2026-06-17T09:00: SL 19.9p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "WED-S-SD_1H_BoM_supply_2026-06-15T05:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-S-SD_1H_BoM_supply_2026-06-15T05:00: the entry lies 97 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-S-SD_1H_BoM_supply_2026-06-16T15:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-S-SD_1H_BoM_supply_2026-06-16T15:00: the entry lies 66 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-S-SD_1H_MoM_supply_2026-06-17T13:00",
+    "reason": "VIRGIN_MOM_DEATH_ZONE",
+    "detail": "SD 1H MoM supply 2026-06-17T13:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-01-07",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-01-07 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-01-30",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "WED-S-OB_D1_supply_2026-01-30: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-02-04",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "WED-S-OB_D1_supply_2026-02-04: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-02-17",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-17 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-02-26",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-26 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "WED-S-OB_D1_demand_2026-04-24",
+    "reason": "ZONE_NOT_ON_THE_TRADE_SIDE",
+    "detail": "OB D1 demand 2026-04-24 is a demand zone: a SHORT anchors at supply only"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-05-01",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "WED-S-OB_D1_supply_2026-05-01: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-05-12",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "WED-S-OB_D1_supply_2026-05-12: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "WED-S-OB_D1_supply_2026-05-26",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "WED-S-OB_D1_supply_2026-05-26: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000: RRR 3.22 under 4 after 2 monotonic attempt(s)"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815: the entry lies 87 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815: the entry lies 87 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "THU-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-SD_4H_BoM_demand_2026-06-26T01:00: the entry lies 150 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-SD_1H_BoM_demand_2026-06-25T11:00",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-SD_1H_BoM_demand_2026-06-25T11:00 is a reversal with no retest of SD 1H BoM demand 2026-06-25T11:00: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-SD_1H_BoM_demand_2026-06-25T11:00: the entry lies 182 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-SD_1H_MoM_demand_2026-06-29T04:00",
     "reason": "VIRGIN_MOM_DEATH_ZONE",
     "detail": "SD 1H MoM demand 2026-06-29T04:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+   },
+   {
+    "setupId": "THU-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-SD_1H_MoM_demand_2026-07-01T21:00: the entry lies 72 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-OB_D1_demand_2026-03-31",
@@ -1239,297 +693,287 @@
    {
     "setupId": "THU-L-OB_D1_demand_2026-06-25",
     "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "THU-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "detail": "THU-L-OB_D1_demand_2026-06-25: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302: the entry lies 201 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910 is a reversal with no retest of ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910800000|1.32187: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910: the entry lies 115 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 is a reversal with no retest of ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000|1.32797: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000: the entry lies 66 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 is a reversal with no retest of ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317600000|1.33301: the zone has 0 battles before the cutoff"
+    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783026: RRR 3.29 under 4 after 3 monotonic attempt(s)"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230: the entry lies 201 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782910800000|1.32187: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291: the entry lies 115 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 78 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286: the zone has 0 battles before the cutoff"
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178268940000: the entry lies 157 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782706500000|1.31960: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000: the entry lies 153 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782722700000|1.32031: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000: the entry lies 145 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282: the entry lies 136 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
     "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639: the zone has 0 battles before the cutoff"
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293: the entry lies 81 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782970200000|1.32862: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-SD_4H_BoM_supply_2026-06-17T09:00",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "THU-S-SD_4H_BoM_supply_2026-06-17T09:00: SL 19.9p exceeds v5.3 hard ceiling of 18p"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782972900000|1.32920: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-SD_1H_BoM_supply_2026-06-15T05:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-S-SD_1H_BoM_supply_2026-06-15T05:00: the entry lies 97 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-SD_1H_BoM_supply_2026-06-16T15:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-S-SD_1H_BoM_supply_2026-06-16T15:00: the entry lies 66 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286: the zone has 0 battles before the cutoff"
-   },
-   {
-    "setupId": "FRI-L-SD_1H_BoM_demand_2026-06-25T11:00",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-SD_1H_BoM_demand_2026-06-25T11:00 is a reversal with no retest of SD 1H BoM demand 2026-06-25T11:00: the zone has 0 battles before the cutoff"
-   },
-   {
-    "setupId": "FRI-L-SD_1H_MoM_demand_2026-06-29T04:00",
+    "setupId": "THU-S-SD_1H_MoM_supply_2026-06-17T13:00",
     "reason": "VIRGIN_MOM_DEATH_ZONE",
-    "detail": "SD 1H MoM demand 2026-06-29T04:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+    "detail": "SD 1H MoM supply 2026-06-17T13:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
    },
    {
-    "setupId": "FRI-L-OB_D1_demand_2026-03-31",
+    "setupId": "THU-S-OB_D1_supply_2026-01-07",
     "reason": "BROKEN_ZONE",
-    "detail": "OB D1 demand 2026-03-31 is BROKEN: a bar closed through its defended edge"
+    "detail": "OB D1 supply 2026-01-07 is BROKEN: a bar closed through its defended edge"
    },
    {
-    "setupId": "FRI-L-OB_D1_demand_2026-06-25",
+    "setupId": "THU-S-OB_D1_supply_2026-01-30",
     "reason": "TIMEFRAME_STACK_VIOLATION",
-    "detail": "FRI-L-OB_D1_demand_2026-06-25: a HTF Swing from a D1 ORDER_BLOCK zone violates the timeframe stack"
+    "detail": "THU-S-OB_D1_supply_2026-01-30: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910 is a reversal with no retest of ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782910800000|1.32187: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-OB_D1_supply_2026-02-04",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "THU-S-OB_D1_supply_2026-02-04: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 is a reversal with no retest of ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000|1.32797: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-OB_D1_supply_2026-02-17",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-17 is BROKEN: a bar closed through its defended edge"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 is a reversal with no retest of ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317600000|1.33301: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-OB_D1_supply_2026-02-26",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-26 is BROKEN: a bar closed through its defended edge"
    },
    {
-    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178291 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782910800000|1.32187: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-OB_D1_demand_2026-04-24",
+    "reason": "ZONE_NOT_ON_THE_TRADE_SIDE",
+    "detail": "OB D1 demand 2026-04-24 is a demand zone: a SHORT anchors at supply only"
    },
    {
-    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-OB_D1_supply_2026-05-01",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "THU-S-OB_D1_supply_2026-05-01: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
-    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 is a reversal with no retest of ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-OB_D1_supply_2026-05-12",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "THU-S-OB_D1_supply_2026-05-12: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178270650000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782706500000|1.31960: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-OB_D1_supply_2026-05-26",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "THU-S-OB_D1_supply_2026-05-26: a Swing Scalp from a D1 ORDER_BLOCK zone violates the timeframe stack"
    },
    {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178272270000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782722700000|1.32031: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178293 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782939600000|1.32639: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000: RRR 3.22 under 4 after 2 monotonic attempt(s)"
    },
    {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782970200000|1.32862: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000 is a reversal with no retest of ULMV|15m|BUY_SIDE|LONG_WICK|1782972900000|1.32920: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815: the entry lies 87 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816: the entry lies 75 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
    },
    {
-    "setupId": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "REVERSAL_INCOMPLETE",
-    "detail": "FRI-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 is a reversal with no retest of ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1783321200000|1.33286: the zone has 0 battles before the cutoff"
+    "setupId": "THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815: the entry lies 87 pips from the spot 1.33522, beyond a SS day's reach of 65 pips (8.6: SS 5-30, BS 30-100, WL 50-200, RWL 30-100, R 10-50) - the anchor cannot be hit on this day"
+   },
+   {
+    "setupId": "FRI-S-SD_4H_BoM_supply_2026-06-17T09:00",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "FRI-S-SD_4H_BoM_supply_2026-06-17T09:00: SL 19.9p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "FRI-S-SD_1H_BoM_supply_2026-06-16T15:00",
+    "reason": "SL_ENVELOPE_EXCEEDED",
+    "detail": "FRI-S-SD_1H_BoM_supply_2026-06-16T15:00: SL 26.9p exceeds v5.3 hard ceiling of 18p"
+   },
+   {
+    "setupId": "FRI-S-SD_1H_MoM_supply_2026-06-17T13:00",
+    "reason": "VIRGIN_MOM_DEATH_ZONE",
+    "detail": "SD 1H MoM supply 2026-06-17T13:00 is a virgin 1H MoM (0 battles) - a death zone for an entry"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-01-07",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-01-07 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-01-30",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "FRI-S-OB_D1_supply_2026-01-30: a Transition from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-02-04",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "FRI-S-OB_D1_supply_2026-02-04: a Transition from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-02-17",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-17 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-02-26",
+    "reason": "BROKEN_ZONE",
+    "detail": "OB D1 supply 2026-02-26 is BROKEN: a bar closed through its defended edge"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_demand_2026-04-24",
+    "reason": "ZONE_NOT_ON_THE_TRADE_SIDE",
+    "detail": "OB D1 demand 2026-04-24 is a demand zone: a SHORT anchors at supply only"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-05-01",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "FRI-S-OB_D1_supply_2026-05-01: a Transition from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-05-12",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "FRI-S-OB_D1_supply_2026-05-12: a Transition from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "FRI-S-OB_D1_supply_2026-05-26",
+    "reason": "TIMEFRAME_STACK_VIOLATION",
+    "detail": "FRI-S-OB_D1_supply_2026-05-26: a Transition from a D1 ORDER_BLOCK zone violates the timeframe stack"
+   },
+   {
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000",
+    "reason": "RRR_BELOW_FLOOR",
+    "detail": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17830746000: RRR 3.74 under 4 after 2 monotonic attempt(s)"
    },
    {
     "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_1H_MoM_demand_2026-07-01T21:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
     "setupId": "WED-L-SD_4H_MoM_demand_2026-07-02T01:00",
@@ -1537,319 +981,568 @@
     "detail": "DUPLICATE: WED-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
+    "setupId": "WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-SD_4H_BoM_demand_2026-06-26T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+   },
+   {
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "DUPLICATE: WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "DUPLICATE: WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
     "setupId": "THU-L-SD_4H_MoM_demand_2026-07-02T01:00",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-SD_1H_MoM_demand_2026-07-01T21:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+   },
+   {
+    "setupId": "MON-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 61.5p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "MON-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 86.9p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: MON-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 62.2p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 56.4p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 50.0p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: TUE-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "TUE-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: TUE-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 62.2p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 56.4p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "WED-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 50.0p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: WED-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "WED-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: WED-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178302 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 62.2p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 56.4p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 50.0p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: THU-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "THU-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: THU-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "FRI-S-SD_1H_BoM_supply_2026-06-15T05:00",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 97.2p from cutoff spot (>42p weekly reach)"
+   },
+   {
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "FRI-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: FRI-S-ULMV|15m|SELL_SIDE|LONG_WICK|17830818000 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17830 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
+    "reason": "NO_DAY_ASSIGNABLE",
+    "detail": "ENTRY_BEYOND_SWEEP_CORRIDOR: entry 74.7p from cutoff spot (>46p weekly reach)"
+   },
+   {
+    "setupId": "FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
+    "reason": "UNBACKED_ENTRY",
+    "detail": "UNBACKED_LTF_ZONE: FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17815 (LQZ LSZ) lacks 4H/1H BoM OB or 4H parent S/D backing"
+   },
+   {
+    "setupId": "WED-S-SD_1H_BoM_supply_2026-06-17T17:00",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "CROSS_DAY_DUPLICATE: WED-S-SD_1H_BoM_supply_2026-06-17T17:00 shares SHORT entry band (<6p) with higher-ranked TUE-S-SD_1H_BoM_supply_2026-06-17T17:00"
+   },
+   {
+    "setupId": "THU-S-SD_1H_BoM_supply_2026-06-17T17:00",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "CROSS_DAY_DUPLICATE: THU-S-SD_1H_BoM_supply_2026-06-17T17:00 shares SHORT entry band (<6p) with higher-ranked TUE-S-SD_1H_BoM_supply_2026-06-17T17:00"
+   },
+   {
+    "setupId": "FRI-S-SD_1H_BoM_supply_2026-06-17T17:00",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "CROSS_DAY_DUPLICATE: FRI-S-SD_1H_BoM_supply_2026-06-17T17:00 shares SHORT entry band (<6p) with higher-ranked TUE-S-SD_1H_BoM_supply_2026-06-17T17:00"
    }
   ],
   "calendar": [
    {
     "day": "Monday",
     "setups": 0,
-    "note": "No qualifying setups - a BS day (down): 30 candidate(s) refused, none emitted"
+    "note": "No qualifying setups - a RWL day (up): 25 candidate(s) refused, none emitted"
    },
    {
     "day": "Tuesday",
-    "setups": 0,
-    "note": "No qualifying setups - a R day (up): 43 candidate(s) refused, none emitted"
+    "setups": 1,
+    "note": null
    },
    {
     "day": "Wednesday",
-    "setups": 6,
-    "note": null
+    "setups": 0,
+    "note": "No qualifying setups - a SS day (range): 57 candidate(s) refused, none emitted"
    },
    {
     "day": "Thursday",
     "setups": 0,
-    "note": "No qualifying setups - a WL day (up): 37 candidate(s) refused, none emitted"
+    "note": "No qualifying setups - a SS day (range): 57 candidate(s) refused, none emitted"
    },
    {
     "day": "Friday",
-    "setups": 5,
-    "note": null
+    "setups": 0,
+    "note": "No qualifying setups - a BS day (down): 33 candidate(s) refused, none emitted"
    }
   ],
-  "chains": [],
+  "chains": [
+   {
+    "chainId": "CHAIN-FRI-S-SD_1H_BoM_supply_2026-06-15T05:00-D2",
+    "setups": [
+     {
+      "setupId": "FRI-S-SD_1H_BoM_supply_2026-06-15T05:00",
+      "pair": "GBPUSD",
+      "direction": "SHORT",
+      "category": "Transition",
+      "quality": "GOD_TIER",
+      "entry": 1.34494,
+      "entrySource": "ORDER_BLOCK",
+      "entryEdge": "bottom",
+      "sl": 1.34629,
+      "slAnchor": "SD 1H BoM supply 2026-06-15T05:00 (Tier 1: 3p outside backEdge)",
+      "slMethod": "TIER_1_DEFAULT",
+      "slTier": "TIER_1_DEFAULT",
+      "shieldBleedRisk": {
+       "score": 1,
+       "tier": "TIER_1_DEFAULT",
+       "activeFactors": [
+        "b1_nyNewsOptionVol"
+       ]
+      },
+      "verdictStatus": "VALID",
+      "tp": 1.33662,
+      "tpAnchor": "OB D1 demand 2026-03-16 (D1 BoM)",
+      "tpMethod": "Law-14-walk",
+      "primaryRrr": 6.16,
+      "confidenceScore": 92,
+      "confluenceStack": {
+       "layer1_POI": 1,
+       "layer2_options": 0,
+       "layer3_reaction": 5,
+       "layer4_tfStack": 3,
+       "layer5_dayShape": 5,
+       "layer6_session": 2,
+       "layer7_storyline": 5,
+       "total": 21
+      },
+      "day": "Friday",
+      "dayIdx": 4,
+      "sessionWindow": "NY Overlap",
+      "shapeTrigger": "BS @ Friday NY Overlap",
+      "setupCategory": "Transition",
+      "anchorHitWindow": {
+       "start": "Friday 00:00 UTC",
+       "end": "Friday 23:59 UTC",
+       "confidence": 0.8
+      },
+      "dayCatalysts": [],
+      "directionValidation": {
+       "check1_4HTrend": "Bearish -> favors SHORT",
+       "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
+       "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
+       "check4_ZoneFailure": "No side failing alone -> Neutral",
+       "check5_MacroShape": "The day's shape BS runs down",
+       "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
+       "consensus": "SHORT",
+       "checksAgree": 4,
+       "checksDisagree": 0,
+       "counterTrendRisk": "NONE"
+      },
+      "cascadeSource": "native",
+      "anchorZoneId": "SD 1H BoM supply 2026-06-15T05:00",
+      "anchorZoneName": "SD 1H BoM supply 2026-06-15T05:00",
+      "anchorZoneClassification": "BoM",
+      "anchorZoneReactionCount": 0,
+      "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, FrontShield=100%): bottom edge of SD 1H BoM supply 2026-06-15T05:00 (1.3450199999999999 -> 1.34494)",
+      "slAudit": "TIER_1_DEFAULT (B=1/5 [b1_nyNewsOptionVol]) stop at 1.34629 (13.5p)",
+      "tpAudit": "Law-14 single TP (-1.75p front-run) at OB D1 demand 2026-03-16 (D1 BoM) (breakout day: mitigated zones passed)",
+      "repairs": [],
+      "gaps": [
+       "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
+       "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
+      ],
+      "entryWindowMs": 1783346400000,
+      "targetWindowMs": 1783432800000,
+      "ladderOf": null
+     },
+     {
+      "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17830",
+      "pair": "GBPUSD",
+      "direction": "SHORT",
+      "category": "Transition",
+      "quality": "HIGH",
+      "entry": 1.33691,
+      "entrySource": "LQZ",
+      "entryEdge": "bottom",
+      "sl": 1.3384,
+      "slAnchor": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783060200000|1.33699 (Tier 1: 3p outside backEdge)",
+      "slMethod": "TIER_1_DEFAULT",
+      "slTier": "TIER_1_DEFAULT",
+      "shieldBleedRisk": {
+       "score": 1,
+       "tier": "TIER_1_DEFAULT",
+       "activeFactors": [
+        "b1_nyNewsOptionVol"
+       ]
+      },
+      "verdictStatus": "VALID",
+      "tp": 1.33032,
+      "tpAnchor": "ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969 (15m LSZ)",
+      "tpMethod": "Law-14-walk",
+      "primaryRrr": 4.42,
+      "confidenceScore": 84.8,
+      "confluenceStack": {
+       "layer1_POI": 1,
+       "layer2_options": 0,
+       "layer3_reaction": 0,
+       "layer4_tfStack": 3,
+       "layer5_dayShape": 5,
+       "layer6_session": 2,
+       "layer7_storyline": 5,
+       "total": 16
+      },
+      "day": "Friday",
+      "dayIdx": 4,
+      "sessionWindow": "NY Overlap",
+      "shapeTrigger": "BS @ Friday NY Overlap",
+      "setupCategory": "Transition",
+      "anchorHitWindow": {
+       "start": "Friday 00:00 UTC",
+       "end": "Friday 23:59 UTC",
+       "confidence": 0.8
+      },
+      "dayCatalysts": [],
+      "directionValidation": {
+       "check1_4HTrend": "Bearish -> favors SHORT",
+       "check2_BoMAlignment": "Nearest BoM is above -> favors SHORT",
+       "check3_LiquiditySweep": "Nearest LSZ is above -> the first sweep is up",
+       "check4_ZoneFailure": "No side failing alone -> Neutral",
+       "check5_MacroShape": "The day's shape BS runs down",
+       "check6_CounterTrend": "No Hard Wall within 0.30 in the trade direction -> NONE",
+       "consensus": "SHORT",
+       "checksAgree": 4,
+       "checksDisagree": 0,
+       "counterTrendRisk": "NONE"
+      },
+      "cascadeSource": "native",
+      "anchorZoneId": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783060200000|1.33699",
+      "anchorZoneName": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783060200000|1.33699",
+      "anchorZoneClassification": "LSZ",
+      "anchorZoneReactionCount": 1,
+      "entryAudit": "sniper entry (+0.75p FRONT_LIQUIDITY_SHIELD, direct LMV/OB): bottom edge of ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1783060200000|1.33699 (1.33699 -> 1.33691)",
+      "slAudit": "TIER_1_DEFAULT (B=1/5 [b1_nyNewsOptionVol]) stop at 1.3384 (14.9p)",
+      "tpAudit": "Law-14 single TP (-1.75p front-run) at ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|1782994500000|1.32969 (15m LSZ) (breakout day: mitigated zones passed)",
+      "repairs": [],
+      "gaps": [
+       "E3_CALENDAR_UNAVAILABLE: the week economic calendar is not harvested - no day catalysts are listed and the 30-minute Red Folder deferral is not evaluated",
+       "E3_LIQUIDITY_SCORE_UNAVAILABLE: the spine carries no liquidity score for a zone - the conditional session filter (7.2) is not applied"
+      ],
+      "entryWindowMs": 1783310400000,
+      "targetWindowMs": 1783519200000,
+      "ladderOf": null
+     }
+    ],
+    "direction": "SHORT"
+   }
+  ],
   "conflictsRemoved": [
    {
     "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-SD_1H_MoM_demand_2026-07-01T21:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178293 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297020000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LONG_WICK|178297290000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178299 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
-   },
-   {
-    "setupId": "TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
-    "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: TUE-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: TUE-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Tuesday - EMISSION_CAPPED"
    },
    {
     "setupId": "WED-L-SD_4H_MoM_demand_2026-07-02T01:00",
@@ -1857,149 +1550,164 @@
     "detail": "DUPLICATE: WED-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-SD_4H_MoM_demand_2026-07-02T01:00",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000",
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|1H|BUY_SIDE|LONG_WICK|1782961200000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
+    "setupId": "WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1783317 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: WED-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178332 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-SD_4H_BoM_demand_2026-06-26T01:00",
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-SD_4H_BoM_demand_2026-06-26T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+   },
+   {
+    "setupId": "WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "DUPLICATE: WED-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "DUPLICATE: WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
+   },
+   {
+    "setupId": "WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
+    "reason": "NARRATIVE_MISALIGNED",
+    "detail": "DUPLICATE: WED-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Wednesday - EMISSION_CAPPED"
    },
    {
     "setupId": "THU-L-SD_4H_MoM_demand_2026-07-02T01:00",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-L-SD_4H_MoM_demand_2026-07-02T01:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-SD_1H_MoM_demand_2026-07-01T21:00",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-SD_1H_MoM_demand_2026-07-01T21:00 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: THU-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Thursday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178230 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|17817 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178307640000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178305 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LONG_WICK|178171560000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: THU-L-ULMV|15m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|1H|SELL_SIDE|LIQUIDITY_SWEEP|178167 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782302 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817174000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LONG_WICK|17817012000 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|1H|BUY_SIDE|LIQUIDITY_SWEEP|1782820 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17816 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    },
    {
-    "setupId": "FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282",
+    "setupId": "FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815",
     "reason": "NARRATIVE_MISALIGNED",
-    "detail": "DUPLICATE: FRI-L-ULMV|30m|BUY_SIDE|LIQUIDITY_SWEEP|178282 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
+    "detail": "DUPLICATE: FRI-S-ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|17815 shares its category, side and 5-pip band with a setup of equal or higher confidence on Friday - EMISSION_CAPPED"
    }
   ],
   "gaps": [
@@ -2013,9 +1721,9 @@
   "counts": {
    "days": 5,
    "daysWithShape": 5,
-   "candidates": 130,
-   "setups": 11,
-   "refused": 152
+   "candidates": 220,
+   "setups": 1,
+   "refused": 228
   }
  }
 }

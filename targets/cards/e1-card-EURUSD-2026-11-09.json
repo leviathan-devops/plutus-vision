@@ -1,22 +1,22 @@
 {
- "sha256": "d25feb67ba0f81110eed3d1933e05a9f5b38707fe86ea23475016656dd67a132",
+ "sha256": "f3231c0d57b0efba96129a74dcf0167794310cc22fc26ba789b7b676fc8a783c",
  "card": {
   "schema_version": "pv-e1-card/2",
   "asset": "EURUSD",
   "week_monday": "2026-11-09",
   "window": {
    "open": "2026-11-08T22:00:00.000Z",
-   "cutoff": "2026-11-09T09:00:00.000Z",
+   "cutoff": "2026-11-09T00:00:00.000Z",
    "end": "2026-11-13T21:00:00.000Z",
    "render_from": "2026-11-02T00:00:00.000Z",
    "render_to": "2026-11-13T21:00:00.000Z"
   },
-  "spot_at_cutoff": 1.11871,
+  "spot_at_cutoff": 1.1147,
   "regime": {
    "state": "consolidation",
    "direction": "down",
    "ema200Cross": false,
-   "basis": "spot 1.11871 vs prior week [1.1131, 1.1273], 5-session change -0.004 vs half-range 0.007"
+   "basis": "spot 1.1147 vs prior week [1.1131, 1.1273], 5-session change -0.004 vs half-range 0.007"
   },
   "unit": 0.01,
   "pip": 0.0001,
@@ -257,7 +257,7 @@
       "t": 1793844000000,
       "date": "2026-11-05T02:00",
       "move": 0.011910000000000087,
-      "moveDays": 4,
+      "moveDays": 3,
       "type": "BoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -272,7 +272,7 @@
       "t": 1793901600000,
       "date": "2026-11-05T18:00",
       "move": 0.008429999999999938,
-      "moveDays": 4,
+      "moveDays": 3,
       "type": "BoM",
       "mitigations": 0,
       "mitigationTimes": [],
@@ -530,7 +530,7 @@
     "state": "consolidation",
     "direction": "down",
     "ema200Cross": false,
-    "basis": "spot 1.11871 vs prior week [1.1131, 1.1273], 5-session change -0.004 vs half-range 0.007"
+    "basis": "spot 1.1147 vs prior week [1.1131, 1.1273], 5-session change -0.004 vs half-range 0.007"
    }
   },
   "zones": [
@@ -603,7 +603,7 @@
    },
    {
     "id": "Z2",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1699999999999988,
     "hi": 1.1699999999999988,
     "role": "resistance",
@@ -911,7 +911,7 @@
    },
    {
     "id": "Z6",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.162499999999999,
     "hi": 1.162499999999999,
     "role": "resistance",
@@ -1583,7 +1583,7 @@
    },
    {
     "id": "Z15",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1474999999999993,
     "hi": 1.1474999999999993,
     "role": "resistance",
@@ -1638,7 +1638,7 @@
    },
    {
     "id": "Z16",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1460869309129995,
     "hi": 1.14615,
     "role": "resistance",
@@ -1790,7 +1790,7 @@
    },
    {
     "id": "Z18",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1424999999999994,
     "hi": 1.14281,
     "role": "resistance",
@@ -1856,7 +1856,7 @@
    },
    {
     "id": "Z19",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1413580000000003,
     "hi": 1.1413580000000003,
     "role": "resistance",
@@ -1911,7 +1911,7 @@
    },
    {
     "id": "Z20",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1394115200000001,
     "hi": 1.1399999999999995,
     "role": "resistance",
@@ -2074,7 +2074,7 @@
    },
    {
     "id": "Z22",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1366637752242568,
     "hi": 1.1366637752242568,
     "role": "resistance",
@@ -2326,7 +2326,7 @@
    },
    {
     "id": "Z25",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1322066666666664,
     "hi": 1.1331233333333333,
     "role": "resistance",
@@ -2491,7 +2491,7 @@
    },
    {
     "id": "Z27",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1295133333333331,
     "hi": 1.1306999999999998,
     "role": "resistance",
@@ -3689,7 +3689,7 @@
     "zfp": 38,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 8,
+    "reactionsPreCutoff": 9,
     "reactionState": "Depleted",
     "intra": [],
     "optionDriver": null,
@@ -4205,7 +4205,7 @@
    },
    {
     "id": "Z35",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1195904199999998,
     "hi": 1.1208845833333334,
     "role": "resistance",
@@ -4492,7 +4492,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": null
+     "cascadeAfter": "Z38"
     }
    },
    {
@@ -4500,8 +4500,8 @@
     "origin": 1793656800000,
     "lo": 1.1182740000000002,
     "hi": 1.11933725,
-    "role": "equilibrium",
-    "name": "EQUILIBRIUM ZONE",
+    "role": "resistance",
+    "name": "UPPER RESISTANCE",
     "members": [
      {
       "id": "P1|H:2026-10-19|camarilla|S3",
@@ -4643,7 +4643,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4656,7 +4656,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4669,7 +4669,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4682,7 +4682,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4694,7 +4694,7 @@
       "total": 4.5,
       "why": [
        "technical 2 (6 technical within 0.0003)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4707,7 +4707,7 @@
       "total": 4.5,
       "why": [
        "technical 2 (7 technical within 0.0003)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      }
@@ -4748,11 +4748,11 @@
    },
    {
     "id": "Z37",
-    "origin": 1793005200000,
+    "origin": 1792972800000,
     "lo": 1.1171333333333333,
     "hi": 1.118202154693583,
-    "role": "support",
-    "name": "MID-RANGE SUPPORT",
+    "role": "resistance",
+    "name": "UPPER RESISTANCE",
     "members": [
      {
       "id": "P2|cluster|1.117",
@@ -4763,7 +4763,7 @@
       "total": 4.5,
       "why": [
        "technical 2 (5 technical within 0.0003)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4776,7 +4776,7 @@
       "total": 4.5,
       "why": [
        "technical 2 (4 technical within 0.0003)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4789,7 +4789,7 @@
       "total": 4,
       "why": [
        "technical 2 (4 technical within 0.0003)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4801,7 +4801,7 @@
       "total": 4,
       "why": [
        "technical 2 (3 technical within 0.0003)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4813,7 +4813,7 @@
       "total": 4,
       "why": [
        "technical 2 (2 technical within 0.0003)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4826,7 +4826,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4839,7 +4839,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4853,7 +4853,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4866,7 +4866,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4880,7 +4880,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4894,7 +4894,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4908,7 +4908,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4921,7 +4921,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4935,7 +4935,7 @@
       "why": [
        "technical 2 (7 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -4949,7 +4949,7 @@
       "why": [
        "technical 2 (6 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4962,7 +4962,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4975,7 +4975,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "psychological 1 (1.1175)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -4987,7 +4987,7 @@
       "total": 4.5,
       "why": [
        "technical 2 (3 technical within 0.0003)",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      }
@@ -5031,8 +5031,8 @@
     "origin": 1791151200000,
     "lo": 1.1154993333333332,
     "hi": 1.1168681599999999,
-    "role": "support",
-    "name": "MID-RANGE SUPPORT",
+    "role": "resistance",
+    "name": "UPPER RESISTANCE",
     "members": [
      {
       "id": "P6|fib|swing:2026-10-29-2026-11-04|0.618",
@@ -5044,7 +5044,7 @@
       "why": [
        "technical 2 (3 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -5058,7 +5058,7 @@
       "why": [
        "technical 2 (4 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -5072,7 +5072,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5085,7 +5085,7 @@
       "why": [
        "technical 2 (5 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5098,7 +5098,7 @@
       "why": [
        "technical 2 (4 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -5112,7 +5112,7 @@
       "why": [
        "technical 2 (4 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -5126,7 +5126,7 @@
       "why": [
        "technical 2 (3 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -5140,7 +5140,7 @@
       "why": [
        "technical 2 (4 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5153,7 +5153,7 @@
       "why": [
        "technical 2 (3 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5166,7 +5166,7 @@
       "why": [
        "technical 1 (1 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5179,7 +5179,7 @@
       "why": [
        "technical 1 (1 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5192,7 +5192,7 @@
       "why": [
        "technical 1 (1 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5205,7 +5205,7 @@
       "why": [
        "technical 1 (1 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      },
@@ -5219,7 +5219,7 @@
       "why": [
        "technical 2 (2 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5232,7 +5232,7 @@
       "why": [
        "technical 1 (1 technical within 0.0003)",
        "structural 1",
-       "regime 2 (consolidation, in path)",
+       "regime 2 (consolidation)",
        "legacy +0.5"
       ]
      }
@@ -5256,13 +5256,13 @@
     "zfpBase": 36.8,
     "zfpMods": [
      {
-      "signal": "Depleted (3+ reactions): likely to fail; between price and a deeper BoM -> pierce (:1159) -> 60%",
+      "signal": "Depleted (3+ reactions): likely to fail on next test (:1159) -> B.1 One-Touch midpoint 60%",
       "value": 23.200000000000003
      }
     ],
     "zfp": 60,
     "breakoutRisk": true,
-    "measuredMove": 1.1152341599999998,
+    "measuredMove": 1.1171594933333329,
     "reactionsPreCutoff": 4,
     "reactionState": "Depleted",
     "intra": [
@@ -5294,8 +5294,8 @@
     "origin": 1794175200000,
     "lo": 1.11453,
     "hi": 1.1152080000000002,
-    "role": "support",
-    "name": "MID-RANGE SUPPORT",
+    "role": "equilibrium",
+    "name": "EQUILIBRIUM ZONE",
     "members": [
      {
       "id": "P1|H:2026-09-28|camarilla|S4",
@@ -5308,7 +5308,7 @@
        "technical 1 (1 technical within 0.0003)",
        "structural 1",
        "psychological 2 (1.1150)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5322,7 +5322,7 @@
        "technical 1 (0 technical within 0.0003)",
        "structural 1",
        "psychological 2 (1.1150)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5335,7 +5335,7 @@
       "why": [
        "technical 1 (0 technical within 0.0003)",
        "psychological 2 (1.1150)",
-       "regime 2 (consolidation, in path)"
+       "regime 2 (consolidation)"
       ]
      },
      {
@@ -5387,8 +5387,8 @@
     "zfp": 36.8,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 1,
-    "reactionState": "Active",
+    "reactionsPreCutoff": 0,
+    "reactionState": "Virgin",
     "intra": [
      {
       "price": 1.1147889960000001,
@@ -5415,7 +5415,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z38"
+     "cascadeAfter": null
     }
    },
    {
@@ -5552,7 +5552,7 @@
     "zfp": 38,
     "breakoutRisk": false,
     "measuredMove": null,
-    "reactionsPreCutoff": 4,
+    "reactionsPreCutoff": 3,
     "reactionState": "Depleted",
     "intra": [],
     "optionDriver": null,
@@ -5774,7 +5774,7 @@
      "springReleaseAt": null,
      "springRelease": 25,
      "cascade": 25,
-     "cascadeAfter": "Z39"
+     "cascadeAfter": null
     }
    },
    {
@@ -6766,20 +6766,37 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|1H|SELL_SIDE|LONG_WICK|1793952000000|1.11786",
+    "id": "ULMV|1H|SELL_SIDE|LONG_WICK|1793988000000|1.11449",
     "tf": "1H",
     "side": "SELL_SIDE",
     "shape": "LONG_WICK",
-    "frontEdge": 1.11786,
-    "backEdge": 1.11923,
-    "reactionExtreme": 1.11923,
-    "defendedEdge": 1.11786,
-    "lo": 1.11786,
-    "hi": 1.11923,
-    "originTime": 1793952000000,
-    "pipWidth": 13.7,
-    "touches": 2,
+    "frontEdge": 1.11449,
+    "backEdge": 1.11494,
+    "reactionExtreme": 1.11494,
+    "defendedEdge": 1.11449,
+    "lo": 1.11449,
+    "hi": 1.11494,
+    "originTime": 1793988000000,
+    "pipWidth": 4.5,
+    "touches": 1,
     "mitigated": true,
+    "renderStyle": "SOLID_GREEN_RECTANGLE"
+   },
+   {
+    "id": "ULMV|1H|SELL_SIDE|LONG_WICK|1793962800000|1.11727",
+    "tf": "1H",
+    "side": "SELL_SIDE",
+    "shape": "LONG_WICK",
+    "frontEdge": 1.11727,
+    "backEdge": 1.11798,
+    "reactionExtreme": 1.11798,
+    "defendedEdge": 1.11727,
+    "lo": 1.11727,
+    "hi": 1.11798,
+    "originTime": 1793962800000,
+    "pipWidth": 7.1,
+    "touches": 0,
+    "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
@@ -6834,35 +6851,35 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|30m|BUY_SIDE|LONG_WICK|1794187800000|1.11501",
+    "id": "ULMV|30m|SELL_SIDE|LIQUIDITY_SWEEP|1794178800000|1.11453",
     "tf": "30m",
-    "side": "BUY_SIDE",
-    "shape": "LONG_WICK",
-    "frontEdge": 1.11556,
-    "backEdge": 1.11501,
-    "reactionExtreme": 1.11501,
-    "defendedEdge": 1.11556,
-    "lo": 1.11501,
-    "hi": 1.11556,
-    "originTime": 1794187800000,
-    "pipWidth": 5.5,
+    "side": "SELL_SIDE",
+    "shape": "LIQUIDITY_SWEEP",
+    "frontEdge": 1.11453,
+    "backEdge": 1.11486,
+    "reactionExtreme": 1.11486,
+    "defendedEdge": 1.11453,
+    "lo": 1.11453,
+    "hi": 1.11486,
+    "originTime": 1794178800000,
+    "pipWidth": 3.3,
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|30m|BUY_SIDE|SHORT_WICK_CONSOL|1794209400000|1.11621",
+    "id": "ULMV|30m|SELL_SIDE|LONG_WICK|1793966400000|1.11728",
     "tf": "30m",
-    "side": "BUY_SIDE",
-    "shape": "SHORT_WICK_CONSOL",
-    "frontEdge": 1.11738,
-    "backEdge": 1.11621,
-    "reactionExtreme": 1.11621,
-    "defendedEdge": 1.11625,
-    "lo": 1.11621,
-    "hi": 1.11738,
-    "originTime": 1794209400000,
-    "pipWidth": 11.7,
+    "side": "SELL_SIDE",
+    "shape": "LONG_WICK",
+    "frontEdge": 1.11728,
+    "backEdge": 1.11761,
+    "reactionExtreme": 1.11761,
+    "defendedEdge": 1.11728,
+    "lo": 1.11728,
+    "hi": 1.11761,
+    "originTime": 1793966400000,
+    "pipWidth": 3.3,
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
@@ -6953,35 +6970,52 @@
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|15m|BUY_SIDE|LONG_WICK|1794201300000|1.11576",
+    "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1793988000000|1.11455",
     "tf": "15m",
-    "side": "BUY_SIDE",
+    "side": "SELL_SIDE",
     "shape": "LONG_WICK",
-    "frontEdge": 1.11599,
-    "backEdge": 1.11576,
-    "reactionExtreme": 1.11576,
-    "defendedEdge": 1.11599,
-    "lo": 1.11576,
-    "hi": 1.11599,
-    "originTime": 1794201300000,
-    "pipWidth": 2.3,
+    "frontEdge": 1.11455,
+    "backEdge": 1.11494,
+    "reactionExtreme": 1.11494,
+    "defendedEdge": 1.11455,
+    "lo": 1.11455,
+    "hi": 1.11494,
+    "originTime": 1793988000000,
+    "pipWidth": 3.9,
+    "touches": 1,
+    "mitigated": true,
+    "renderStyle": "SOLID_GREEN_RECTANGLE"
+   },
+   {
+    "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1793968200000|1.11736",
+    "tf": "15m",
+    "side": "SELL_SIDE",
+    "shape": "LONG_WICK",
+    "frontEdge": 1.11736,
+    "backEdge": 1.11761,
+    "reactionExtreme": 1.11761,
+    "defendedEdge": 1.11736,
+    "lo": 1.11736,
+    "hi": 1.11761,
+    "originTime": 1793968200000,
+    "pipWidth": 2.5,
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
    },
    {
-    "id": "ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1794213000000|1.11866",
+    "id": "ULMV|15m|SELL_SIDE|LONG_WICK|1793953800000|1.11859",
     "tf": "15m",
     "side": "SELL_SIDE",
-    "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 1.11866,
-    "backEdge": 1.11903,
-    "reactionExtreme": 1.11903,
-    "defendedEdge": 1.11866,
-    "lo": 1.11866,
-    "hi": 1.11903,
-    "originTime": 1794213000000,
-    "pipWidth": 3.7,
+    "shape": "LONG_WICK",
+    "frontEdge": 1.11859,
+    "backEdge": 1.11923,
+    "reactionExtreme": 1.11923,
+    "defendedEdge": 1.11859,
+    "lo": 1.11859,
+    "hi": 1.11923,
+    "originTime": 1793953800000,
+    "pipWidth": 6.4,
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
@@ -7070,23 +7104,6 @@
     "touches": 0,
     "mitigated": false,
     "renderStyle": "SOLID_GREEN_RECTANGLE"
-   },
-   {
-    "id": "ULMV|15m|SELL_SIDE|LIQUIDITY_SWEEP|1793797200000|1.12703",
-    "tf": "15m",
-    "side": "SELL_SIDE",
-    "shape": "LIQUIDITY_SWEEP",
-    "frontEdge": 1.12703,
-    "backEdge": 1.1273,
-    "reactionExtreme": 1.1273,
-    "defendedEdge": 1.12703,
-    "lo": 1.12703,
-    "hi": 1.1273,
-    "originTime": 1793797200000,
-    "pipWidth": 2.7,
-    "touches": 0,
-    "mitigated": false,
-    "renderStyle": "SOLID_GREEN_RECTANGLE"
    }
   ],
   "synthesis": {
@@ -7105,7 +7122,7 @@
      "degree": "HEAVY",
      "name": "RESISTANCE CEILING",
      "pillars": 4,
-     "distance": 0.007979646666666618
+     "distance": 0.011989646666666687
     },
     {
      "id": "Z31",
@@ -7117,7 +7134,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "UPPER RESISTANCE",
      "pillars": 3,
-     "distance": 0.006183686666666466
+     "distance": 0.010193686666666535
     },
     {
      "id": "Z33",
@@ -7129,7 +7146,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "UPPER RESISTANCE",
      "pillars": 3,
-     "distance": 0.003061520000000151
+     "distance": 0.00707152000000022
     },
     {
      "id": "Z44",
@@ -7141,7 +7158,7 @@
      "degree": "MODERATE-HEAVY",
      "name": "KEY SUPPORT BAND",
      "pillars": 2,
-     "distance": 0.00829000000000013
+     "distance": 0.0042800000000000615
     },
     {
      "id": "Z41",
@@ -7153,60 +7170,60 @@
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 3,
-     "distance": 0.0054682999999999815
-    },
-    {
-     "id": "Z35",
-     "rank": 6,
-     "drawn": true,
-     "lo": 1.1195904199999998,
-     "hi": 1.1208845833333334,
-     "score": 7.5,
-     "degree": "MODERATE",
-     "name": "UPPER RESISTANCE",
-     "pillars": 2,
-     "distance": 0.0008804199999996598
+     "distance": 0.0014582999999999124
     },
     {
      "id": "Z43",
-     "rank": 7,
-     "drawn": false,
+     "rank": 6,
+     "drawn": true,
      "lo": 1.110625,
      "hi": 1.1113743200000001,
      "score": 7.5,
      "degree": "MODERATE",
      "name": "MID-RANGE SUPPORT",
      "pillars": 2,
-     "distance": 0.007335679999999956
+     "distance": 0.0033256799999998865
     },
     {
-     "id": "Z38",
-     "rank": 8,
+     "id": "Z35",
+     "rank": 7,
      "drawn": false,
-     "lo": 1.1154993333333332,
-     "hi": 1.1168681599999999,
-     "score": 7,
+     "lo": 1.1195904199999998,
+     "hi": 1.1208845833333334,
+     "score": 7.5,
      "degree": "MODERATE",
-     "name": "MID-RANGE SUPPORT",
-     "pillars": 3,
-     "distance": 0.0018418400000002055
+     "name": "UPPER RESISTANCE",
+     "pillars": 2,
+     "distance": 0.004890419999999729
     },
     {
      "id": "Z39",
-     "rank": 9,
+     "rank": 8,
      "drawn": false,
      "lo": 1.11453,
      "hi": 1.1152080000000002,
      "score": 7,
      "degree": "MODERATE",
-     "name": "MID-RANGE SUPPORT",
+     "name": "EQUILIBRIUM ZONE",
      "pillars": 3,
-     "distance": 0.003501999999999894
+     "distance": 0
+    },
+    {
+     "id": "Z38",
+     "rank": 9,
+     "drawn": false,
+     "lo": 1.1154993333333332,
+     "hi": 1.1168681599999999,
+     "score": 7,
+     "degree": "MODERATE",
+     "name": "UPPER RESISTANCE",
+     "pillars": 3,
+     "distance": 0.000799333333333152
     }
    ]
   },
-  "e2_sha256": "868543d14c8f8c3c07711354855a3e59f258789cc0061f4ca59d1b94d795e0fb",
-  "e3_sha256": "6988a9cee326a5bd5fa6ef0323b4b7917cfe0fd29d32aac4a5763c334f6da651",
+  "e2_sha256": "3d12cd819a0908c9bddedc5b53fcc5f3a280ad9097b7868bb623a1fe486211cc",
+  "e3_sha256": "2b1a024e5ea7de846cec3b2a25fa7f530ad62ba43d8d0a5a303ee88a9b102a31",
   "gap_fills": [
    {
     "price": 1.14615,
@@ -7374,10 +7391,10 @@
    "synthesis": "MODERATE and above",
    "full_output": "all zones (card)",
    "band": {
-    "lo": 1.10451,
-    "hi": 1.13291
+    "lo": 1.1005,
+    "hi": 1.1289
    },
-   "basis": "spot 1.11871 +/- max(prior-week range 0.014, mean 4-week range 0.012) = +/-0.014"
+   "basis": "spot 1.1147 +/- max(prior-week range 0.014, mean 4-week range 0.012) = +/-0.014"
   }
  }
 }

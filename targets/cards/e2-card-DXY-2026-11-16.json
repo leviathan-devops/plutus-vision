@@ -1,5 +1,5 @@
 {
- "sha256": "d7db94443f1160f8258330881eb2b24cfc051a716d3057c3eaaf53d7b440b433",
+ "sha256": "80b54467280df72c48df5f5472cb63e5a41828bf6ae26d6d2b4eadac9f1351c4",
  "plan": {
   "schema": "pv-e2-card/1",
   "statement": "Primary Timeframe: 1H | Structural Validation: 4H",
@@ -9,11 +9,11 @@
    "direction": "up",
    "confidence": "MODERATE",
    "value": 0.6,
-   "anchorZoneId": "Z15",
+   "anchorZoneId": "Z14",
    "anchorZfp": 36.1,
    "rule": 7,
    "evidence": [
-    "D8 deadband closure: active WICK_REJECT at Z15 (MID-RANGE SUPPORT, ZFP 36.1%) at 2026-11-12T13:00:00.000Z -> R up"
+    "D8 deadband closure: active WICK_REJECT at Z14 (MID-RANGE SUPPORT, ZFP 36.1%) at 2026-11-12T13:00:00.000Z -> R up"
    ]
   },
   "primary": {
@@ -28,7 +28,7 @@
      "from": "R",
      "to": "WL",
      "direction": "up",
-     "triggerZoneId": "Z15",
+     "triggerZoneId": "Z14",
      "triggerZfp": 36.1,
      "rule": "6.4: the recovery reaches the opposing zone - WL (the default storyline SS->BS->R->WL)",
      "confidence": "MODERATE",
@@ -38,7 +38,7 @@
      "from": "WL",
      "to": "RWL",
      "direction": "down",
-     "triggerZoneId": "Z15",
+     "triggerZoneId": "Z14",
      "triggerZfp": 36.1,
      "rule": "6.4.1: the whiplash rejection builds momentum the other way - RWL",
      "confidence": "MODERATE-HIGH",
@@ -48,7 +48,7 @@
      "from": "RWL",
      "to": "SS",
      "direction": "range",
-     "triggerZoneId": "Z15",
+     "triggerZoneId": "Z14",
      "triggerZfp": 36.1,
      "rule": "6.4: the reversal exhausts; a new range is established - SS",
      "confidence": "HIGH",
@@ -57,7 +57,7 @@
    ],
    "cumulative": 0.2295,
    "terminated": "cumulative confidence 0.23 fell under 0.25",
-   "audit": "R (anchor Z15, ZFP 36.1%, MODERATE) -> [WL; trigger Z15, ZFP 36.1%; 6.4: the recovery reaches the opposing zone - WL (the default storyline SS->BS->R->WL); MODERATE] -> [RWL; trigger Z15, ZFP 36.1%; 6.4.1: the whiplash rejection builds momentum the other way - RWL; MODERATE-HIGH] -> [SS; trigger Z15, ZFP 36.1%; 6.4: the reversal exhausts; a new range is established - SS; HIGH] | cumulative confidence 23% | cumulative confidence 0.23 fell under 0.25",
+   "audit": "R (anchor Z14, ZFP 36.1%, MODERATE) -> [WL; trigger Z14, ZFP 36.1%; 6.4: the recovery reaches the opposing zone - WL (the default storyline SS->BS->R->WL); MODERATE] -> [RWL; trigger Z14, ZFP 36.1%; 6.4.1: the whiplash rejection builds momentum the other way - RWL; MODERATE-HIGH] -> [SS; trigger Z14, ZFP 36.1%; 6.4: the reversal exhausts; a new range is established - SS; HIGH] | cumulative confidence 23% | cumulative confidence 0.23 fell under 0.25",
    "gap": null
   },
   "alternative": {
@@ -72,11 +72,11 @@
     "day": "Monday",
     "shape": "R",
     "direction": "up",
-    "keyZoneId": "Z15",
+    "keyZoneId": "Z14",
     "keyZoneType": "Soft Wall",
     "supplyZoneId": null,
-    "demandZoneId": "Z14",
-    "deepDemandZoneId": "Z15",
+    "demandZoneId": "Z13",
+    "deepDemandZoneId": "Z14",
     "session": "NY Mid",
     "confidence": 0.6,
     "gap": null
@@ -86,11 +86,11 @@
     "day": "Tuesday",
     "shape": "R",
     "direction": "up",
-    "keyZoneId": "Z15",
+    "keyZoneId": "Z14",
     "keyZoneType": "Soft Wall",
-    "supplyZoneId": null,
-    "demandZoneId": "Z14",
-    "deepDemandZoneId": "Z15",
+    "supplyZoneId": "Z13",
+    "demandZoneId": "Z16",
+    "deepDemandZoneId": "Z18",
     "session": "NY Mid",
     "confidence": 0.6,
     "gap": null
@@ -100,11 +100,11 @@
     "day": "Wednesday",
     "shape": "WL",
     "direction": "up",
-    "keyZoneId": "Z15",
+    "keyZoneId": "Z14",
     "keyZoneType": "Soft Wall",
-    "supplyZoneId": null,
-    "demandZoneId": "Z14",
-    "deepDemandZoneId": "Z15",
+    "supplyZoneId": "Z13",
+    "demandZoneId": "Z16",
+    "deepDemandZoneId": "Z18",
     "session": "NY Mid",
     "confidence": 0.6,
     "gap": null
@@ -114,11 +114,11 @@
     "day": "Thursday",
     "shape": "WL",
     "direction": "up",
-    "keyZoneId": "Z15",
+    "keyZoneId": "Z14",
     "keyZoneType": "Soft Wall",
-    "supplyZoneId": null,
-    "demandZoneId": "Z14",
-    "deepDemandZoneId": "Z15",
+    "supplyZoneId": "Z13",
+    "demandZoneId": "Z16",
+    "deepDemandZoneId": "Z18",
     "session": "NY Mid",
     "confidence": 0.6,
     "gap": null
@@ -128,11 +128,11 @@
     "day": "Friday",
     "shape": "WL",
     "direction": "up",
-    "keyZoneId": "Z15",
+    "keyZoneId": "Z14",
     "keyZoneType": "Soft Wall",
-    "supplyZoneId": null,
-    "demandZoneId": "Z14",
-    "deepDemandZoneId": "Z15",
+    "supplyZoneId": "Z13",
+    "demandZoneId": "Z16",
+    "deepDemandZoneId": "Z18",
     "session": "NY Mid",
     "confidence": 0.6,
     "gap": null
@@ -145,11 +145,11 @@
      "day": "Monday",
      "shape": "R",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -159,11 +159,11 @@
      "day": "Tuesday",
      "shape": "R",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -173,11 +173,11 @@
      "day": "Wednesday",
      "shape": "WL",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -187,11 +187,11 @@
      "day": "Thursday",
      "shape": "WL",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -201,11 +201,11 @@
      "day": "Friday",
      "shape": "WL",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -217,11 +217,11 @@
      "day": "Monday",
      "shape": "R",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -231,11 +231,11 @@
      "day": "Tuesday",
      "shape": "R",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -245,11 +245,11 @@
      "day": "Wednesday",
      "shape": "WL",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -259,11 +259,11 @@
      "day": "Thursday",
      "shape": "WL",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -273,11 +273,11 @@
      "day": "Friday",
      "shape": "WL",
      "direction": "down",
-     "keyZoneId": "Z15",
-     "keyZoneType": "Soft Wall",
+     "keyZoneId": null,
+     "keyZoneType": null,
      "supplyZoneId": null,
-     "demandZoneId": "Z14",
-     "deepDemandZoneId": "Z15",
+     "demandZoneId": null,
+     "deepDemandZoneId": null,
      "session": "NY Mid",
      "confidence": 0.6,
      "gap": null
@@ -287,7 +287,7 @@
   "rolling_trajectory": {
    "schema": "pv-e2-rolling/1",
    "weekMonday": "2026-11-16",
-   "cutoffMs": 1794819600000,
+   "cutoffMs": 1794787200000,
    "polylineStyle": {
     "hex": "#E85D04",
     "rgb": [
@@ -312,19 +312,19 @@
      "weekTag": "W-1",
      "mondayIso": "2026-11-09",
      "startMs": 1794182400000,
-     "endMs": 1794819600000,
+     "endMs": 1794787200000,
      "shape": "R",
      "direction": "up",
-     "waypointCount": 8
+     "waypointCount": 7
     },
     {
      "weekTag": "W0",
      "mondayIso": "2026-11-16",
-     "startMs": 1794819600000,
+     "startMs": 1794787200000,
      "endMs": 1795208400000,
      "shape": "R",
      "direction": "up",
-     "waypointCount": 12
+     "waypointCount": 6
     }
    ],
    "waypoints": [
@@ -335,7 +335,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": "Z21",
+     "zoneId": "Z22",
      "label": "W-2 OPEN (SS)"
     },
     {
@@ -345,7 +345,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": "Z21",
+     "zoneId": "Z22",
      "label": "W-2 HIGH (SS)"
     },
     {
@@ -355,7 +355,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": "Z28",
+     "zoneId": "Z27",
      "label": "W-2 LOW (SS)"
     },
     {
@@ -365,7 +365,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": "Z21",
+     "zoneId": "Z22",
      "label": "W-2 HIGH (SS)"
     },
     {
@@ -375,7 +375,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": null,
+     "zoneId": "Z30",
      "label": "W-2 LOW (SS)"
     },
     {
@@ -385,7 +385,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": "Z28",
+     "zoneId": "Z30",
      "label": "W-2 LOW (SS)"
     },
     {
@@ -395,7 +395,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": "Z21",
+     "zoneId": "Z20",
      "label": "W-2 HIGH (SS)"
     },
     {
@@ -405,7 +405,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "SS",
-     "zoneId": "Z21",
+     "zoneId": "Z20",
      "label": "W-2 CLOSE (SS)"
     },
     {
@@ -415,7 +415,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "R",
-     "zoneId": "Z21",
+     "zoneId": "Z20",
      "label": "W-1 OPEN (R)"
     },
     {
@@ -425,17 +425,17 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "R",
-     "zoneId": "Z28",
+     "zoneId": "Z27",
      "label": "W-1 LOW (R)"
     },
     {
-     "timeMs": 1794326400000,
-     "price": 102.41,
+     "timeMs": 1794322800000,
+     "price": 102.317,
      "weekTag": "W-1",
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "R",
-     "zoneId": "Z19",
+     "zoneId": "Z20",
      "label": "W-1 HIGH (R)"
     },
     {
@@ -445,7 +445,7 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "R",
-     "zoneId": "Z21",
+     "zoneId": "Z20",
      "label": "W-1 LOW (R)"
     },
     {
@@ -455,22 +455,22 @@
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "R",
-     "zoneId": "Z14",
+     "zoneId": "Z13",
      "label": "W-1 HIGH (R)"
     },
     {
-     "timeMs": 1794492000000,
-     "price": 102.843,
+     "timeMs": 1794477600000,
+     "price": 102.801,
      "weekTag": "W-1",
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "R",
-     "zoneId": "Z15",
+     "zoneId": "Z16",
      "label": "W-1 LOW (R)"
     },
     {
-     "timeMs": 1794808800000,
-     "price": 103.486,
+     "timeMs": 1794783600000,
+     "price": 103.441,
      "weekTag": "W-1",
      "kind": "REALIZED",
      "clockType": "UNSCHEDULED_30M",
@@ -479,18 +479,8 @@
      "label": "W-1 HIGH (R)"
     },
     {
-     "timeMs": 1794816000000,
-     "price": 103.363,
-     "weekTag": "W-1",
-     "kind": "REALIZED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "R",
-     "zoneId": null,
-     "label": "W-1 CLOSE (R)"
-    },
-    {
-     "timeMs": 1794819600000,
-     "price": 103.363,
+     "timeMs": 1794787200000,
+     "price": 103.402,
      "weekTag": "W0",
      "kind": "PROJECTED",
      "clockType": "UNSCHEDULED_30M",
@@ -499,284 +489,97 @@
      "label": "W0 CUTOFF (R)"
     },
     {
-     "timeMs": 1794821400000,
-     "price": 103.28831,
+     "timeMs": 1794817800000,
+     "price": 103.202,
      "weekTag": "W0",
      "kind": "PROJECTED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "R",
-     "zoneId": "Z14",
-     "label": "Mon R Dip"
-    },
-    {
-     "timeMs": 1794837600000,
-     "price": 103.45539,
-     "weekTag": "W0",
-     "kind": "PROJECTED",
-     "clockType": "SCHEDULED_5M",
-     "shape": "R",
-     "zoneId": null,
-     "label": "Mon R 14:00Z Leg"
-    },
-    {
-     "timeMs": 1794904200000,
-     "price": 103.35771,
-     "weekTag": "W0",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "R",
-     "zoneId": null,
-     "label": "Tue R Dip"
+     "zoneId": "Z13",
+     "label": "Mon R Demand Sweep"
     },
     {
      "timeMs": 1794924000000,
-     "price": 103.54444,
+     "price": 103.57451,
      "weekTag": "W0",
      "kind": "PROJECTED",
      "clockType": "SCHEDULED_5M",
      "shape": "R",
      "zoneId": null,
-     "label": "Tue R 14:00Z Leg"
-    },
-    {
-     "timeMs": 1794990600000,
-     "price": 103.42286,
-     "weekTag": "W0",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "WL",
-     "zoneId": "Z14",
-     "label": "Wed WL Sweep"
+     "label": "Tue R Structure Break"
     },
     {
      "timeMs": 1795010400000,
-     "price": 103.70542,
+     "price": 103.74702,
      "weekTag": "W0",
      "kind": "PROJECTED",
      "clockType": "SCHEDULED_5M",
      "shape": "WL",
      "zoneId": null,
-     "label": "Wed WL 14:00Z Snap"
+     "label": "Wed WL Expansion"
     },
     {
-     "timeMs": 1795077000000,
-     "price": 103.60774,
-     "weekTag": "W0",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "WL",
-     "zoneId": null,
-     "label": "Thu WL Retest"
-    },
-    {
-     "timeMs": 1795096800000,
-     "price": 103.723,
+     "timeMs": 1795111200000,
+     "price": 103.90938,
      "weekTag": "W0",
      "kind": "PROJECTED",
      "clockType": "SCHEDULED_5M",
      "shape": "WL",
      "zoneId": null,
-     "label": "Thu WL 14:00Z Follow"
+     "label": "Thu WL Target (ATR Target)"
     },
     {
-     "timeMs": 1795163400000,
-     "price": 103.58511,
+     "timeMs": 1795204800000,
+     "price": 103.88908,
      "weekTag": "W0",
      "kind": "PROJECTED",
      "clockType": "UNSCHEDULED_30M",
      "shape": "WL",
      "zoneId": null,
-     "label": "Fri WL Retest"
-    },
-    {
-     "timeMs": 1795183200000,
-     "price": 103.71877,
-     "weekTag": "W0",
-     "kind": "PROJECTED",
-     "clockType": "SCHEDULED_5M",
-     "shape": "WL",
-     "zoneId": null,
-     "label": "Fri WL 14:00Z Follow"
-    },
-    {
-     "timeMs": 1795208400000,
-     "price": 103.64752,
-     "weekTag": "W0",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "WL",
-     "zoneId": null,
-     "label": "Fri WL Close"
+     "label": "Fri WL NY Close"
     }
    ],
    "shapeBoxes": [
+    {
+     "weekTag": "W-1",
+     "shape": "R",
+     "title": "RECOVERY",
+     "direction": "up",
+     "startMs": 1794182400000,
+     "endMs": 1794780000000,
+     "hi": 103.481,
+     "lo": 101.448
+    },
     {
      "weekTag": "W0",
      "shape": "R",
      "title": "RECOVERY",
      "direction": "up",
-     "startMs": 1794819600000,
-     "endMs": 1794924000000,
-     "hi": 103.65444,
-     "lo": 103.24831
+     "startMs": 1794787200000,
+     "endMs": 1794956400000,
+     "hi": 103.62451,
+     "lo": 103.152
     },
     {
      "weekTag": "W0",
      "shape": "WL",
      "title": "WHIPLASH",
      "direction": "up",
-     "startMs": 1794967200000,
+     "startMs": 1794963600000,
      "endMs": 1795208400000,
-     "hi": 103.833,
-     "lo": 103.38286
+     "hi": 103.95938,
+     "lo": 103.69702
     }
    ],
-   "nextWeekWaypoints": [
-    {
-     "timeMs": 1795399200000,
-     "price": 103.64752,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "RWL",
-     "zoneId": null,
-     "label": "W+1 OPEN (RWL)"
-    },
-    {
-     "timeMs": 1795422600000,
-     "price": 103.723,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "RWL",
-     "zoneId": null,
-     "label": "Mon RWL Sweep"
-    },
-    {
-     "timeMs": 1795442400000,
-     "price": 103.4773,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "SCHEDULED_5M",
-     "shape": "RWL",
-     "zoneId": "Z14",
-     "label": "Mon RWL 14:00Z Snap"
-    },
-    {
-     "timeMs": 1795509000000,
-     "price": 103.57498,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "RWL",
-     "zoneId": null,
-     "label": "Tue RWL Retest"
-    },
-    {
-     "timeMs": 1795528800000,
-     "price": 103.3627,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "SCHEDULED_5M",
-     "shape": "RWL",
-     "zoneId": null,
-     "label": "Tue RWL 14:00Z Follow"
-    },
-    {
-     "timeMs": 1795595400000,
-     "price": 103.50059,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "RWL",
-     "zoneId": null,
-     "label": "Wed RWL Retest"
-    },
-    {
-     "timeMs": 1795615200000,
-     "price": 103.36693,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "SCHEDULED_5M",
-     "shape": "RWL",
-     "zoneId": null,
-     "label": "Wed RWL 14:00Z Follow"
-    },
-    {
-     "timeMs": 1795681800000,
-     "price": 103.16958,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "SS",
-     "zoneId": "Z14",
-     "label": "Thu SS LDN Low"
-    },
-    {
-     "timeMs": 1795701600000,
-     "price": 103.56585,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "SCHEDULED_5M",
-     "shape": "SS",
-     "zoneId": null,
-     "label": "Thu SS 14:00Z High"
-    },
-    {
-     "timeMs": 1795768200000,
-     "price": 103.49981,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "SS",
-     "zoneId": null,
-     "label": "Fri SS LDN High"
-    },
-    {
-     "timeMs": 1795788000000,
-     "price": 103.24978,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "SCHEDULED_5M",
-     "shape": "SS",
-     "zoneId": "Z14",
-     "label": "Fri SS 14:00Z Low"
-    },
-    {
-     "timeMs": 1795813200000,
-     "price": 103.3748,
-     "weekTag": "W+1",
-     "kind": "PROJECTED",
-     "clockType": "UNSCHEDULED_30M",
-     "shape": "SS",
-     "zoneId": null,
-     "label": "Fri SS Close"
-    }
-   ],
-   "nextWeekShapeBoxes": [
-    {
-     "weekTag": "W+1",
-     "shape": "RWL",
-     "title": "REVERSE WHIPLASH",
-     "direction": "down",
-     "startMs": 1795399200000,
-     "endMs": 1795615200000,
-     "hi": 103.833,
-     "lo": 103.3227
-    },
-    {
-     "weekTag": "W+1",
-     "shape": "SS",
-     "title": "SWING SCALPS",
-     "direction": "range",
-     "startMs": 1795658400000,
-     "endMs": 1795813200000,
-     "hi": 103.67585,
-     "lo": 103.12958
-    }
-   ],
+   "structuralTargets": {
+    "manipulationZoneId": "Z13",
+    "primaryTargetZoneId": null,
+    "terminalZoneId": null
+   },
    "audit": [
-    "ROLLING_E2_OK W-2=SS(8pts) W-1=R(8pts) W0=R(12pts,2boxes) W+1=(11pts) total=28 hex=#E85D04"
+    "3-week rolling trajectory (zone-to-zone, unclipped ATR=110p): W-2(2026-11-02)=8pts, W-1(2026-11-09)=7pts, W0(2026-11-16)=6pts",
+    "W0 direction=up, macroBias=up, boxes=3",
+    "ZONE_ROUTER(up): manip=Z13@103.20200 -> tue=103.57451 -> target=atr@103.90938 (zfp=na) -> fri=103.88908 | travel=51p atr=110p"
    ]
   }
  }

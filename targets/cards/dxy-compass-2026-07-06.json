@@ -1,11 +1,11 @@
 {
   "schema": "pv-dxy-compass/1",
   "week_monday": "2026-07-06",
-  "cutoff_utc": "2026-07-06T08:00:00.000Z",
-  "dxy_e1_sha": "sha256:61e451b4e29fa105327c4715b1089863fc583664342053712269fc8dd799bd1d",
-  "dxy_e2_sha": "sha256:27e14b303f8e919de6f0f127f3c94097ca8afba92dd2757bb146499946c529fb",
-  "generated_at_ms": 1795735099363,
-  "macro_bias": "down",
+  "cutoff_utc": "2026-07-06T00:00:00.000Z",
+  "dxy_e1_sha": "sha256:2037eeee6926b98d49a292c2fd2d3d2127c8309a10defdeb0b0bb50c32d02f8d",
+  "dxy_e2_sha": "sha256:0d4f2297168b298cbc416328ba95cd96adb5cc13d657f911101c76911edb5363",
+  "generated_at_ms": 1795764946129,
+  "macro_bias": "range",
   "regime_state": "consolidation",
   "energy_recovery_lock": true,
   "day_shapes": [
@@ -48,7 +48,7 @@
     {
       "day": "Friday",
       "shape": "BS",
-      "dir": "down",
+      "dir": "up",
       "clock_anchors_utc": [
         "12:30Z",
         "14:00Z"
@@ -60,8 +60,8 @@
     "GBPUSD": -1
   },
   "pair_bias": {
-    "EURUSD": "LONG",
-    "GBPUSD": "LONG"
+    "EURUSD": "RANGE",
+    "GBPUSD": "RANGE"
   },
   "active_e2_shape": {
     "current_shape": "RWL",
@@ -70,7 +70,9 @@
     "chain": [
       "RWL",
       "SS",
-      "BS"
+      "BS",
+      "PBS",
+      "RWL"
     ],
     "confidence": 0.75
   },
@@ -81,7 +83,7 @@
       "degree": "MODERATE-HEAVY",
       "zfp": 5,
       "direction_from_spot": "ABOVE",
-      "distance_pips": 26.5
+      "distance_pips": 39.9
     },
     {
       "id": "Z13",
@@ -89,7 +91,7 @@
       "degree": "MODERATE-HEAVY",
       "zfp": 5,
       "direction_from_spot": "ABOVE",
-      "distance_pips": 35.9
+      "distance_pips": 49.3
     },
     {
       "id": "Z12",
@@ -97,7 +99,7 @@
       "degree": "HEAVY",
       "zfp": 32.4,
       "direction_from_spot": "ABOVE",
-      "distance_pips": 45.5
+      "distance_pips": 58.9
     },
     {
       "id": "Z10",
@@ -105,7 +107,7 @@
       "degree": "MODERATE",
       "zfp": 5,
       "direction_from_spot": "ABOVE",
-      "distance_pips": 74
+      "distance_pips": 87.4
     },
     {
       "id": "Z31",
@@ -113,7 +115,7 @@
       "degree": "HEAVY",
       "zfp": 31.8,
       "direction_from_spot": "BELOW",
-      "distance_pips": 141.3
+      "distance_pips": 127.9
     },
     {
       "id": "Z32",
@@ -121,10 +123,10 @@
       "degree": "HEAVY",
       "zfp": 32.4,
       "direction_from_spot": "BELOW",
-      "distance_pips": 156.1
+      "distance_pips": 142.7
     }
   ],
-  "nearest_macro_wall_distance_pips": 141.3,
+  "nearest_macro_wall_distance_pips": 39.9,
   "sweep_clocks": [
     {
       "day": "Monday",
@@ -159,7 +161,7 @@
       "session": "NY Overlap",
       "clock_type": "UNSCHEDULED_30M",
       "utc_window": "12:00-15:00 UTC",
-      "catalyst": "E2 BS (down)"
+      "catalyst": "E2 BS (up)"
     },
     {
       "day": "Daily Mon-Fri",
