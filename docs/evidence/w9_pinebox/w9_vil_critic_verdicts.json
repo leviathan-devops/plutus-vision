@@ -1,0 +1,42 @@
+{
+  "schema": "plutus-vision-vil-critic-receipt/v1",
+  "recordedAt": "2026-11-29T18:26:10Z",
+  "verdictToken": "SIDE_BY_SIDE_VERDICT: CLEANER_THAN_FABLE + TIMING_ALIGNED",
+  "critics": [
+    {
+      "conversationId": "89359a3d-b0d4-4ebd-8c57-c56a7b907031",
+      "role": "W9 Stage-2 Backtest Play Replay VIL Critic (Stage-2 1196x743 + Stage-1 1486x760 Final Sign-Off)",
+      "transcriptUri": "file:///home/leviathan/.gemini/antigravity/brain/89359a3d-b0d4-4ebd-8c57-c56a7b907031/.system_generated/logs/transcript.jsonl",
+      "verdict": "SIDE_BY_SIDE_VERDICT: CLEANER_THAN_FABLE + TIMING_ALIGNED",
+      "verifiedArtifacts": {
+        "w9_ide_DXY_2026-07-06.png": {"pineSha12": "230d2e11185a", "pngSha12": "97134e6254bd", "size": "1486x760"},
+        "w9_ide_EURUSD_2026-04-20.png": {"pineSha12": "f7133254c722", "pngSha12": "a21bd9661b2e", "size": "1486x760"},
+        "w9_ide_GBPUSD_2026-06-08.png": {"pineSha12": "9e7cc4b2eb1a", "pngSha12": "c4136880886f", "size": "1486x760"},
+        "w9_bt_DXY_2026-07-06_1_pre_mon.png": {"pineSha16": "230d2e11185a2f0a", "pngSha16": "cfd578541ef53f82", "size": "1196x743"},
+        "w9_bt_DXY_2026-07-06_2_mid_week.png": {"pineSha16": "230d2e11185a2f0a", "pngSha16": "2171b03ac029cf00", "size": "1196x743"},
+        "w9_bt_DXY_2026-07-06_3_fri_close.png": {"pineSha16": "230d2e11185a2f0a", "pngSha16": "b8c7f3a5512af080", "size": "1196x743", "fills": 2, "realizedUsd": 469.69},
+        "w9_bt_EURUSD_2026-04-20_3_fri_close.png": {"pineSha16": "f7133254c722d72c", "pngSha16": "38af7186d5eb55a2", "size": "1196x743"},
+        "w9_bt_GBPUSD_2026-06-08_3_fri_close.png": {"pineSha16": "9e7cc4b2eb1aa846", "pngSha16": "fdd844ee21625148", "size": "1196x743", "fills": 2, "realizedUsd": -100.0},
+        "w9_bt_DXY_2026-09-14_3_fri_close.png": {"pineSha16": "b617052ca6de2227", "pngSha16": "92ca1dfe337b043b", "size": "1196x743"},
+        "w9_bt_EURUSD_2026-10-05_3_fri_close.png": {"pineSha16": "396ce831f932e572", "pngSha16": "6be08bf79e34a01c", "size": "1196x743"},
+        "w9_bt_GBPUSD_2026-11-16_3_fri_close.png": {"pineSha16": "8c9a91fd31151be2", "pngSha16": "722fa77f4806c595", "size": "1196x743"}
+      },
+      "summary": "All Defects A, B, C, D and Stage-1 right-edge padding verified fixed with zero remaining pixel defects across Stage-2 Backtest Play Replay (1196x743) and Stage-1 IDE (1486x760) vs Fable reference oracles."
+    },
+    {
+      "conversationId": "f1ce21e4-0a8a-48ce-bf00-203ea8e09b8f",
+      "role": "W9 v3 DXY Jul-06 Side-by-Side Oracle Critic",
+      "verdict": "SIDE_BY_SIDE_VERDICT: CLEANER_THAN_FABLE + TIMING_ALIGNED"
+    },
+    {
+      "conversationId": "6d7076c1-75a1-4876-bb17-5f113c80e152",
+      "role": "W9 EURUSD Apr-20 Side-by-Side Oracle Critic",
+      "verdict": "SIDE_BY_SIDE_VERDICT: CLEANER_THAN_FABLE + TIMING_ALIGNED"
+    },
+    {
+      "conversationId": "9af14914-ba90-48f9-a15e-d12183fa5fb9",
+      "role": "W9 GBPUSD Jun-08 Side-by-Side Oracle Critic",
+      "verdict": "SIDE_BY_SIDE_VERDICT: CLEANER_THAN_FABLE + TIMING_ALIGNED"
+    }
+  ]
+}

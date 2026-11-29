@@ -1,0 +1,220 @@
+{
+  "generatedAt": "2026-11-29T18:23:39.583103+00:00",
+  "viewport": {
+    "w": 1196,
+    "h": 743,
+    "vis": "visible"
+  },
+  "items": [
+    {
+      "pair": "DXY",
+      "week": "2026-04-20",
+      "pineSha": "b448f0827f9c104a16d9d5ccf4a9206b326e850245b372521e06e4b3649cc929",
+      "pngSha": "875fc12d79dfa0179432a0580bdaefa96ac94247bf90e55f2016ae2535037cd9",
+      "width": 1486,
+      "height": 760,
+      "bytes": 124824,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_DXY_2026-04-20.png"
+    },
+    {
+      "pair": "DXY",
+      "week": "2026-06-08",
+      "pineSha": "c417eb2d17e200103ccbb635f583b6cf9b551709c905e7c65c30570448e030fe",
+      "pngSha": "03f2de3d1ba9a4b9acbd49e9f8f3bf88874f31df45f3e4ebe791b78ff8fc689e",
+      "width": 1486,
+      "height": 760,
+      "bytes": 96770,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_DXY_2026-06-08.png"
+    },
+    {
+      "pair": "DXY",
+      "week": "2026-07-06",
+      "pineSha": "230d2e11185a2f0a0185b86b5f561e2d541862029e7c28c8a143a18f0ff0132f",
+      "pngSha": "97134e6254bd61a4d104e7102b66c81d791a1dde19f0573b54e5a406b6a69598",
+      "width": 1486,
+      "height": 760,
+      "bytes": 126919,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_DXY_2026-07-06.png"
+    },
+    {
+      "pair": "DXY",
+      "week": "2026-09-14",
+      "pineSha": "b617052ca6de222714489d8eb471f912b4b547505e5d6e10f7aec48ee70c5171",
+      "pngSha": "27c9a72a69a9c9ec975a345e617cd9982bb4ead3721c3a0ae5b2ec9f5a4e7899",
+      "width": 1486,
+      "height": 760,
+      "bytes": 105797,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_DXY_2026-09-14.png"
+    },
+    {
+      "pair": "DXY",
+      "week": "2026-10-05",
+      "pineSha": "4a5deba2fad647d182a3f726c787465fdf0de25680fd143bf8543fba2bc1b8ad",
+      "pngSha": "aea5decf7dec22111775c4550628058c9d02ddbd7c8653790a0943d3953ee52e",
+      "width": 1486,
+      "height": 760,
+      "bytes": 99348,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_DXY_2026-10-05.png"
+    },
+    {
+      "pair": "DXY",
+      "week": "2026-11-02",
+      "pineSha": "89c8f14ab3291c643cf6010bfe7a1ecb6804de21bf2d05aa00f4538228b93c82",
+      "pngSha": "f6f4e4c83bf46acf5156b67e3c7f2260809fbf71a00dd45daa91965e46628f4b",
+      "width": 1486,
+      "height": 760,
+      "bytes": 111679,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_DXY_2026-11-02.png"
+    },
+    {
+      "pair": "DXY",
+      "week": "2026-11-16",
+      "pineSha": "9c52bd6661285e67c5e699bf0ca734450ff50be8d859974f17806ad5a86093d9",
+      "pngSha": "6334c45938acdeedbad8404fe0b3e6c1f68bdcbb8c96ed2df087d633d0ab0d8a",
+      "width": 1486,
+      "height": 760,
+      "bytes": 119675,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_DXY_2026-11-16.png"
+    },
+    {
+      "pair": "EURUSD",
+      "week": "2026-04-20",
+      "pineSha": "f7133254c722d72caec9c58dfc522f123b880194c55181d2df0cb9b44133a1f9",
+      "pngSha": "a21bd9661b2e42939ec995aacb7e328ff9885b106acf2ed3cfa48c1802995590",
+      "width": 1486,
+      "height": 760,
+      "bytes": 114752,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_EURUSD_2026-04-20.png"
+    },
+    {
+      "pair": "EURUSD",
+      "week": "2026-06-08",
+      "pineSha": "a54904c6975b99ea4603f19062024b3de816c56906ea91dabbe07818f9edef67",
+      "pngSha": "b14a1cbfabe61e0ed64d553592e369941b5ec82b8ca19120ccaa958e96f0db79",
+      "width": 1486,
+      "height": 760,
+      "bytes": 128859,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_EURUSD_2026-06-08.png"
+    },
+    {
+      "pair": "EURUSD",
+      "week": "2026-07-06",
+      "pineSha": "a706117f259e5d267d2857673acb661a3348beed48f2d7bd0dc09f730644809d",
+      "pngSha": "0e6cf6c874fbedb6cfa68c5472a7fe82ad86f174f905cfbdbda4bc947eca58aa",
+      "width": 1486,
+      "height": 760,
+      "bytes": 120438,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_EURUSD_2026-07-06.png"
+    },
+    {
+      "pair": "EURUSD",
+      "week": "2026-09-14",
+      "pineSha": "49a0efa717cd553c3de7850138227fd3a683e27e385f7cdd103f531996c43cb2",
+      "pngSha": "a99eb056a85f68032c65e374945839838f5d32892dcf0114d4f710cb8e6be1b5",
+      "width": 1486,
+      "height": 760,
+      "bytes": 112691,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_EURUSD_2026-09-14.png"
+    },
+    {
+      "pair": "EURUSD",
+      "week": "2026-10-05",
+      "pineSha": "396ce831f932e572a582079e0c8d039dc5fc43480a9e4d1ce8230c5f6a47cae7",
+      "pngSha": "dd5e41951594fadd751a9c0446d5aeef7de91b1e864f6eaaa42f52c85925e427",
+      "width": 1486,
+      "height": 760,
+      "bytes": 101257,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_EURUSD_2026-10-05.png"
+    },
+    {
+      "pair": "EURUSD",
+      "week": "2026-11-02",
+      "pineSha": "c46d959e0091bbc05d334b24742de050c617e48419d10ce7e359a0f0d87680de",
+      "pngSha": "aa3b2dca866360ae4a6af1ce34bfa85ab2cd500cfb9487d5f57ebdad293ee8bd",
+      "width": 1486,
+      "height": 760,
+      "bytes": 111861,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_EURUSD_2026-11-02.png"
+    },
+    {
+      "pair": "EURUSD",
+      "week": "2026-11-16",
+      "pineSha": "967319329358fcf1d030564f0f8d75737786fd3835b9563e36e15d004e4a2ab3",
+      "pngSha": "6f55cbd09fce22393725f00e9bb7e0567a50cbea1311c34ff7636e353f898d32",
+      "width": 1486,
+      "height": 760,
+      "bytes": 85605,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_EURUSD_2026-11-16.png"
+    },
+    {
+      "pair": "GBPUSD",
+      "week": "2026-04-20",
+      "pineSha": "310ca039b712cfebada99945468a39253ef6ed63a6f2b92b65b0c76c2deb4775",
+      "pngSha": "25ba483a469ee6a8a33647be2bd14a7ae8682b739aec93c72c343b4472df82d9",
+      "width": 1486,
+      "height": 760,
+      "bytes": 103113,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_GBPUSD_2026-04-20.png"
+    },
+    {
+      "pair": "GBPUSD",
+      "week": "2026-06-08",
+      "pineSha": "9e7cc4b2eb1aa84656ddc8524a8337071ab8b93ac8afd74cb09aaa5b75f7bf19",
+      "pngSha": "c4136880886face096b8d5e86a9337c2082c4e1f19967bcf641ba3faa6b967f0",
+      "width": 1486,
+      "height": 760,
+      "bytes": 111588,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_GBPUSD_2026-06-08.png"
+    },
+    {
+      "pair": "GBPUSD",
+      "week": "2026-07-06",
+      "pineSha": "8e4b2fc00affb467defcb96ae7ed96fc34aeb2b4ec8ead65bfdaed484a016d0a",
+      "pngSha": "acdb1d05258d70dba28ad9c55bfaff750787369164d858917c6b660501baabcc",
+      "width": 1486,
+      "height": 760,
+      "bytes": 121632,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_GBPUSD_2026-07-06.png"
+    },
+    {
+      "pair": "GBPUSD",
+      "week": "2026-09-14",
+      "pineSha": "9607b5b591ed4040a1ecee295a9495dfa69886370e7c5f8f3e2c613b9fd50f57",
+      "pngSha": "6580e27ff4dc92b4ca741649b047c7fed17364da64b6ccda7bb995193a25fc4f",
+      "width": 1486,
+      "height": 760,
+      "bytes": 125991,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_GBPUSD_2026-09-14.png"
+    },
+    {
+      "pair": "GBPUSD",
+      "week": "2026-10-05",
+      "pineSha": "0925fc8ce585c4a1e50db4764fdff604e8caae3ca2fd2dd709c70df315a5ef32",
+      "pngSha": "f7be376f1e584860bc7e475329d4d81bd0f7108024bb16878514d8ff8a0abbd5",
+      "width": 1486,
+      "height": 760,
+      "bytes": 135650,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_GBPUSD_2026-10-05.png"
+    },
+    {
+      "pair": "GBPUSD",
+      "week": "2026-11-02",
+      "pineSha": "69b5b1194b5e982139be877f6f3488077028cadcd22afb1f4a690b158d10508d",
+      "pngSha": "7019deefe191200a218dc26f8723b8320f221e6527cfc784b92b97feea001c7e",
+      "width": 1486,
+      "height": 760,
+      "bytes": 122696,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_GBPUSD_2026-11-02.png"
+    },
+    {
+      "pair": "GBPUSD",
+      "week": "2026-11-16",
+      "pineSha": "8c9a91fd31151be2a67bb49e74b633cc6568500a719935e82269c53302cd4b3d",
+      "pngSha": "ae9934d16136669761a56ed88516cde6c0a2623d9e3852381ff6bad3bce6617f",
+      "width": 1486,
+      "height": 760,
+      "bytes": 97795,
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision/docs/evidence/w9_pinebox/w9_ide_GBPUSD_2026-11-16.png"
+    }
+  ]
+}

@@ -410,6 +410,7 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
         view = cur['active']['chain'] if cur['active'] else cur['chain']
         d = next((x for x in view.get('days', []) if x['day'] == DAYS[i]), None) or next((x for x in chain['days'] if x['day'] == DAYS[i]), None)
         if d is not None:
+            d = dict(d, shapes=list(d.get('shapes', [])))
             days.append(d)
         seg = _cut(view['path'], t_a, t_e)
         if i > 0 and len(seg) > 1:

@@ -1,0 +1,335 @@
+//@version=6
+indicator("PLUTUS VISION DXY 2026-09-14", overlay=true, max_boxes_count=500, max_labels_count=500, max_lines_count=500)
+// week of 2026-09-14 (DXY); every number computed by e1_tool from data closed before the anchor 2026-09-14 06:00 UTC (Monday London open)
+show_ip = input.bool(true, "E1 IP Zones")
+show_disc = input.bool(false, "E1 Discovery Zones (levels to watch)")
+show_lv = input.bool(false, "E1 levels inside IP zones")
+show_lsz = input.bool(true, "E1 LSZ")
+show_lsz_reach = input.bool(false, "E1 LSZ 10p Sweep Reach")
+show_opt = input.bool(true, "E1 Option Strikes")
+show_sd = input.bool(true, "E1 Supply / Demand 4H")
+show_ltf = input.bool(false, "E1 Supply / Demand 1H + 30m + 15m")
+show_lq = input.bool(false, "E1 Liquidity ladder 1H (V1 data)")
+show_lq4 = input.bool(false, "E1 Liquidity bands 4H (V1 data)")
+show_ob = input.bool(false, "V1 order blocks (data)")
+show_far = input.bool(false, "E1 zones beyond this week's reach")
+show_v1s = input.bool(false, "V1 4H liquidity bands standing alone (the sealed V1 draws them)")
+show_e2 = input.bool(true, "E2 Shape chain")
+show_e2_boxes = input.bool(false, "E2 Daily Regime Boxes")
+show_alt_e2 = input.bool(false, "E2 Alternative Chain")
+show_e3 = input.bool(true, "E3 Trade setups")
+show_e4 = input.bool(false, "E4 Rockets")
+show_tbl = input.bool(true, "Info Table")
+vis_hi_150 = ta.highest(high, 150)
+isPair = str.contains(syminfo.ticker, "DXY")
+if barstate.islast and isPair
+    if show_lq
+        box.new(1788728400000, 99.668, 1789765200000, 99.641, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.619, 1789765200000, 99.592, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.568, 1789765200000, 99.541, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.466, 1789765200000, 99.439, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.392, 1789765200000, 99.365, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.353, 1789765200000, 99.326, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.231, 1789765200000, 99.204, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.166, 1789765200000, 99.139, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.102, 1789765200000, 99.075, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.063, 1789765200000, 99.036, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.018, 1789765200000, 98.991, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.943, 1789765200000, 98.916, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.900, 1789765200000, 98.873, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.831, 1789765200000, 98.804, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.762, 1789765200000, 98.735, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.688, 1789765200000, 98.661, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.617, 1789765200000, 98.590, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)
+    if show_lq4
+        box.new(1788728400000, 99.613, 1789765200000, 99.555, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.461, 1789765200000, 99.403, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.353, 1789765200000, 99.295, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.231, 1789765200000, 99.173, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.118, 1789765200000, 99.060, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.018, 1789765200000, 98.960, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.934, 1789765200000, 98.876, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.831, 1789765200000, 98.773, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)
+    if show_lq4 and show_v1s
+        na
+    if show_ob
+        box.new(1789052400000, 99.061, 1789765200000, 98.875, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1788951600000, 98.797, 1789765200000, 98.599, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.778, 1789765200000, 98.562, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.619, 1789765200000, 99.562, bgcolor=color.new(color.rgb(247,124,128), 88), border_color=color.new(color.rgb(247,124,128), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1789005600000, 98.782, 1789765200000, 98.706, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1789336800000, 99.151, 1789765200000, 99.073, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1789012800000, 98.743, 1789765200000, 98.713, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1789336800000, 99.103, 1789765200000, 99.073, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1789025400000, 98.747, 1789765200000, 98.714, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+        box.new(1788963300000, 98.676, 1789765200000, 98.601, bgcolor=color.new(color.rgb(49,121,245), 88), border_color=color.new(color.rgb(49,121,245), 62), border_width=1, xloc=xloc.bar_time)
+    if show_sd
+        box.new(1788728400000, 99.780, 1789765200000, 99.695, bgcolor=color.new(color.rgb(242,54,69), 86), border_color=color.new(color.rgb(242,54,69), 25), border_width=2, xloc=xloc.bar_time)
+        label.new(1788934032000, 99.737, "4H BoM", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)
+        box.new(1788728400000, 99.605, 1789765200000, 99.596, bgcolor=color.new(color.rgb(242,54,69), 86), border_color=color.new(color.rgb(242,54,69), 25), border_width=2, xloc=xloc.bar_time)
+        label.new(1788934032000, 99.601, "4H MoM", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)
+        box.new(1788994800000, 98.834, 1789765200000, 98.747, bgcolor=color.new(color.rgb(41,98,255), 86), border_color=color.new(color.rgb(41,98,255), 25), border_width=2, xloc=xloc.bar_time)
+        label.new(1789002000000, 98.791, "4H BoM", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)
+    if show_sd and show_far
+        na
+    if show_ltf
+        box.new(1788728400000, 99.891, 1789765200000, 99.862, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.863, 1789765200000, 99.842, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.780, 1789765200000, 99.725, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.605, 1789765200000, 99.596, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.566, 1789765200000, 99.508, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.500, 1789765200000, 99.454, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.434, 1789765200000, 99.405, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.390, 1789765200000, 99.349, bgcolor=color.new(color.rgb(242,54,69), 92), border_color=color.new(color.rgb(242,54,69), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789355700000, 99.307, 1789765200000, 99.286, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789351200000, 99.204, 1789765200000, 99.184, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789342200000, 99.156, 1789765200000, 99.102, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789336800000, 99.103, 1789765200000, 99.073, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789059600000, 99.019, 1789765200000, 98.955, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789056900000, 98.960, 1789765200000, 98.920, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789032600000, 98.809, 1789765200000, 98.771, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1789025400000, 98.747, 1789765200000, 98.714, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+    if show_ltf and show_far
+        box.new(1788964200000, 98.686, 1789765200000, 98.644, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788962400000, 98.686, 1789765200000, 98.601, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.615, 1789765200000, 98.586, bgcolor=color.new(color.rgb(41,98,255), 92), border_color=color.new(color.rgb(41,98,255), 55), border_width=1, xloc=xloc.bar_time)
+    if show_lsz
+        na
+    if show_lsz and show_far
+        na
+    // Zone Synthesis Re-verification: 9 zones verified | 0 zones corrected | 9 zones unchanged | Corrections: none
+    // KEY SUPPORT BAND: 98.983-99.074 (core) | 98.916-98.983 (spike extends to 98.916) | Core = primary support, Spike = LSZ target
+    if show_ip
+        // #1 RESISTANCE CEILING 99.344-99.421 MODERATE-HEAVY 9.0/14 Soft Wall Tier 2 | BoM Depleted 3 reactions | TP-TARGET
+        box.new(1788728400000, 99.421, 1789765200000, 99.344, bgcolor=color.new(color.rgb(210,80,40), 78), border_color=color.new(color.rgb(210,80,40), 18), border_width=2, xloc=xloc.bar_time)
+        label.new(1788934032000, 99.383, "RES CEILING | 38% (30-50%) ZFP | BoM", xloc=xloc.bar_time, style=label.style_none, textcolor=color.white, size=size.tiny)
+        // #2 MID-RANGE SUPPORT 99.142-99.235 MODERATE 7.0/14 Soft Wall Tier 2 | BoM Active 1 reactions | ENTRY-PRIMARY
+        box.new(1788728400000, 99.235, 1789765200000, 99.142, bgcolor=color.new(color.rgb(40,190,180), 78), border_color=color.new(color.rgb(40,190,180), 18), border_width=2, xloc=xloc.bar_time)
+        label.new(1788934032000, 99.189, "MID SUPPORT | 48% (30-50%) ZFP | BoM", xloc=xloc.bar_time, style=label.style_none, textcolor=color.white, size=size.tiny)
+        // #3 KEY SUPPORT BAND 98.983-99.074 MODERATE 7.0/14 Soft Wall Tier 2 | MoM Active 1 reactions | TP-TARGET
+        box.new(1788728400000, 99.074, 1789765200000, 98.983, bgcolor=color.new(color.rgb(40,190,180), 78), border_color=color.new(color.rgb(40,190,180), 18), border_width=2, xloc=xloc.bar_time)
+        label.new(1788934032000, 99.028, "KEY SUPPORT | 44% (30-50%) ZFP | MoM", xloc=xloc.bar_time, style=label.style_none, textcolor=color.white, size=size.tiny)
+    if show_ip and show_far
+        na
+    if show_ip
+        box.new(1788728400000, 99.780, 1789765200000, 99.720, bgcolor=color.new(color.rgb(220,100,50), 94), border_color=color.new(color.rgb(220,100,50), 72), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 99.596, 1789765200000, 99.536, bgcolor=color.new(color.rgb(220,100,50), 94), border_color=color.new(color.rgb(220,100,50), 72), border_width=1, xloc=xloc.bar_time)
+        box.new(1788728400000, 98.792, 1789765200000, 98.732, bgcolor=color.new(color.rgb(40,190,180), 94), border_color=color.new(color.rgb(40,190,180), 72), border_width=1, xloc=xloc.bar_time)
+    if show_disc
+        na
+    if show_ip and show_lv
+        line.new(1788728400000, 99.344, 1789765200000, 99.344, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-10 camarilla R4
+        line.new(1788728400000, 99.391, 1789765200000, 99.391, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-11 fib R2
+        line.new(1788728400000, 99.384, 1789765200000, 99.384, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Liquidity Sweep Target (D1 swing low 06-15) CONFLUENT
+        line.new(1788728400000, 99.418, 1789765200000, 99.418, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Liquidity Sweep Target (D1 swing low 08-03) CONFLUENT
+        line.new(1788728400000, 99.368, 1789765200000, 99.368, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Supply Ceiling Target (D1 swing high 09-11)
+        line.new(1788728400000, 99.406, 1789765200000, 99.406, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Repeated Low Magnet (2x) INSTITUTIONAL MAGNET
+        line.new(1788728400000, 99.403, 1789765200000, 99.403, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Minor Swing Level (4H low)
+        line.new(1788728400000, 99.392, 1789765200000, 99.392, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Minor Swing Level (4H high)
+        line.new(1788728400000, 99.366, 1789765200000, 99.366, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Session high 09-14 (to the anchor)
+        line.new(1788728400000, 99.235, 1789765200000, 99.235, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot weekly camarilla R2
+        line.new(1788728400000, 99.164, 1789765200000, 99.164, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot weekly camarilla R1
+        line.new(1788728400000, 99.226, 1789765200000, 99.226, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-09 classic R3
+        line.new(1788728400000, 99.181, 1789765200000, 99.181, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-10 fib R1
+        line.new(1788728400000, 99.209, 1789765200000, 99.209, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-10 camarilla R3
+        line.new(1788728400000, 99.163, 1789765200000, 99.163, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-10 camarilla R2
+        line.new(1788728400000, 99.142, 1789765200000, 99.142, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-11 classic PP
+        line.new(1788728400000, 99.205, 1789765200000, 99.205, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-11 camarilla R3
+        line.new(1788728400000, 99.168, 1789765200000, 99.168, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-11 camarilla R2
+        line.new(1788728400000, 99.199, 1789765200000, 99.199, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Minor Swing Level (4H high)
+        line.new(1788728400000, 99.187, 1789765200000, 99.187, xloc=xloc.bar_time, color=color.new(color.rgb(200,150,255), 68), width=1)   // Fib 23.6% of prior week
+        line.new(1788728400000, 99.020, 1789765200000, 99.020, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot weekly classic PP
+        line.new(1788728400000, 99.024, 1789765200000, 99.024, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot weekly camarilla S1
+        line.new(1788728400000, 99.063, 1789765200000, 99.063, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-09 classic R2
+        line.new(1788728400000, 98.993, 1789765200000, 98.993, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-10 classic PP
+        line.new(1788728400000, 98.983, 1789765200000, 98.983, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-10 camarilla S2
+        line.new(1788728400000, 99.028, 1789765200000, 99.028, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-10 camarilla S1
+        line.new(1788728400000, 98.988, 1789765200000, 98.988, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-11 fib S1
+        line.new(1788728400000, 99.057, 1789765200000, 99.057, xloc=xloc.bar_time, color=color.new(color.rgb(230,230,230), 68), width=1)   // pivot daily 09-11 camarilla S1
+        line.new(1788728400000, 99.025, 1789765200000, 99.025, xloc=xloc.bar_time, color=color.new(color.rgb(250,220,90), 68), width=1)   // MA TRIPLE+ [SMA100 1H, SMA20 4H, EMA100 1H, EMA20 4H, SMA50 
+        line.new(1788728400000, 99.070, 1789765200000, 99.070, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Minor Swing Level (4H low)
+        line.new(1788728400000, 99.018, 1789765200000, 99.018, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Prior daily high 09-08
+        line.new(1788728400000, 99.073, 1789765200000, 99.073, xloc=xloc.bar_time, color=color.new(color.rgb(120,220,255), 68), width=1)   // Prior daily close 09-10
+        line.new(1788728400000, 99.074, 1789765200000, 99.074, xloc=xloc.bar_time, color=color.new(color.rgb(200,150,255), 68), width=1)   // Fib 38.2% of prior week
+        line.new(1788728400000, 99.000, 1789765200000, 99.000, xloc=xloc.bar_time, color=color.new(color.rgb(200,150,255), 68), width=1)   // Round number big figure
+    if show_opt
+        na
+    if show_sd
+        na
+    if show_ip
+        box.new(1789538400000, 99.602, 1789765200000, 99.513, bgcolor=color.new(color.rgb(225,131,30), 80), border_color=color.new(color.rgb(225,131,30), 25), border_width=1, xloc=xloc.bar_time)
+        label.new(1789848000000, 99.557, "EQUILIBRIUM (Wed)", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)
+    if show_e2
+        y_sky_rt = math.max(99.927, nz(vis_hi_150, 99.927) + 0.094)
+        y_pad_rt = y_sky_rt + 0.202
+        line.new(1789365600000, y_pad_rt, 1789369200000, y_pad_rt, xloc=xloc.bar_time, color=color.new(#131722, 88), width=1)
+        if show_e2_boxes
+            box.new(1789365600000, 99.392, 1789419600000, 99.142, bgcolor=color.new(color.rgb(186,204,218), 94), border_color=color.new(color.rgb(186,204,218), 62), border_width=1, xloc=xloc.bar_time)
+        label.new(1789401600000, y_sky_rt + 0.000, "Mon SS\n80%", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb(186,204,218), size=size.tiny)
+        if show_e2_boxes
+            box.new(1789419600000, 99.707, 1789506000000, 99.430, bgcolor=color.new(color.rgb(186,204,218), 94), border_color=color.new(color.rgb(186,204,218), 62), border_width=1, xloc=xloc.bar_time)
+        label.new(1789452000000, y_sky_rt + 0.098, "Tue SS\n80%", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb(186,204,218), size=size.tiny)
+        if show_e2_boxes
+            box.new(1789506000000, 99.816, 1789592400000, 99.437, bgcolor=color.new(color.rgb(186,204,218), 94), border_color=color.new(color.rgb(186,204,218), 62), border_width=1, xloc=xloc.bar_time)
+        label.new(1789538400000, y_sky_rt + 0.000, "Wed SS\n80%", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb(186,204,218), size=size.tiny)
+        if show_e2_boxes
+            box.new(1789592400000, 99.737, 1789678800000, 99.427, bgcolor=color.new(color.rgb(255,183,77), 94), border_color=color.new(color.rgb(255,183,77), 62), border_width=1, xloc=xloc.bar_time)
+        label.new(1789624800000, y_sky_rt + 0.098, "Thu SS/BS\nup 52%", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb(255,183,77), size=size.tiny)
+        if show_e2_boxes
+            box.new(1789678800000, 99.737, 1789765200000, 99.370, bgcolor=color.new(color.rgb(129,199,132), 94), border_color=color.new(color.rgb(129,199,132), 62), border_width=1, xloc=xloc.bar_time)
+        label.new(1789711200000, y_sky_rt + 0.000, "Fri R/RS\n27%", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb(129,199,132), size=size.tiny)
+        line.new(1789365600000, 99.314, 1789371000000, 99.194, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789371000000, 99.194, 1789394400000, 99.370, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789394400000, 99.370, 1789452000000, 99.624, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789452000000, 99.624, 1789473600000, 99.430, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789473600000, 99.430, 1789522200000, 99.568, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789522200000, 99.568, 1789560000000, 99.816, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789560000000, 99.816, 1789592400000, 99.626, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789592400000, 99.626, 1789648200000, 99.555, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789648200000, 99.555, 1789684200000, 99.737, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        line.new(1789684200000, 99.737, 1789765200000, 99.370, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)
+        if show_alt_e2
+            line.new(1789365600000, 99.314, 1789371000000, 99.370, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789371000000, 99.370, 1789394400000, 99.194, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789394400000, 99.194, 1789419600000, 99.264, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789419600000, 99.480, 1789457400000, 99.370, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789457400000, 99.370, 1789480800000, 99.194, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789480800000, 99.194, 1789506000000, 99.264, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789506000000, 99.625, 1789543800000, 99.370, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789543800000, 99.370, 1789567200000, 99.194, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789567200000, 99.194, 1789592400000, 99.139, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789592400000, 100.321, 1789648200000, 99.018, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789648200000, 99.018, 1789657200000, 98.843, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789657200000, 98.843, 1789678800000, 98.879, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+            line.new(1789678800000, 100.232, 1789765200000, 98.933, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)
+    if show_e3
+        // DX1 Thu BS LONG E 98.831 SL 98.678 TP 99.685 RRR 5.58 | GOD_TIER HTF Swing / NY Mid | entry internal LQZ rung; SL (b) 1 pip inside the close edge of the shield (1H rung beyond the first) (re-anchored outward: RRR over the 15R ceiling, E3C:365); TP 4H target zone near edge + 1 pip (strong zone)
+        box.new(1789592400000, 98.831, 1789678800000, 98.678, bgcolor=color.new(color.rgb(242,54,69), 84), border_color=color.new(color.rgb(242,54,69), 10), border_width=1, xloc=xloc.bar_time)
+        box.new(1789592400000, 98.851, 1789678800000, 98.831, bgcolor=color.new(color.rgb(8,153,129), 76), border_color=color.new(color.rgb(8,153,129), 50), border_width=1, xloc=xloc.bar_time)
+        box.new(1789592400000, 99.685, 1789678800000, 98.831, bgcolor=color.new(color.rgb(8,153,129), 88), border_color=color.new(color.rgb(8,153,129), 10), border_width=1, xloc=xloc.bar_time)
+        label.new(1789583580001, 98.601, "[GOD] DX1 BS L 5.6R", xloc=xloc.bar_time, style=label.style_none, textcolor=color.white, size=size.tiny)
+        line.new(1789365600000, 98.561, 1789369200000, 98.561, xloc=xloc.bar_time, color=color.new(#131722, 98), width=1)
+    if show_e4
+        na
+    if show_tbl
+        var table tb = table.new(position.top_right, 2, 13, bgcolor=color.new(color.black, 12), border_color=color.rgb(40,40,45), border_width=1)
+        table.cell(tb, 0, 0, "PLUTUS VISION V4", text_color=color.rgb(100,150,255), bgcolor=color.rgb(20,20,40), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 0, "DXY Sep14-18", text_color=color.rgb(100,150,255), bgcolor=color.rgb(20,20,40), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 1, "Chain", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 1, "SS -> BS -> R -> RS | 27%", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 2, "Alt chain", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 2, "SS -> BS -> R | 26%", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 3, "Days", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 3, "Mon SS | Tue SS | Wed SS | Thu SS+BS | Fri R+RS", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 4, "ZONES", text_color=color.rgb(100,150,255), bgcolor=color.rgb(20,20,40), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 4, "", text_color=color.rgb(100,150,255), bgcolor=color.rgb(20,20,40), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 5, "RESISTANCE CEILING", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 5, "99.34-99.42 | MODERATE-HEAVY | 38% (30-50%) ZFP", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 6, "MID-RANGE SUPPORT", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 6, "99.14-99.23 | MODERATE | 48% (30-50%) ZFP", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 7, "KEY SUPPORT BAND", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 7, "98.98-99.07 | MODERATE | 44% (30-50%) ZFP", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 8, "-", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 8, "-", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 9, "-", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 9, "-", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 10, "-", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 10, "-", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 11, "TRADES", text_color=color.rgb(100,150,255), bgcolor=color.rgb(20,20,40), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 11, "", text_color=color.rgb(100,150,255), bgcolor=color.rgb(20,20,40), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 0, 12, "[GOD] DX1 LONG Thu BS", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+        table.cell(tb, 1, 12, "E 98.83 | SL 98.68 | TP 99.68 (5.6R)", text_color=color.white, bgcolor=color.new(color.black, 10), text_size=size.tiny, text_halign=text.align_left)
+
+// ENGINE 2 - MACRO SHAPE CHAIN MAP | WEEK OF 2026-09-14 | DXY
+// Primary Timeframe: 1H | Structural Validation: 4H
+// Current Shape: SS range (HIGH) | Anchoring Zone: MID-RANGE SUPPORT | ZFP: 48% (30-50%) | 09-14 TKY: 1H close through MID-RANGE SUPPORT (ZFP 47.8), price still beyond | FA 9: 3 piercing sessions -> 'EXPECT 1-2 FULL DAYS OF HTF CONSOLIDATION'
+// Ceiling: RESISTANCE CEILING [IP BoM Depleted ZFP 37.5] -> PIERCED (ZFP 37.5% (30-45% Soft Wall): likely pierced under pressure (6.4.1))
+// Floor: MID-RANGE SUPPORT [IP BoM Active ZFP 47.8] -> FAIL (ZFP 47.8% > 45: bounding zone fails (6.4.1))
+// 4H Structural Validation: rejects - 4H close beyond the floor
+// Direction Validation 6-check for up: 4H trend=up, BoM alignment=up, liquidity sweep=down, zone failure=up, macro shape=None, counter-trend risk NONE=None -> 1 disagree
+// Breakout direction: up | 4H structure=up + 1H pressure=up ([('candle size', 'up'), ('wick direction', 'up'), ('triangle', None), ('net flow', 'up')]) | ZFP c=37.5 f=47.8
+// Key rule (E2X:235): no strong 4H pressure zone within reach -> 'BS is most likely days away. This is swing scalp valley'
+// Trading Speed (6.10): raw timing = Wed -> adjusted = Thu
+//   -> SS range sessions LON Mon .. TKY Thu | Trigger: consolidation (post-energy) between MID-RANGE SUPPORT and RESISTANCE CEILING | HIGH -> cumulative 0.8
+//   -> BS up sessions LON Thu .. NY Thu | Trigger: RESISTANCE CEILING goes (PIERCED) -> BS toward 4H (Unmitigated) | BoM (2 Dual-Timing sessions) | MODERATE-HIGH -> cumulative 0.52
+//   -> R range sessions TKY Fri .. TKY Fri | Trigger: 4H (Unmitigated) | BoM [BODY_CONSOL_R ZFP=37.5% opt=0M hvn=True lvn=False]: HVN mid-zone consolidation -> R | HIGH -> cumulative 0.42
+//   -> RS range sessions LON Fri .. NY Fri | Trigger: 6.4.1 'R -> RS (Range Shift): new equilibrium established at target' | MODERATE-HIGH -> cumulative 0.27
+// CONSOLIDATION PHASE DETECTION: Phase: Late | Bounding Zones: Ceiling=[RESISTANCE CEILING, ZFP 37.5%], Floor=[MID-RANGE SUPPORT, ZFP 47.8%] | Valid Setup Types: Swing Scalps + BS Transition Entry | ZFP Trend on Bounding Zone: rising - breakout imminent (pre-conditions on RESISTANCE CEILING, MID-RANGE SUPPORT)
+// chain: SS [HIGH, cum 0.8] -> BS [MODERATE-HIGH, cum 0.52] -> R [HIGH, cum 0.42] -> RS [MODERATE-HIGH, cum 0.27]
+// PRIMARY: SS -> BS -> R -> RS | DECISION ZONE: MID-RANGE SUPPORT ZFP 47.8% > 45 or a 1H close beyond it -> ALTERNATIVE: SS -> BS -> R [confidence 0.26]
+// DAILY ANCHOR Tue trading-day open 2026-09-14 21:00 UTC: price 99.480
+// DAILY ZONE UPDATE Tue London open 2026-09-15 06:00 UTC (L-53): lsz 99.636-99.736
+// DAILY ANCHOR Wed trading-day open 2026-09-15 21:00 UTC: price 99.625
+// DAILY ZONE UPDATE Wed London open 2026-09-16 06:00 UTC (L-53): sd 99.658-99.674; lsz 99.437-99.537; ip 99.513-99.602
+// DAILY ANCHOR Thu trading-day open 2026-09-16 21:00 UTC: price 100.321
+// DAILY ZONE UPDATE Thu London open 2026-09-17 06:00 UTC (L-53): sd 100.306-100.332; sd 99.633-99.652; lsz 100.254-100.354; ip 100.990-101.050
+// DAILY ANCHOR Fri trading-day open 2026-09-17 21:00 UTC: price 100.232
+// DAILY ZONE UPDATE Fri London open 2026-09-18 06:00 UTC (L-53): sd 100.192-100.216; sd 100.131-100.186; sd 100.036-100.110; lsz 100.022-100.122; ip 100.284-100.354; ip 99.979-100.071
+// --- VOLATILITY TRIGGERS (as of the anchor) ---
+// Protocol D 2-Year note: 2026-08-25 01:00 PM ET bid-to-cover 2.60 >= 2.6x -> VOLATILITY TRIGGER
+// Protocol D 5-Year note: 2026-08-26 01:00 PM ET bid-to-cover 2.37
+// Protocol D 10-Year note: 2026-09-09 01:00 PM ET bid-to-cover 2.71 >= 2.6x -> VOLATILITY TRIGGER
+// Protocol D auctions this week: 2026-09-15 01:00 PM ET Bond 20-Year; 2026-09-17 01:00 PM ET Note 10-Year
+// Protocol G EIA crude: week ending 2026-09-04 change -0.391M vs previous -4.450M, deviation +4.059M | this week's release 2026-09-16 10:30 AM ET
+// Protocol E ON RRP: 2026-09-11 accepted USD 5.255bn vs 2026-09-10 USD 4.736bn, change +0.519bn | Protocol F red folder: NO DATA
+// --- DAY-BY-DAY DECOMPOSITION ---
+// Mon: SS range | Key Zone: RESISTANCE CEILING | Triggers: red folder: NO DATA | Confidence: 80%
+// Tue: SS range | Key Zone: RESISTANCE CEILING | Triggers: 01:00 PM NY Bond 20-Year auction; red folder: NO DATA | Confidence: 80%
+// Wed: SS range | Key Zone: RESISTANCE CEILING | Triggers: 10:30 AM NY EIA crude stocks; red folder: NO DATA | Confidence: 80%
+// Thu: SS + BS up | Key Zone: 4H (Unmitigated) | BoM | Triggers: 01:00 PM NY Note 10-Year auction; red folder: NO DATA | Confidence: 52%
+// Fri: R + RS range | Key Zone: RESISTANCE CEILING | Triggers: red folder: NO DATA | Confidence: 27%
+// --- WEEKLY SHAPE CHAIN VISUALIZATION ---
+// DXY: Mon: SS range -> Tue: SS range -> Wed: SS range -> Thu: SS + BS up -> Fri: R + RS range
+// 
+// ENGINE 3 - FULL-SPECTRUM TRADE MAP | WEEK OF 2026-09-14 | DXY
+// 
+// === WEEKLY EXECUTION CALENDAR ===
+// Day | Pair | Dir | Setup Type | Entry | Shape | Session | Conf | Notes
+// Mon | DXY | - | - | - | SS | - | - | No qualifying setups - no anchor of this day's shape passed the gates (see DISCARDED)
+// Tue | DXY | - | - | - | SS | - | - | No qualifying setups - no anchor of this day's shape passed the gates (see DISCARDED)
+// Wed | DXY | - | - | - | SS | - | - | No qualifying setups - no anchor of this day's shape passed the gates (see DISCARDED)
+// Thu | DXY | LONG | HTF Swing | 98.831 | BS | NY Mid | 100.0 | DX1
+// Fri | DXY | - | - | - | R+RS | - | - | No qualifying setups - no anchor of this day's shape passed the gates (see DISCARDED)
+// 
+// --- HTF SWING SETUPS ---
+// DX1 | DXY | LONG | HTF Swing | Day: Thu | Session: NY Mid | Shape: BS
+//   Entry: 98.831 | SL: 98.678 | TP: 99.685 | RRR: 5.58 / blended 5.43 | Quality: GOD_TIER | Confidence: 100.0
+//   Anchor Zone: 4H (Unmitigated) | BoM [BoM, tested 0x] | Shape Trigger: BS @ Thu NY Mid | Day Catalysts: 01:00 PM NY Note 10-Year auction, red folder: NO DATA
+//   Audit Trail: entry internal LQZ rung; SL (b) 1 pip inside the close edge of the shield (1H rung beyond the first) (re-anchored outward: RRR over the 15R ceiling, E3C:365); TP 4H target zone near edge + 1 pip (strong zone) | attempts 1
+//   Cascade Source: native | Parent Trade Ref: - | Anchor Hit Window: Thu NY Mid 14:00-18:00 UTC
+//   Direction validation (E3C 8.18): 1 of 6 disagree - 4H trend=up, BoM alignment=up, liquidity sweep=down, zone failure=up, macro shape=up
+//   Floor invariants (E3C 12.2): RRR >= 2.5 ok | session bracket = the E2 step's days | SL envelope 9.5p: OUTSIDE (15.3p)
+// 
+// --- SWING SCALP SETUPS ---
+// none
+// 
+// --- REINFORCEMENT ENTRIES ---
+// none
+// 
+// --- TRANSITION SETUPS ---
+// none
+// 
+// --- DAILY SESSION NOTES ---
+// Mon: SS range | key zone RESISTANCE CEILING | range 99.142-99.392 | confidence 80% | catalysts: red folder: NO DATA
+// Tue: SS range | key zone RESISTANCE CEILING | range 99.430-99.707 | confidence 80% | catalysts: 01:00 PM NY Bond 20-Year auction, red folder: NO DATA
+// Wed: SS range | key zone RESISTANCE CEILING | range 99.437-99.816 | confidence 80% | catalysts: 10:30 AM NY EIA crude stocks, red folder: NO DATA
+// Thu: SS+BS up | key zone 4H (Unmitigated) | BoM | range 99.427-99.737 | confidence 52% | catalysts: 01:00 PM NY Note 10-Year auction, red folder: NO DATA
+// Fri: R+RS range | key zone RESISTANCE CEILING | range 99.370-99.737 | confidence 27% | catalysts: red folder: NO DATA
+// Weekend: Close ALL positions by NY close Friday - per pair
+// 
+// --- DISCARDED (reason on every discard) ---
+// SS down: ZONE_DEPLETED - RESISTANCE CEILING has 3+ reactions (TP only, P533:1159) -> entry at 1H liquidity (opposing) beyond it (6.4.2)
+// R ['Fri']: recovery - no designated swing (6.1.3 transitional)
+// Mon SS down: WEAK_ANCHOR - BODY_CONSOL_R requires BoM (ZFP<=28%), <20% Hard Wall score>=8, or Sweep (cls=BoM, zfp=37.5)
+// Mon SS up: WEAK_ANCHOR - BODY_CONSOL_R requires BoM (ZFP<=28%), <20% Hard Wall score>=8, or Sweep (cls=BoM, zfp=47.8)
+// Thu BS up: NON_BOM_BREAKOUT - BS/PBS requires BoM, <20% Hard Wall, or CLEAN_BREAK_PBS (got cls=BoM, mt=BODY_CONSOL_R)
+// ALT SS down: ZONE_DEPLETED - RESISTANCE CEILING has 3+ reactions (TP only, P533:1159) -> entry at 1H liquidity (opposing) beyond it (6.4.2)
+// ALT R ['Fri']: recovery - no designated swing (6.1.3 transitional)
+// ALT Mon SS down: WEAK_ANCHOR - BODY_CONSOL_R requires BoM (ZFP<=28%), <20% Hard Wall score>=8, or Sweep (cls=BoM, zfp=37.5)
+// ALT Mon SS up: WEAK_ANCHOR - BODY_CONSOL_R requires BoM (ZFP<=28%), <20% Hard Wall score>=8, or Sweep (cls=BoM, zfp=47.8)
+// ALT Thu BS down: NON_BOM_BREAKOUT - BS/PBS requires BoM, <20% Hard Wall, or CLEAN_BREAK_PBS (got cls=BoM, mt=BODY_CONSOL_R)
+// 
+// --- WEEKLY STATS ---
+// Total Setups: 1 | HTF: 1 | Scalps: 0 | Reinforcements: 0 | Transitions: 0
+// Average RRR: 5.58 | Median RRR: 5.58
+// f(T) Acceptance (E3C:996: 8 per pair minimum): 1 setups on DXY - NOT met

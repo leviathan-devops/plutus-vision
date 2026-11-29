@@ -301,14 +301,29 @@ def _p12_yield_spread(pair: str, cut: int) -> tuple[float, float, str | None]:
     return round(s_now, 2), chg, bias
 
 
+def _good_friday(yr: int) -> dt.date:
+    a, b, c = yr % 19, yr // 100, yr % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = ((h + l - 7 * m + 114) % 31) + 1
+    return dt.date(yr, month, day) - dt.timedelta(days=2)
+
+
 def _cftc_release_date(rep_d: dt.date) -> dt.date:
     rel_d = rep_d + dt.timedelta(days=3)
-    # CFTC delays Friday 15:30 NY release to Monday 15:30 NY across Thursday/Friday US federal holidays (incl. Thanksgiving week)
+    # CFTC delays Friday 15:30 NY release to Monday 15:30 NY across Thursday/Friday US federal/market holidays (incl. Thanksgiving & Good Friday)
     nov1_wd = dt.date(rel_d.year, 11, 1).weekday()
     thanksgiving = dt.date(rel_d.year, 11, 1 + ((3 - nov1_wd) % 7) + 21)
+    gf = _good_friday(rel_d.year)
     fixed_hols = {(1, 1), (6, 19), (7, 3), (7, 4), (11, 11), (12, 24), (12, 25)}
     th_d = rep_d + dt.timedelta(days=2)
-    if rel_d == thanksgiving + dt.timedelta(days=1) or (rel_d.month, rel_d.day) in fixed_hols or (th_d.month, th_d.day) in fixed_hols:
+    if rel_d in (thanksgiving + dt.timedelta(days=1), gf) or (rel_d.month, rel_d.day) in fixed_hols or (th_d.month, th_d.day) in fixed_hols:
         return rel_d + dt.timedelta(days=3)
     return rel_d
 
