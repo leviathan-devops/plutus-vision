@@ -16,6 +16,7 @@ dist-tmp/
 # Regenerable intermediate card dumps (keep compiled plutus-vision-v5.4-live.pine tracked)
 m1/out/v5.4-cards/
 # Plutus Vision V4 runtime caches, generated Pine outputs, and immutable external audit snapshots
+.codegraph/
 fable-v3-immutable/
 graphify-out/
 src/plutus_v4/cache/

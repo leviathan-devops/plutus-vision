@@ -1,0 +1,568 @@
+{
+  "schema": "agy-git-worktree-graph/v2",
+  "generatedAt": "2026-11-29T19:44:36Z",
+  "project": "plutus-vision",
+  "repoPath": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision",
+  "activeBranch": "main",
+  "headSha": "40ef46c9a6ef720fe6ccbb4386c049abff944ee0",
+  "headSha7": "40ef46c",
+  "clean": false,
+  "dirtyCount": 241,
+  "remotes": [],
+  "worktrees": [
+    {
+      "path": "/home/leviathan/JARVIS_WORKSPACE/Antigravity/repos/plutus-vision",
+      "head": "40ef46c9a6ef",
+      "branch": "main"
+    }
+  ],
+  "branches": [
+    {
+      "name": "main",
+      "sha12": "40ef46c9a6ef",
+      "updatedAt": "2026-11-29T22:57:58+04:00"
+    },
+    {
+      "name": "pre-nuclear-reset-v54-archive",
+      "sha12": "c1181b23804f",
+      "updatedAt": "2026-11-27T13:25:26+04:00"
+    }
+  ],
+  "tags": [
+    {
+      "tag": "PlutusVision-v5.3-RepoBootstrap-BlueprintsApproved",
+      "commitSha12": "2a21a9fb854f",
+      "tagObjSha12": "277303d94493",
+      "subject": "checkpoint(PlutusVision-v5.3-RepoBootstrap-BlueprintsApproved): Bootstrap Antigravity Plutus Vision repo with approved v5.3/v1.1 blueprints, sealed V1 baseline, and Hydrogen-High commit gate"
+    },
+    {
+      "tag": "PlutusVision-v5.3-MasterBuildSpec-E3Graph-And-GoalPin",
+      "commitSha12": "c6b834c4314c",
+      "tagObjSha12": "320819b4a18b",
+      "subject": "checkpoint(PlutusVision-v5.3-MasterBuildSpec-E3Graph-And-GoalPin): Author DPL1 Master Build Spec (spec_audit 8/8 APPROVED, MPSE Dialect-P 7-seam formalization, 4x 76-col diagrams, Script + Deep Container Test Suites), mint validated 83-line /goal pin (0 pipe tables), upgrade Hydrogen-High pre-commit payload bundling, and pair with live TencentDB E3 mechanics graph (wiki-384iehkw) and 6/6 container-verified Layer 2 git anti-bypass guard."
+    },
+    {
+      "tag": "PlutusVision-W0-Phase0-NineBugsFixed",
+      "commitSha12": "6d1f5c5f5044",
+      "tagObjSha12": "6af350bb1367",
+      "subject": "checkpoint(PlutusVision-W0-Phase0-NineBugsFixed): Wave W0 Phase 0 Bug Surgery: fix all 9 live defects (OBCV polarity, LMV dual-polarity & bounded defendedEdge vs reactionExtreme, SWEEP!=BROKEN, assemble clusterQualified/ZFP/0.25*unit, E2 ZFP deadbands, E3 4H exemption + GOD_TIER + card.pip, cloud composite DO keys, compose V1 baseline path) with 7/7 ST-01/ST-03 tests, checkAssembly.ts, and 5/5 organ checks green."
+    },
+    {
+      "tag": "PlutusVision-W1-UnifiedLMV-And-LineGrammar",
+      "commitSha12": "2f84ecd21cb9",
+      "tagObjSha12": "1fcc7f28759a",
+      "subject": "checkpoint(PlutusVision-W1-UnifiedLMV-And-LineGrammar): Wave W1: Single Unified LMV Engine (1H->30m->15m, 3 canon shapes, balanced cap, i+2 retest) wired into run.ts/zones.ts/compose.ts + zero-dashed-line Pine grammar & V1 f_lqzRender suppression"
+    },
+    {
+      "tag": "PlutusVision-W2-FreeDataStack-And-DxyFanout",
+      "commitSha12": "6869833383fc",
+      "tagObjSha12": "54769803bd88",
+      "subject": "checkpoint(PlutusVision-W2-FreeDataStack-And-DxyFanout): Wave W2: $0 free data stack (TV-API, tvDatafeed P10/P11, MT5 :2222, Fed H.10, CFTC COT) + exact \u00a74 dxy-compass.json wired into run.ts & parallel DXY -> [EURUSD || GBPUSD] fan-out"
+    },
+    {
+      "tag": "PlutusVision-W3-E2-ThreeWeekChain-BlacksmithOrange",
+      "commitSha12": "9179fdc47785",
+      "tagObjSha12": "c5f3cabf81a2",
+      "subject": "checkpoint(PlutusVision-W3-E2-ThreeWeekChain-BlacksmithOrange): Wave W3: E2 3-week rolling context window (W-2, W-1 -> W0) with causal zero-leakage, forward benchmark grading, and 2px Blacksmith Orange (#E85D04) solid polyline in compose.ts"
+    },
+    {
+      "tag": "PlutusVision-W4-E3-TwoTierShieldSL-And-E4Lock",
+      "commitSha12": "b2050c73d0a0",
+      "tagObjSha12": "5f8cea543398",
+      "subject": "checkpoint(PlutusVision-W4-E3-TwoTierShieldSL-And-E4Lock): Wave W4: E3 Two-Tier Shield SL Law (32-combo shieldBleedRisk), GU Front Shield & EU overlap wired, bounded Tier 2 nesting, post-origin freshness fix, strict 6/6 consensus -> sole R-07 toSetupVerdict, Fable Teal/Crimson boxes, and E4 hard lock"
+    },
+    {
+      "tag": "PlutusVision-W5-WtlVisualParity-ScriptSuite-And-Closure",
+      "commitSha12": "57f6280a0531",
+      "tagObjSha12": "081c0cb84e2f",
+      "subject": "checkpoint(PlutusVision-W5-WtlVisualParity-ScriptSuite-And-Closure): Wave W5: Plutus Vision v5.3 WTL 80%+20% visual parity (3/3 Pinebox ViL PASS: DXY 91%, EURUSD 88%, GBPUSD 93% + Backtest Monday-open replay PASS), 12/12 multi-week benchmark mastery (196/196 compliant E3 setups), 28/28 unit tests, 5/5 mutation kills, strict script suite exit 0."
+    },
+    {
+      "tag": "PlutusVision-v5.4-W1-RealZonePhysics",
+      "commitSha12": "42b35a588ba8",
+      "tagObjSha12": "fcd7ffaef24a",
+      "subject": "checkpoint(PlutusVision-v5.4-W1-RealZonePhysics): W1 PASS: Real E1 zone-to-zone E2 physics, DXY-inverse cascade, 0 synthetic shortcuts, 30/30 bun tests pass"
+    },
+    {
+      "tag": "PlutusVision-v5.4-W2-CanonicalE1AndPathCoupledE3",
+      "commitSha12": "a7cb5f200506",
+      "tagObjSha12": "3933a889cda9",
+      "subject": "checkpoint(PlutusVision-v5.4-W2-CanonicalE1AndPathCoupledE3): Wave W2: Path-coupled E3+Ladder, lookahead-zero canonical E1/E2/E3 compose (zero slot shift), ST-03/ST-04 green, External Reviewer A PASS"
+    },
+    {
+      "tag": "PlutusVision-v5.4-W3-HonestWalkForwardOOS",
+      "commitSha12": "b74e3e5befaa",
+      "tagObjSha12": "b2cf2effad3e",
+      "subject": "checkpoint(PlutusVision-v5.4-W3-HonestWalkForwardOOS): Wave W3: Honest +-2h OOS walk-forward grader (48 strict Monday 00:00Z asset-weeks), 0-byte +500p future-bar shock kill test, External Quant Claim Auditor B PASS"
+    },
+    {
+      "tag": "PlutusVision-v5.4-W4-LivePineboxOverlayReplay",
+      "commitSha12": "ffc6172ed4a5",
+      "tagObjSha12": "862bdfc0c45e",
+      "subject": "checkpoint(PlutusVision-v5.4-W4-LivePineboxOverlayReplay): Wave W4: Live Pinebox Export, Mon->Fri Replay Overlays & EXCEEDS_FABLE=TRUE (52.5/60 vs Fable 22.5/60)"
+    },
+    {
+      "tag": "PlutusVision-v5.4-W5-ZeroTrustClosure",
+      "commitSha12": "c1181b23804f",
+      "tagObjSha12": "3f463e682ebc",
+      "subject": "checkpoint(PlutusVision-v5.4-W5-ZeroTrustClosure): Wave W5: Zero-Trust Closure Audit PASS (0 P0/P1), 9/9 OOS Gates, 37/37 Tests, 5/5 Mutation Kills & EXCEEDS_FABLE=TRUE"
+    },
+    {
+      "tag": "working-baseline-post-handover",
+      "commitSha12": "9436dcfdb08a",
+      "tagObjSha12": "9436dcfdb08a",
+      "subject": "checkpoint(PlutusVision-v4-WorkingBaselinePostHandover): Clean visual E1/E2/E3 overhaul verified live on visible Pinebox sidebar"
+    },
+    {
+      "tag": "vc/w9-micro-transition-overhaul",
+      "commitSha12": "40ef46c9a6ef",
+      "tagObjSha12": "40ef46c9a6ef",
+      "subject": "checkpoint(PlutusVision-v4-VC3-PineboxStage1Stage2VisualEvidence): Seal VC-3 live 1196x743 Pinebox Stage-1/Stage-2 VIL artifacts, manifests, and 63044de warn polish"
+    },
+    {
+      "tag": "PlutusVision-v4-E2-70PctFunctional-Stage2Replay",
+      "commitSha12": "63044de0811d",
+      "tagObjSha12": "b5618de909bc",
+      "subject": "checkpoint(PlutusVision-v4-E2-70PctFunctional-Stage2Replay): 7-pillar E2 5-state Micro-Transition engine (79.3% / 46-of-58 40-wk E2 accuracy, 1.00h median lag) and +22.51R OOS Stage-2 replay engine baseline"
+    },
+    {
+      "tag": "PlutusVision-v4-VC3-PineboxStage1Stage2VisualEvidence",
+      "commitSha12": "40ef46c9a6ef",
+      "tagObjSha12": "b763ca154350",
+      "subject": "checkpoint(PlutusVision-v4-VC3-PineboxStage1Stage2VisualEvidence): 39 live 1196x743 Pinebox Stage-1/Stage-2 VIL artifacts, Vela label/sky-lane geometry polish, and 0C/0H/0M audit"
+    },
+    {
+      "tag": "PlutusVision-v4-W0-HarnessAndSidecar",
+      "commitSha12": "f4ef3cdf29ed",
+      "tagObjSha12": "0d755cc28f52",
+      "subject": "checkpoint(PlutusVision-v4-W0-HarnessAndSidecar): W0 21-gate firewall, bounded evaluator, +500p shock check, writable sidecar, and V4 blueprints"
+    },
+    {
+      "tag": "PlutusVision-v4-W1W5-EnginesAndPineboxVerified",
+      "commitSha12": "df261eba35b6",
+      "tagObjSha12": "9e8817de1cb5",
+      "subject": "checkpoint(PlutusVision-v4-W1W5-EnginesAndPineboxVerified): Complete W1-W5 Plutus V4 engines, 0/21 firewall, 9/9 shock, +11.50R OOS, and live Pinebox VIL PASS"
+    },
+    {
+      "tag": "PlutusVision-v4-WorkingBaselinePostHandover",
+      "commitSha12": "9436dcfdb08a",
+      "tagObjSha12": "703a4cb47b39",
+      "subject": "checkpoint(PlutusVision-v4-WorkingBaselinePostHandover): Clean visual E1/E2/E3 overhaul verified live on visible Pinebox sidebar"
+    }
+  ],
+  "commitCount": 18,
+  "commits": [
+    {
+      "sha": "40ef46c9a6ef720fe6ccbb4386c049abff944ee0",
+      "sha7": "40ef46c",
+      "parents": [
+        "63044de"
+      ],
+      "date": "2026-11-29T22:57:58+04:00",
+      "token": "PlutusVision-v4-VC3-PineboxStage1Stage2VisualEvidence",
+      "tags": [
+        "vc/w9-micro-transition-overhaul",
+        "PlutusVision-v4-VC3-PineboxStage1Stage2VisualEvidence"
+      ],
+      "subject": "checkpoint(PlutusVision-v4-VC3-PineboxStage1Stage2VisualEvidence): Seal VC-3 live 1196x743 Pinebox Stage-1/Stage-2 VIL artifacts, manifests, and 63044de warn polish"
+    },
+    {
+      "sha": "63044de0811dc151b40b1dfc675459572645d937",
+      "sha7": "63044de",
+      "parents": [
+        "9436dcf"
+      ],
+      "date": "2026-11-29T22:52:04+04:00",
+      "token": "PlutusVision-v4-W6W9-MicroTransitionAndMultiSetupEngine",
+      "tags": [
+        "PlutusVision-v4-E2-70PctFunctional-Stage2Replay"
+      ],
+      "subject": "checkpoint(PlutusVision-v4-W6W9-MicroTransitionAndMultiSetupEngine): Port 7-pillar E2 micro-transitions, Dual Timing, E3 multi-setup unchoke (+22.51R OOS), and firewall v2"
+    },
+    {
+      "sha": "9436dcfdb08a73bad097ced27493ff74537b6cc7",
+      "sha7": "9436dcf",
+      "parents": [
+        "df261eb"
+      ],
+      "date": "2026-11-29T13:15:38+04:00",
+      "token": "PlutusVision-v4-WorkingBaselinePostHandover",
+      "tags": [
+        "working-baseline-post-handover",
+        "PlutusVision-v4-WorkingBaselinePostHandover"
+      ],
+      "subject": "checkpoint(PlutusVision-v4-WorkingBaselinePostHandover): Clean visual E1/E2/E3 overhaul verified live on visible Pinebox sidebar"
+    },
+    {
+      "sha": "df261eba35b68b8df79bd3f90c763ea6200c83ee",
+      "sha7": "df261eb",
+      "parents": [
+        "f4ef3cd"
+      ],
+      "date": "2026-11-29T06:41:55+04:00",
+      "token": "PlutusVision-v4-W1W5-EnginesAndPineboxVerified",
+      "tags": [
+        "PlutusVision-v4-W1W5-EnginesAndPineboxVerified"
+      ],
+      "subject": "checkpoint(PlutusVision-v4-W1W5-EnginesAndPineboxVerified): Complete W1-W5 Plutus V4 engines, 0/21 firewall, 9/9 shock, +11.50R OOS, and live Pinebox VIL PASS"
+    },
+    {
+      "sha": "f4ef3cdf29ed69c3b05bdd93cbdd0ae9da5388b5",
+      "sha7": "f4ef3cd",
+      "parents": [
+        "c1181b2"
+      ],
+      "date": "2026-11-29T06:41:24+04:00",
+      "token": "PlutusVision-v4-W0-HarnessAndSidecar",
+      "tags": [
+        "PlutusVision-v4-W0-HarnessAndSidecar"
+      ],
+      "subject": "checkpoint(PlutusVision-v4-W0-HarnessAndSidecar): W0 21-gate firewall, bounded evaluator, +500p shock check, writable sidecar, and V4 blueprints"
+    },
+    {
+      "sha": "c1181b23804f12af32ef4217cc08bf7f9bb61ec6",
+      "sha7": "c1181b2",
+      "parents": [
+        "ffc6172"
+      ],
+      "date": "2026-11-27T13:25:26+04:00",
+      "token": "PlutusVision-v5.4-W5-ZeroTrustClosure",
+      "tags": [
+        "PlutusVision-v5.4-W5-ZeroTrustClosure"
+      ],
+      "subject": "checkpoint(PlutusVision-v5.4-W5-ZeroTrustClosure): Wave W5: Zero-Trust Closure Audit PASS (0 P0/P1), 9/9 OOS Gates, 37/37 Tests, 5/5 Mutation Kills & EXCEEDS_FABLE=TRUE"
+    },
+    {
+      "sha": "ffc6172ed4a54728a1333bf79607ef020793d3f0",
+      "sha7": "ffc6172",
+      "parents": [
+        "b74e3e5"
+      ],
+      "date": "2026-11-27T12:59:18+04:00",
+      "token": "PlutusVision-v5.4-W4-LivePineboxOverlayReplay",
+      "tags": [
+        "PlutusVision-v5.4-W4-LivePineboxOverlayReplay"
+      ],
+      "subject": "checkpoint(PlutusVision-v5.4-W4-LivePineboxOverlayReplay): Wave W4: Live Pinebox Export, Mon->Fri Replay Overlays & EXCEEDS_FABLE=TRUE (52.5/60 vs Fable 22.5/60)"
+    },
+    {
+      "sha": "b74e3e5befaac1211aab4a0ada0f3bd98dcec403",
+      "sha7": "b74e3e5",
+      "parents": [
+        "a7cb5f2"
+      ],
+      "date": "2026-11-27T11:39:10+04:00",
+      "token": "PlutusVision-v5.4-W3-HonestWalkForwardOOS",
+      "tags": [
+        "PlutusVision-v5.4-W3-HonestWalkForwardOOS"
+      ],
+      "subject": "checkpoint(PlutusVision-v5.4-W3-HonestWalkForwardOOS): Wave W3: Honest +-2h OOS walk-forward grader (48 strict Monday 00:00Z asset-weeks), 0-byte +500p future-bar shock kill test, External Quant Claim Auditor B PASS"
+    },
+    {
+      "sha": "a7cb5f2005066a6b1a7e177041b39e57e3d15ca3",
+      "sha7": "a7cb5f2",
+      "parents": [
+        "42b35a5"
+      ],
+      "date": "2026-11-27T11:05:43+04:00",
+      "token": "PlutusVision-v5.4-W2-CanonicalE1AndPathCoupledE3",
+      "tags": [
+        "PlutusVision-v5.4-W2-CanonicalE1AndPathCoupledE3"
+      ],
+      "subject": "checkpoint(PlutusVision-v5.4-W2-CanonicalE1AndPathCoupledE3): Wave W2: Path-coupled E3+Ladder, lookahead-zero canonical E1/E2/E3 compose (zero slot shift), ST-03/ST-04 green, External Reviewer A PASS"
+    },
+    {
+      "sha": "42b35a588ba8550dcc48c1b1447806c0b28c3565",
+      "sha7": "42b35a5",
+      "parents": [
+        "57f6280"
+      ],
+      "date": "2026-11-27T10:36:15+04:00",
+      "token": "PlutusVision-v5.4-W1-RealZonePhysics",
+      "tags": [
+        "PlutusVision-v5.4-W1-RealZonePhysics"
+      ],
+      "subject": "checkpoint(PlutusVision-v5.4-W1-RealZonePhysics): W1 PASS: Real E1 zone-to-zone E2 physics, DXY-inverse cascade, 0 synthetic shortcuts, 30/30 bun tests pass"
+    },
+    {
+      "sha": "57f6280a05313ba41f953e69e4d83d598b0b4cb0",
+      "sha7": "57f6280",
+      "parents": [
+        "b2050c7"
+      ],
+      "date": "2026-11-27T03:20:01+04:00",
+      "token": "PlutusVision-W5-WtlVisualParity-ScriptSuite-And-Closure",
+      "tags": [
+        "PlutusVision-W5-WtlVisualParity-ScriptSuite-And-Closure"
+      ],
+      "subject": "checkpoint(PlutusVision-W5-WtlVisualParity-ScriptSuite-And-Closure): Wave W5: Plutus Vision v5.3 WTL 80%+20% visual parity (3/3 Pinebox ViL PASS: DXY 91%, EURUSD 88%, GBPUSD 93% + Backtest Monday-open replay PASS), 12/12 multi-week benchmark mastery (196/196 compliant E3 setups), 28/28 unit tests, 5/5 mutation kills, strict script suite exit 0."
+    },
+    {
+      "sha": "b2050c73d0a04bee11b7117d59167c498b65dc99",
+      "sha7": "b2050c7",
+      "parents": [
+        "9179fdc"
+      ],
+      "date": "2026-11-27T01:01:56+04:00",
+      "token": "PlutusVision-W4-E3-TwoTierShieldSL-And-E4Lock",
+      "tags": [
+        "PlutusVision-W4-E3-TwoTierShieldSL-And-E4Lock"
+      ],
+      "subject": "checkpoint(PlutusVision-W4-E3-TwoTierShieldSL-And-E4Lock): Wave W4: E3 Two-Tier Shield SL Law (32-combo shieldBleedRisk), GU Front Shield & EU overlap wired, bounded Tier 2 nesting, post-origin freshness fix, strict 6/6 consensus -> sole R-07 toSetupVerdict, Fable Teal/Crimson boxes, and E4 hard lock"
+    },
+    {
+      "sha": "9179fdc4778517e61592734320226db44b95c2ee",
+      "sha7": "9179fdc",
+      "parents": [
+        "6869833"
+      ],
+      "date": "2026-11-27T00:45:07+04:00",
+      "token": "PlutusVision-W3-E2-ThreeWeekChain-BlacksmithOrange",
+      "tags": [
+        "PlutusVision-W3-E2-ThreeWeekChain-BlacksmithOrange"
+      ],
+      "subject": "checkpoint(PlutusVision-W3-E2-ThreeWeekChain-BlacksmithOrange): Wave W3: E2 3-week rolling context window (W-2, W-1 -> W0) with causal zero-leakage, forward benchmark grading, and 2px Blacksmith Orange (#E85D04) solid polyline in compose.ts"
+    },
+    {
+      "sha": "6869833383fcae2d19bd94d281f97ff1830821d9",
+      "sha7": "6869833",
+      "parents": [
+        "2f84ecd"
+      ],
+      "date": "2026-11-27T00:37:40+04:00",
+      "token": "PlutusVision-W2-FreeDataStack-And-DxyFanout",
+      "tags": [
+        "PlutusVision-W2-FreeDataStack-And-DxyFanout"
+      ],
+      "subject": "checkpoint(PlutusVision-W2-FreeDataStack-And-DxyFanout): Wave W2: $0 free data stack (TV-API, tvDatafeed P10/P11, MT5 :2222, Fed H.10, CFTC COT) + exact \u00a74 dxy-compass.json wired into run.ts & parallel DXY -> [EURUSD || GBPUSD] fan-out"
+    },
+    {
+      "sha": "2f84ecd21cb9edf437ed02d22c2c8e74a47f7e59",
+      "sha7": "2f84ecd",
+      "parents": [
+        "6d1f5c5"
+      ],
+      "date": "2026-11-27T00:24:46+04:00",
+      "token": "PlutusVision-W1-UnifiedLMV-And-LineGrammar",
+      "tags": [
+        "PlutusVision-W1-UnifiedLMV-And-LineGrammar"
+      ],
+      "subject": "checkpoint(PlutusVision-W1-UnifiedLMV-And-LineGrammar): Wave W1: Single Unified LMV Engine (1H->30m->15m, 3 canon shapes, balanced cap, i+2 retest) wired into run.ts/zones.ts/compose.ts + zero-dashed-line Pine grammar & V1 f_lqzRender suppression"
+    },
+    {
+      "sha": "6d1f5c5f504463cb71b45250393b6d77565e6bb0",
+      "sha7": "6d1f5c5",
+      "parents": [
+        "c6b834c"
+      ],
+      "date": "2026-11-27T00:09:42+04:00",
+      "token": "PlutusVision-W0-Phase0-NineBugsFixed",
+      "tags": [
+        "PlutusVision-W0-Phase0-NineBugsFixed"
+      ],
+      "subject": "checkpoint(PlutusVision-W0-Phase0-NineBugsFixed): Wave W0 Phase 0 Bug Surgery: fix all 9 live defects (OBCV polarity, LMV dual-polarity & bounded defendedEdge vs reactionExtreme, SWEEP!=BROKEN, assemble clusterQualified/ZFP/0.25*unit, E2 ZFP deadbands, E3 4H exemption + GOD_TIER + card.pip, cloud composite DO keys, compose V1 baseline path) with 7/7 ST-01/ST-03 tests, checkAssembly.ts, and 5/5 organ checks green."
+    },
+    {
+      "sha": "c6b834c4314c9e511a096b7dff3fb68091cd91fa",
+      "sha7": "c6b834c",
+      "parents": [
+        "2a21a9f"
+      ],
+      "date": "2026-11-26T23:23:11+04:00",
+      "token": "PlutusVision-v5.3-MasterBuildSpec-E3Graph-And-GoalPin",
+      "tags": [
+        "PlutusVision-v5.3-MasterBuildSpec-E3Graph-And-GoalPin"
+      ],
+      "subject": "checkpoint(PlutusVision-v5.3-MasterBuildSpec-E3Graph-And-GoalPin): Author DPL1 Master Build Spec (spec_audit 8/8 APPROVED, MPSE Dialect-P 7-seam formalization, 4x 76-col diagrams, Script + Deep Container Test Suites), mint validated 83-line /goal pin (0 pipe tables), upgrade Hydrogen-High pre-commit payload bundling, and pair with live TencentDB E3 mechanics graph (wiki-384iehkw) and 6/6 container-verified Layer 2 git anti-bypass guard."
+    },
+    {
+      "sha": "2a21a9fb854f84fb7af03c8adc85b5a0de6f0ee8",
+      "sha7": "2a21a9f",
+      "parents": [],
+      "date": "2026-11-26T22:11:50+04:00",
+      "token": "PlutusVision-v5.3-RepoBootstrap-BlueprintsApproved",
+      "tags": [
+        "PlutusVision-v5.3-RepoBootstrap-BlueprintsApproved"
+      ],
+      "subject": "checkpoint(PlutusVision-v5.3-RepoBootstrap-BlueprintsApproved): Bootstrap Antigravity Plutus Vision repo with approved v5.3/v1.1 blueprints, sealed V1 baseline, and Hydrogen-High commit gate"
+    }
+  ],
+  "reviewReceipts": [
+    {
+      "bundleSha12": "0c34fa336072",
+      "timestamp": "2026-11-26T18:12:35Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "f23dbebc",
+      "durationSec": 41.49
+    },
+    {
+      "bundleSha12": "14cfc0d7d079",
+      "timestamp": "2026-11-26T20:46:53Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "5d3ce34c",
+      "durationSec": 102.77
+    },
+    {
+      "bundleSha12": "17a363be3e11",
+      "timestamp": "2026-11-29T19:00:17Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "9493a530",
+      "durationSec": 135.84
+    },
+    {
+      "bundleSha12": "1df0c1da0ab1",
+      "timestamp": "2026-11-26T20:26:20Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "aa9ebeae",
+      "durationSec": 90.44
+    },
+    {
+      "bundleSha12": "29445dcee8d0",
+      "timestamp": "2026-11-26T20:39:24Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "03f37966",
+      "durationSec": 100.13
+    },
+    {
+      "bundleSha12": "563c0fe6481a",
+      "timestamp": "2026-11-27T07:41:38Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "980d759a",
+      "durationSec": 144.68
+    },
+    {
+      "bundleSha12": "5a4e866f00c3",
+      "timestamp": "2026-11-26T19:23:55Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "cf8346e2",
+      "durationSec": 40.67
+    },
+    {
+      "bundleSha12": "6428571a9fee",
+      "timestamp": "2026-11-27T09:01:52Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "ce842637",
+      "durationSec": 151.65
+    },
+    {
+      "bundleSha12": "6fdef5e0298b",
+      "timestamp": "2026-11-29T09:19:00Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "cd56a85c",
+      "durationSec": 198.56
+    },
+    {
+      "bundleSha12": "76e403a56952",
+      "timestamp": "2026-11-29T02:45:53Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "78aafe42",
+      "durationSec": 233.88
+    },
+    {
+      "bundleSha12": "7de6a70a91a9",
+      "timestamp": "2026-11-26T21:04:19Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "f24c8850",
+      "durationSec": 138.9
+    },
+    {
+      "bundleSha12": "925d9e6cc48e",
+      "timestamp": "2026-11-26T23:22:39Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "738d7deb",
+      "durationSec": 154.06
+    },
+    {
+      "bundleSha12": "b65bcef7e80b",
+      "timestamp": "2026-11-27T07:07:14Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "c9486ec0",
+      "durationSec": 87.91
+    },
+    {
+      "bundleSha12": "d23ae1a39a7c",
+      "timestamp": "2026-11-29T02:41:08Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "a9c36f49",
+      "durationSec": 101.34
+    },
+    {
+      "bundleSha12": "dbfbbfcb26b2",
+      "timestamp": "2026-11-29T18:55:52Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "b7b9bb5b",
+      "durationSec": 224.32
+    },
+    {
+      "bundleSha12": "e8a7c551f889",
+      "timestamp": "2026-11-27T06:38:27Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "22e22cde",
+      "durationSec": 127.72
+    },
+    {
+      "bundleSha12": "efaa5fc64c5a",
+      "timestamp": "2026-11-27T09:27:57Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "e4b5eb4b",
+      "durationSec": 144.66
+    },
+    {
+      "bundleSha12": "fee06bdfea4d",
+      "timestamp": "2026-11-26T20:11:46Z",
+      "model": "gemini-4-hydrogen-high",
+      "verdict": "APPROVE",
+      "conversationId": "072e8fe6",
+      "durationSec": 119.27
+    }
+  ],
+  "visualArtifacts": [],
+  "codegraphStats": {
+    "nodeCount": 722,
+    "edgeCount": 1628,
+    "fileCount": 22,
+    "nodesByKind": {
+      "class": 5,
+      "constant": 28,
+      "file": 22,
+      "function": 271,
+      "import": 125,
+      "method": 9,
+      "property": 73,
+      "type_alias": 11,
+      "variable": 178
+    },
+    "edgesByKind": {
+      "calls": 643,
+      "contains": 700,
+      "imports": 51,
+      "instantiates": 17,
+      "references": 217
+    },
+    "filesByLanguage": {
+      "python": 18,
+      "typescript": 4
+    },
+    "dbSizeBytes": 2904064,
+    "walSizeBytes": 98912,
+    "lastUpdated": 1795981477611
+  },
+  "mermaidDag": "flowchart TD\n  c_2a21a9f[\"2a21a9f \u00b7 PlutusVision-v5.3-RepoBootstrap-BlueprintsAp\"]\n  c_c6b834c[\"c6b834c \u00b7 PlutusVision-v5.3-MasterBuildSpec-E3Graph-An\"]\n  c_6d1f5c5[\"6d1f5c5 \u00b7 PlutusVision-W0-Phase0-NineBugsFixed\"]\n  c_2f84ecd[\"2f84ecd \u00b7 PlutusVision-W1-UnifiedLMV-And-LineGrammar\"]\n  c_6869833[\"6869833 \u00b7 PlutusVision-W2-FreeDataStack-And-DxyFanout\"]\n  c_9179fdc[\"9179fdc \u00b7 PlutusVision-W3-E2-ThreeWeekChain-Blacksmith\"]\n  c_b2050c7[\"b2050c7 \u00b7 PlutusVision-W4-E3-TwoTierShieldSL-And-E4Loc\"]\n  c_57f6280[\"57f6280 \u00b7 PlutusVision-W5-WtlVisualParity-ScriptSuite-\"]\n  c_42b35a5[\"42b35a5 \u00b7 PlutusVision-v5.4-W1-RealZonePhysics\"]\n  c_a7cb5f2[\"a7cb5f2 \u00b7 PlutusVision-v5.4-W2-CanonicalE1AndPathCoupl\"]\n  c_b74e3e5[\"b74e3e5 \u00b7 PlutusVision-v5.4-W3-HonestWalkForwardOOS\"]\n  c_ffc6172[\"ffc6172 \u00b7 PlutusVision-v5.4-W4-LivePineboxOverlayRepla\"]\n  c_c1181b2[\"c1181b2 \u00b7 PlutusVision-v5.4-W5-ZeroTrustClosure\"]\n  c_f4ef3cd[\"f4ef3cd \u00b7 PlutusVision-v4-W0-HarnessAndSidecar\"]\n  c_df261eb[\"df261eb \u00b7 PlutusVision-v4-W1W5-EnginesAndPineboxVerifi\"]\n  c_9436dcf[\"9436dcf \u00b7 working-baseline-post-handover\"]\n  c_63044de[\"63044de \u00b7 PlutusVision-v4-E2-70PctFunctional-Stage2Rep\"]\n  c_40ef46c[\"40ef46c \u00b7 vc/w9-micro-transition-overhaul\"]\n  c_2a21a9f --> c_c6b834c\n  c_c6b834c --> c_6d1f5c5\n  c_6d1f5c5 --> c_2f84ecd\n  c_2f84ecd --> c_6869833\n  c_6869833 --> c_9179fdc\n  c_9179fdc --> c_b2050c7\n  c_b2050c7 --> c_57f6280\n  c_57f6280 --> c_42b35a5\n  c_42b35a5 --> c_a7cb5f2\n  c_a7cb5f2 --> c_b74e3e5\n  c_b74e3e5 --> c_ffc6172\n  c_ffc6172 --> c_c1181b2\n  c_c1181b2 --> c_f4ef3cd\n  c_f4ef3cd --> c_df261eb\n  c_df261eb --> c_9436dcf\n  c_9436dcf --> c_63044de\n  c_63044de --> c_40ef46c\n  br_main([\"branch: main\"]) -.-> c_40ef46c\n  br_pre_nuclear_reset_v54_archive([\"branch: pre-nuclear-reset-v54-archive\"]) -.-> c_c1181b2"
+}
