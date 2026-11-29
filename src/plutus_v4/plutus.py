@@ -174,40 +174,25 @@ def _new_zones(Xi, have, b0):
 
 
 def _new_zones_pine(pair, monday, adds):
-    """the zones added by the daily updates, drawn from the London open that found them; trident_v8 colours (e1_pine)"""
+    """Daily London-open newly discovered IP and 4H S/D zones only (no intraday micro-clutter pills over active candles)."""
     g = lambda v: ('%.3f' if pair == 'DXY' else '%.5f') % v
     tsR = D.week_end_ms(monday)
     o = []
-    for flag, fam in (('show_sd', 'sd'), ('show_lsz', 'lsz'), ('show_ip', 'ip')):
-        rows = [(t, day, z) for t, day, f_, z in adds if f_ == fam and (fam != 'sd' or z['tf'] in ('240', '60'))]
-        if fam == 'sd':
-            rows_ltf = [(t, day, z) for t, day, f_, z in adds if f_ == fam and z['tf'] in ('30', '15')]
+    for flag, fam in (('show_sd', 'sd'), ('show_ip', 'ip')):
+        rows = [(t, day, z) for t, day, f_, z in adds if f_ == fam and (fam != 'sd' or z['tf'] == '240')]
         o.append(f'    if {flag}')
         if not rows:
             o.append('        na')
         for t, day, z in rows:
             if fam == 'sd':
                 c = '41,98,255' if z['type'] == 'Demand' else '242,54,69'
-                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 84), border_color=color.rgb({c}), border_width={2 if z['tf'] == '240' else 1}, xloc=xloc.bar_time)")
-                txt = f"{z.get('label', z['type'])} | new {day}"
-            elif fam == 'lsz':
-                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(46,139,87), 70), border_color=color.new(color.rgb(63,164,106), 40), border_width=1, xloc=xloc.bar_time)")
-                txt = f"LSZ {z.get('source', '')} | new {day}"
+                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 88), border_color=color.new(color.rgb({c}), 35), border_width=1, xloc=xloc.bar_time)")
+                txt = f"4H {z.get('kind', z['type'])} ({day})"
             else:
                 c = EP.SHADE[z['cat']][z['degree']]
-                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 70), border_color=color.rgb({c}), border_width=2, xloc=xloc.bar_time)")
-                txt = f"{z['name']} | {z['degree']} | new {day}"
-            U_new = 1.0 if pair == 'DXY' else 0.01
-            lx_new = min(t + 18 * 3600000, tsR - 36 * 3600000)
-            ly_new = z['bot'] - 0.12 * U_new if fam == 'ip' else (z['top'] + z['bot']) / 2
-            o.append(f"        label.new({lx_new}, {g(ly_new)}, \"{txt}\", xloc=xloc.bar_time, style=label.style_label_right, color=color.new(color.rgb(16,20,28), 25), textcolor=color.new(color.white, 10), size=size.tiny)")
-        if fam == 'sd':
-            o.append('    if show_ltf')
-            if not rows_ltf:
-                o.append('        na')
-            for t, day, z in rows_ltf:
-                c = '41,98,255' if z['type'] == 'Demand' else '242,54,69'
-                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 90), border_color=color.rgb({c}), border_width=1, xloc=xloc.bar_time)")
+                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 80), border_color=color.new(color.rgb({c}), 25), border_width=1, xloc=xloc.bar_time)")
+                txt = f"{z['name']} ({day})"
+            o.append(f"        label.new({tsR - 26 * 3600000}, {g((z['top'] + z['bot']) / 2)}, \"{txt}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)")
     return o
 
 
@@ -271,7 +256,10 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
     f = (lambda v: '%.3f' % v) if pair == 'DXY' else (lambda v: '%.5f' % v)
     import e3_trades as E3
     b0 = D.boundary_ms(monday)
+    wk_end_all = D.week_end_ms(monday)
     segs, alt_segs, audit, keep, log, parts, partsL, days, adds = [], [], list(chain['audit']), [], list(R['log']), {}, {}, [], []
+    # Maintain ONE continuous chronological trajectory across Mon..Fri (pivoting cleanly at London Open only on real Layer-2 re-anchor — zero flat shelves or mid-air breaks)
+    cont_path = list(_cut(chain['path'], b0, wk_end_all))
     X0 = _map(pair, monday)
     have = {'sd': list(X0.get('sd', [])), 'lsz': [{'bot': l['bot'], 'top': l['top']} for l in X0.get('lsz', []) if not l.get('swept')],
             'ip': [z for z in X0.get('zones', []) if z.get('drawn')]}
@@ -446,11 +434,17 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
                 if d2 is not None:
                     days[-1:] = [d2] if (days and days[-1]['day'] == DAYS[i]) else days[-1:] + [d2]
                 seg = _cut(seg, t_a, t_L) if len(seg) > 1 else seg
-                seg2 = _day_line(ch_i, d2, monday, t_L, t_e, opL, Xi) or _cut(ch_i['path'], t_L, t_e)
-                if len(seg2) > 1:
-                    if seg2[0][0] == t_L:
-                        seg2[0] = (t_L, opL)
-                    segs.append(seg2)
+                seg2 = _cut(ch_i['path'], t_L, t_e)
+                if len(seg2) > 1 and seg2[0][0] == t_L:
+                    seg2[0] = (t_L, opL)
+                # Splice unified continuous polyline seamlessly through the exact London Open pivot (t_L, opL)
+                pre_pts = [pt for pt in cont_path if pt[0] < t_L]
+                post_pts = _cut(ch_i['path'], t_L, wk_end_all)
+                if post_pts:
+                    post_pts[0] = (t_L, opL)
+                    cont_path = pre_pts + post_pts
+                elif pre_pts:
+                    cont_path = pre_pts + [(t_L, opL)]
                 newk = []
                 since_L = [x for x in D.closed_until(pair, '60', t_L) if x['time'] >= b0]
                 for s in [x for x in R_i['setups'] if (x.get('rest_from') or x['day']) == DAYS[i] and not x.get('clone')]:
@@ -504,6 +498,8 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
         tr = q.get('trigger') or {}
         log.append(f"CONTINGENCY {q['id']} {q['day']} {q['shape']} {q['dir']} E {f(q['entry'])} SL {f(q['sl'])} TP {f(q['tp'])} - live only after a 1H close "
                    f"{'above' if tr.get('dir') == 'up' else 'below'} {f(tr['level']) if tr.get('level') is not None else '-'} ({tr.get('zone', '')}); not drawn unless activated")
+    # Emit ONE continuous unbroken chronological polyline (zero disconnected floating stubs or flat horizontal Asian shelves)
+    segs = [cont_path] if len(cont_path) > 1 else segs
     out = dict(chain)
     out.update(days=days, segments=segs, alt_segments=alt_segs, audit=audit, daily=parts, daily_L=partsL, n_real=len(days), zone_adds=adds)
     R2 = dict(R)
@@ -532,7 +528,13 @@ def run(pair, monday, daily=False):
             x_d = (d['t0'] + d['t1']) // 2 if d['day'] != 'Fri' else d['t0'] + (d['t1'] - d['t0']) // 4
             w_d = int(1.65 * len(f"{d['day']} {'+'.join(d['shapes'])}") * 3600000)
             setups['avoid'] += [(x_d, w_d, y_d), (x_d, w_d, y_d - 0.05 * sp_t)]
-    extra = (_new_zones_pine(pair, monday, chain['zone_adds']) if chain.get('zone_adds') else []) + EP.pine_e2(pair, monday, chain) + (E3.pine(pair, monday, setups) if E3 else []) + table(pair, monday, X, chain, setups)
+    rch_ = EP.reach(X, chain)
+    y_ceil_ = max(
+        [z['top'] for z in X.get('zones', []) if z.get('drawn') and rch_[0] <= z['top'] and z['bot'] <= rch_[1]]
+        + [z['top'] for z in X.get('sd', []) if z.get('tf') == '240' and rch_[0] <= z['top'] and z['bot'] <= rch_[1]],
+        default=None,
+    )
+    extra = (_new_zones_pine(pair, monday, chain['zone_adds']) if chain.get('zone_adds') else []) + EP.pine_e2(pair, monday, chain, y_ceil=y_ceil_) + (E3.pine(pair, monday, setups) if E3 else []) + table(pair, monday, X, chain, setups)
     # the zones Engine 2 designates (bounds, pivot, targets, the from / to zone of every chain step): a V1 liquidity band among them is drawn by the tool even when it stands alone (D-107)
     des = [chain.get(k) for k in ('ceil', 'floor', 'pivot', 'target', 'target2', 'far_liq', 'near', 'far')] + [st.get(k) for st in chain['chain'] for k in ('frm', 'to')]
     X['e2_zones'] = [(z['bot'], z['top']) for z in des if isinstance(z, dict) and 'bot' in z]
@@ -717,9 +719,10 @@ def table(pair, monday, X, chain, R):
             rows.append((f"{qtag}{t['id']} {t['dir']} {t['day']} {t['shape']}", f"E {f(t['entry'])} | SL {f(t['sl'])} | TP {f(t['tp'])} ({t['rrr']:.1f}R)"))
     n_rows = len(rows)
     hb, ht = ACCENT[pair]
-    o = ['    if show_tbl', f'        table tb = table.new(position.top_right, 2, {n_rows}, bgcolor=color.new(color.black, 10), border_color=color.rgb(40,40,45), border_width=1)']
+    o = ['    if show_tbl', f'        var table tb = table.new(position.top_right, 2, {n_rows}, bgcolor=color.new(color.black, 12), border_color=color.rgb(40,40,45), border_width=1)']
+    trades_hdr_idx = 5 + 6
     for i, (a, b) in enumerate(rows):
-        head = i in (0, 4, 11)
+        head = i in (0, 4, trades_hdr_idx)
         bg = f"color.rgb({hb})" if head else 'color.new(color.black, 10)'
         tc = f"color.rgb({ht})" if head else 'color.white'
         for col_, txt in ((0, a), (1, b)):

@@ -158,59 +158,39 @@ def generate(pair, monday, X, extra=(), rch=None):
     plus = lambda z: (' + ' + ', '.join(SHORT.get(n, n) for n in parts[id(z)])) if parts.get(id(z)) else ''
     adr = sum(d['high'] - d['low'] for d in X['daily'][-10:]) / 10
     lo_v, hi_v = pw['low'] - adr, pw['high'] + adr
-    e1_placed = []
-    span_v = max(hi_v - lo_v, U)
-    min_dy = max(0.072 * span_v, 0.072 * U)
-    def place_e1_label(lx0, y0, txt_, side='left'):
-        wx_ = int(1.65 * max(len(q_) for q_ in txt_.split('\\n')) * H)
-        if side == 'right':
-            # Vela centers label pills on x -> inset half-width inside tsR so ZERO right-edge clipping occurs
-            lx_ = tsR - max(18 * H, int(0.65 * wx_))
-        else:
-            # Vela centers label pills on x -> inset half-width inside tsL so ZERO left-edge clipping occurs
-            lx_ = max(tsL + max(32 * H, int(0.60 * wx_)), min(lx0, wk0 - 16 * H))
-        y_base = max(lo_v + 0.04 * span_v, min(y0, hi_v - 0.04 * span_v))
-        y_ = y_base
-        cands = [y_base]
-        for k_ in range(1, 14):
-            cands.append(y_base - k_ * min_dy)
-            cands.append(y_base + k_ * min_dy)
-        for cand_y in cands:
-            if not (lo_v + 0.02 * span_v <= cand_y <= hi_v - 0.02 * span_v):
-                continue
-            # Strict vertical lane separation per side guarantees zero left-column or right-column pill overlap
-            if not any(pside == side and abs(cand_y - py) < min_dy for pside, py in e1_placed):
-                y_ = cand_y
-                break
-        e1_placed.append((side, y_))
-        return lx_, y_
-    o = ['//@version=6', f'indicator("PLUTUS VISION {pair} {monday}", overlay=true, max_boxes_count=2000, max_labels_count=2000, max_lines_count=2000)',      # PG6 (P533:3909)
+    SHORT_NAME = {
+        'RESISTANCE CEILING': 'RES CEILING', 'UPPER RESISTANCE': 'UPPER RES',
+        'EQUILIBRIUM ZONE': 'EQUILIBRIUM', 'MID-RANGE SUPPORT': 'MID SUPPORT',
+        'KEY SUPPORT BAND': 'KEY SUPPORT', 'SUPPORT FLOOR': 'SUP FLOOR',
+    }
+    o = ['//@version=6', f'indicator("PLUTUS VISION {pair} {monday}", overlay=true, max_boxes_count=500, max_labels_count=500, max_lines_count=500)',      # PG6 (P533:3909)
          f'// week of {monday} ({pair}); every number computed by e1_tool from data closed before the anchor {D.ts(b0)} UTC (Monday London open)',
-         'show_ip = input.bool(true, "E1 IP Zones")', 'show_disc = input.bool(true, "E1 Discovery Zones (levels to watch)")', 'show_lv = input.bool(true, "E1 levels inside IP zones")', 'show_lsz = input.bool(true, "E1 LSZ")',
+         'show_ip = input.bool(true, "E1 IP Zones")', 'show_disc = input.bool(false, "E1 Discovery Zones (levels to watch)")', 'show_lv = input.bool(false, "E1 levels inside IP zones")', 'show_lsz = input.bool(true, "E1 LSZ")',
+         'show_lsz_reach = input.bool(false, "E1 LSZ 10p Sweep Reach")',
          'show_opt = input.bool(true, "E1 Option Strikes")', 'show_sd = input.bool(true, "E1 Supply / Demand 4H + 1H")', 'show_ltf = input.bool(false, "E1 Supply / Demand 30m + 15m")',
-         'show_lq = input.bool(true, "E1 Liquidity ladder 1H (V1 data)")', 'show_lq4 = input.bool(true, "E1 Liquidity bands 4H (V1 data)")', 'show_ob = input.bool(false, "V1 order blocks (data)")',
+         'show_lq = input.bool(false, "E1 Liquidity ladder 1H (V1 data)")', 'show_lq4 = input.bool(false, "E1 Liquidity bands 4H (V1 data)")', 'show_ob = input.bool(false, "V1 order blocks (data)")',
          'show_far = input.bool(false, "E1 zones beyond this week\'s reach")', 'show_v1s = input.bool(false, "V1 4H liquidity bands standing alone (the sealed V1 draws them)")',
-         'show_e2 = input.bool(true, "E2 Shape chain")', 'show_e3 = input.bool(true, "E3 Trade setups")', 'show_e4 = input.bool(false, "E4 Rockets")', 'show_tbl = input.bool(true, "Info Table")',
+         'show_e2 = input.bool(true, "E2 Shape chain")', 'show_e2_boxes = input.bool(false, "E2 Daily Regime Boxes")', 'show_alt_e2 = input.bool(false, "E2 Alternative Chain")',
+         'show_e3 = input.bool(true, "E3 Trade setups")', 'show_e4 = input.bool(false, "E4 Rockets")', 'show_tbl = input.bool(true, "Info Table")',
          f'isPair = str.contains(syminfo.ticker, "{D.SYM[pair].split("_")[-1]}")', 'if barstate.islast and isPair']
-    # liquidity ladder: the sealed V1's 1H liquidity bands at the anchor (R-30), around the prior week's range (V1 itself draws the live ladder)
+    # liquidity ladder: subtle 1H V1 bands (default OFF to keep dark breathing room cleanly visible)
     o.append('    if show_lq')
     n0 = len(o)
     for z in X['v1']['60']['liquidity']:
         if lo_v <= z['bot'] and z['top'] <= hi_v:
-            o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(46,139,87), 70), border_color=color.new(color.rgb(63,164,106), 40), border_width=1, xloc=xloc.bar_time)")
+            o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(46,139,87), 92), border_color=color.new(color.rgb(63,164,106), 76), border_width=1, xloc=xloc.bar_time)")
     if len(o) == n0:
         o.append('        na')
-    # a 4H liquidity band of the sealed V1 is drawn by this script only as a PART of an Engine 1 zone; standing alone it is the sealed V1's own drawing underneath (goal prompt 4b: 'E1 = (a) the
-    # sealed V1 underneath: order blocks + the liquidity ladder') and sits behind the toggle show_v1s (D-105)
+    # 4H V1 liquidity bands: ultra-clean translucent backdrop under IP zones
     for flag, alone in (('show_lq4', False), ('show_lq4 and show_v1s', True)):
         o.append('    if ' + flag)
         n0 = len(o)
         for z in X['v1']['240']['liquidity']:
             if lo_v <= z['bot'] and z['top'] <= hi_v and near(z['bot'], z['top']) and (id(z) not in joined and not e2_band(X, z)) == alone:
                 if id(z) in joined:
-                    o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(46,139,87), 94), border_color=color.new(color.rgb(63,164,106), 68), border_width=1, xloc=xloc.bar_time)")
+                    o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(46,139,87), 96), border_color=color.new(color.rgb(63,164,106), 82), border_width=1, xloc=xloc.bar_time)")
                 else:
-                    o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(46,139,87), 80), border_color=color.new(color.rgb(63,164,106), 30), border_width=1, xloc=xloc.bar_time)")
+                    o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(46,139,87), 88), border_color=color.new(color.rgb(63,164,106), 58), border_width=1, xloc=xloc.bar_time)")
         if len(o) == n0:
             o.append('        na')
     o.append('    if show_ob')
@@ -219,57 +199,50 @@ def generate(pair, monday, X, extra=(), rch=None):
         for z in X['v1'][tf]['order_blocks']:
             if lo_v <= z['bot'] and z['top'] <= hi_v:
                 c = '49,121,245' if z['side'] == 'Demand' else '247,124,128'
-                o.append(f"        box.new({max(z['time'], tsL)}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 85), border_color=color.new(color.rgb({c}), 55), border_width=1, xloc=xloc.bar_time)")
+                o.append(f"        box.new({max(z['time'], tsL)}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 88), border_color=color.new(color.rgb({c}), 62), border_width=1, xloc=xloc.bar_time)")
     if len(o) == n0:
         o.append('        na')
-    # supply / demand candle zones (e1_sd): 4H + 1H on the working chart, 30m + 15m as the entry layer
+    # supply / demand candle zones (e1_sd): crisp unmitigated 4H boxes only by default (1H/30m/15m under show_ltf; never double-draw boxes already joined into an IP zone)
     n_sd = n_lz = 0
-    for flag, tfs, far in (('show_sd', ('240', '60'), False), ('show_sd and show_far', ('240', '60'), True), ('show_ltf', ('30', '15'), False), ('show_ltf and show_far', ('30', '15'), True)):
+    for flag, tfs, far in (('show_sd', ('240',), False), ('show_sd and show_far', ('240',), True), ('show_ltf', ('60', '30', '15'), False), ('show_ltf and show_far', ('60', '30', '15'), True)):
         o.append(f'    if {flag}')
         n0 = len(o)
         for z in X['sd']:
-            if z['tf'] not in tfs or near(z['bot'], z['top']) == far:
+            if z['tf'] not in tfs or near(z['bot'], z['top']) == far or id(z) in joined:
                 continue
             c = '41,98,255' if z['type'] == 'Demand' else '242,54,69'
             x0 = max(z['origin_time'], tsL)
-            if id(z) in joined:
-                o.append(f"        box.new({x0}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 93), border_color=color.new(color.rgb({c}), 62), border_width=1, xloc=xloc.bar_time)")
-                continue
-            o.append(f"        box.new({x0}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), {84 if z['tf'] in ('240', '60') else 90}), border_color=color.rgb({c}), border_width={2 if z['tf'] == '240' else 1}, xloc=xloc.bar_time)")
+            o.append(f"        box.new({x0}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), {86 if z['tf'] == '240' else 92}), border_color=color.new(color.rgb({c}), {25 if z['tf'] == '240' else 55}), border_width={2 if z['tf'] == '240' else 1}, xloc=xloc.bar_time)")
             n_sd += 1
-            sd_txt = f"{z['label']}{plus(z)}"
-            lx_, ly_ = place_e1_label(tsL + 2 * H, (z['top'] + z['bot']) / 2, sd_txt, side='left')
-            o.append(f"        label.new({lx_}, {g(ly_)}, \"{sd_txt}\", xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.rgb(16,20,28), 30), textcolor=color.white, size=size.tiny)")
+            if z['tf'] == '240':
+                sd_txt = f"4H {z.get('kind', z['type'])}"
+                lx_sd = max(x0 + 28 * H, tsL + int((wk0 - tsL) * 0.56))
+                o.append(f"        label.new({lx_sd}, {g((z['top'] + z['bot']) / 2)}, \"{sd_txt}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)")
         if len(o) == n0:
             o.append('        na')
-    # liquidity sweep zones (P533:1246-1287): solid thin transparent borders (ZERO dashed/dotted per R4)
+    # liquidity sweep zones: standalone ACTIVE sweeps only (never double-draw joined strips; 10p outer reach optional via show_lsz_reach)
     for flag, far in (('show_lsz', False), ('show_lsz and show_far', True)):
       o.append(f'    if {flag}')
       n0 = len(o)
       for z in sweeps:
         act = z['priority'].startswith('ACTIVE')
-        c = '80,230,100' if act else '40,180,80'
+        if not act or id(z) in joined:
+            continue
+        c = '80,230,100'
         zb, zt = (z['lo'], z['hi'] + 0.05 * U) if z['side'] == 'Demand-side' else (z['lo'] - 0.05 * U, z['hi'])
         if near(zb, zt) == far:
             continue
-        part = id(z) in joined
-        if part:
-            o.append(f"        box.new({tsL}, {g(zt)}, {tsR}, {g(zb)}, bgcolor=color.new(color.rgb({c}), 92), border_color=color.new(color.rgb({c}), 62), border_width=1, xloc=xloc.bar_time)")
-        else:
-            o.append(f"        box.new({tsL}, {g(zt)}, {tsR}, {g(zb)}, bgcolor=color.new(color.rgb({c}), {78 if act else 84}), border_color=color.rgb({c}), border_width={2 if act else 1}, xloc=xloc.bar_time)")
+        o.append(f"        box.new({tsL}, {g(zt)}, {tsR}, {g(zb)}, bgcolor=color.new(color.rgb({c}), 88), border_color=color.new(color.rgb({c}), 35), border_width=1, xloc=xloc.bar_time)")
         xb, xt = (z['lo'] - 0.10 * U, z['lo']) if z['side'] == 'Demand-side' else (z['hi'], z['hi'] + 0.10 * U)
-        o.append(f"        box.new({tsL}, {g(xt)}, {tsR}, {g(xb)}, bgcolor=color.new(color.rgb({c}), 98), border_color=color.new(color.rgb({c}), 68), border_width=1, xloc=xloc.bar_time)")
-        if part:
-            continue
+        o.append(f"        if show_lsz_reach")
+        o.append(f"            box.new({tsL}, {g(xt)}, {tsR}, {g(xb)}, bgcolor=color.new(color.rgb({c}), 98), border_color=color.new(color.rgb({c}), 75), border_width=1, xloc=xloc.bar_time)")
         n_lz += 1
-        txt_ = f"LSZ {'sup' if z['side'] == 'Supply-side' else 'dem'} | sweep {g(xt if z['side'] == 'Supply-side' else xb)}{plus(z)}"
-        lx_, ly_ = place_e1_label(tsL + 2 * H, (zt + zb) / 2, txt_, side='left')
-        o.append(f"        label.new({lx_}, {g(ly_)}, \"{txt_}\", xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.rgb(16,20,28), 30), textcolor=color.rgb({c}), size=size.tiny)")
+        txt_ = f"LSZ {'sup' if z['side'] == 'Supply-side' else 'dem'} {g(xt if z['side'] == 'Supply-side' else xb)}"
+        lx_e1 = tsL + int((wk0 - tsL) * 0.56)
+        o.append(f"        label.new({lx_e1}, {g((zt + zb) / 2)}, \"{txt_}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb({c}), size=size.tiny)")
       if len(o) == n0:
         o.append('        na')
-    # IP zones (the six ranked first), trident_v8 form
-    # Engine 1 post-processing lines of the report, carried as comments: Step 9.8 re-verification (P533:1516-1527) + Tier 3 override audit trail (P533:1142), Step 5.5 core / spike of the
-    # KEY SUPPORT BANDs (P533:1411-1423), Part IV 4.2 recommended stop-loss zones of the critical option walls (P452:1453-1458)
+    # IP zones (the six ranked first), trident_v8 form — crisp transparent style_none labels centered in the prior-week lane (ZERO left-edge clipping, ZERO OHLC collision, ZERO semantic inversion)
     o.append(f"    // {X.get('reverify', '')}")
     for a_ in X.get('overrides', []):
         o.append(f"    // {a_}")
@@ -278,6 +251,7 @@ def generate(pair, monday, X, extra=(), rch=None):
             o.append(f"    // {z['core_line']}")
     for q_ in X.get('sl_zones', []):
         o.append(f"    // {q_['line']}")
+    lx_mid_prev = tsL + int((wk0 - tsL) * 0.56)
     for flag, far in (('show_ip', False), ('show_ip and show_far', True)):
       o.append(f'    if {flag}')
       n0 = len(o)
@@ -286,10 +260,10 @@ def generate(pair, monday, X, extra=(), rch=None):
             continue
         c = SHADE[z['cat']][z['degree']]
         o.append(f"        // #{z['rank']} {z['name']} {g(z['bot'])}-{g(z['top'])} {z['degree']} {z['score']}/14 {z['type']} {z['tier']} | {z['mech']['bom']} {z['mech']['counter']} {z['mech']['reactions']} reactions | {z['mech']['e3_status']}")
-        o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 70), border_color=color.rgb({c}), border_width=2, xloc=xloc.bar_time)")
-        txt_ = f"{z['name']} | {z['zfp']} ZFP | {z['mech']['bom']}{plus(z)}"
-        lx_, ly_ = place_e1_label(tsL + 2 * H, (z['top'] + z['bot']) / 2, txt_, side='left')
-        o.append(f"        label.new({lx_}, {g(ly_)}, \"{txt_}\", xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.rgb(16,20,28), 28), textcolor=color.white, size=size.tiny)")
+        o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 78), border_color=color.new(color.rgb({c}), 18), border_width=2, xloc=xloc.bar_time)")
+        snm = SHORT_NAME.get(z['name'], z['name'])
+        txt_ = f"{snm} | {z['zfp']} ZFP | {z['mech']['bom']}"
+        o.append(f"        label.new({lx_mid_prev}, {g((z['top'] + z['bot']) / 2)}, \"{txt_}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.white, size=size.tiny)")
       if len(o) == n0:
         o.append('        na')
     # Step 9.5 gap in-fill levels (enforcing MAX_DRAWN=6 via z.get('drawn') + ZERO dashed/dotted per R4)
@@ -300,27 +274,26 @@ def generate(pair, monday, X, extra=(), rch=None):
             continue
         c = SHADE[z['cat']]['MODERATE']
         if id(z) in joined:
-            o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 93), border_color=color.new(color.rgb({c}), 65), border_width=1, xloc=xloc.bar_time)")
+            o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 94), border_color=color.new(color.rgb({c}), 72), border_width=1, xloc=xloc.bar_time)")
             continue
-        o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 84), border_color=color.new(color.rgb({c}), 45), border_width=1, xloc=xloc.bar_time)")
-        txt_ = f"GAP IN-FILL | {z['zfp']} ZFP{plus(z)}"
-        lx_, ly_ = place_e1_label(tsL + 2 * H, (z['top'] + z['bot']) / 2, txt_, side='left')
-        o.append(f"        label.new({lx_}, {g(ly_)}, \"{txt_}\", xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.rgb(16,20,28), 32), textcolor=color.white, size=size.tiny)")
+        o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 86), border_color=color.new(color.rgb({c}), 50), border_width=1, xloc=xloc.bar_time)")
+        txt_ = f"GAP IN-FILL | {z['zfp']} ZFP"
+        o.append(f"        label.new({lx_mid_prev}, {g((z['top'] + z['bot']) / 2)}, \"{txt_}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 10), size=size.tiny)")
     if len(o) == n0:
         o.append('        na')
-    # DYNAMIC DISCOVERY PROTOCOL: thin solid transparent neutral line (ZERO dashed/dotted per R4)
+    # DYNAMIC DISCOVERY PROTOCOL: subtle neutral line (default OFF; toggleable ON cleanly without pills)
     o.append('    if show_disc')
     n0 = len(o)
     for z in discovery_drawn(X, near, sweeps):
         if z['top'] - z['bot'] > 1e-9:
-            o.append(f"        box.new({b0 - 48 * H}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(200,200,200), 92), border_color=color.new(color.rgb(200,200,200), 60), border_width=1, xloc=xloc.bar_time)")
+            o.append(f"        box.new({tsL}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb(200,200,200), 94), border_color=color.new(color.rgb(200,200,200), 68), border_width=1, xloc=xloc.bar_time)")
         else:
-            o.append(f"        line.new({b0 - 48 * H}, {g(z['p'])}, {tsR}, {g(z['p'])}, xloc=xloc.bar_time, color=color.new(color.rgb(200,200,200), 55), width=1)")
-        d_txt = 'DISCOVERY | ' + ' + '.join(z['flags'])
-        lx_, ly_ = place_e1_label(tsL + 2 * H, z['top'], d_txt, side='left')
-        o.append(f"        label.new({lx_}, {g(ly_)}, \"{d_txt}\", xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.rgb(20,22,28), 35), textcolor=color.new(color.rgb(210,215,225), 5), size=size.tiny)")
+            o.append(f"        line.new({tsL}, {g(z['p'])}, {tsR}, {g(z['p'])}, xloc=xloc.bar_time, color=color.new(color.rgb(200,200,200), 62), width=1)")
+        d_txt = 'DISC | ' + ' + '.join(z['flags'])
+        o.append(f"        label.new({lx_mid_prev}, {g(z['top'])}, \"{d_txt}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.rgb(210,215,225), 15), size=size.tiny)")
     if len(o) == n0:
         o.append('        na')
+    # Interior zone levels: default OFF to avoid vertical seam clutter; when toggled ON spans full [tsL, tsR] cleanly
     o.append('    if show_ip and show_lv')
     n0 = len(o)
     for z in X['zones']:
@@ -331,10 +304,10 @@ def generate(pair, monday, X, extra=(), rch=None):
             if l['pillar'] == 8 or l.get('legacy') or g(l['p']) in seen:
                 continue
             seen.add(g(l['p']))
-            o.append(f"        line.new({wk0}, {g(l['p'])}, {tsR}, {g(l['p'])}, xloc=xloc.bar_time, color=color.new(color.rgb({LEVEL_COL.get(l['pillar'], '200,200,200')}), 58), width=1)   // {l['kind'][:60]}")
+            o.append(f"        line.new({tsL}, {g(l['p'])}, {tsR}, {g(l['p'])}, xloc=xloc.bar_time, color=color.new(color.rgb({LEVEL_COL.get(l['pillar'], '200,200,200')}), 68), width=1)   // {l['kind'][:60]}")
     if len(o) == n0:
         o.append('        na')
-    # live option-strike targets (placed cleanly in right margin via collision solver so they never sit over Wed/Thu candles)
+    # Live option-strike targets: clean amber horizontal line + floating amber text anchored cleanly inside right edge
     o.append('    if show_opt')
     n0 = len(o)
     seen = set()
@@ -342,38 +315,81 @@ def generate(pair, monday, X, extra=(), rch=None):
         if l['pillar'] == 8 and not l.get('expired') and g(l['p']) not in seen and near(l['p'], l['p']):
             seen.add(g(l['p']))
             amt = ('%.1fbn' % (l['notional_m'] / 1000)) if l['notional_m'] >= 1000 else '%dM' % l['notional_m']
-            o.append(f"        line.new({tsL}, {g(l['p'])}, {tsR}, {g(l['p'])}, xloc=xloc.bar_time, color=color.rgb(255,200,60), width={2 if l['tier'] == 1 else 1})")
+            o.append(f"        line.new({tsL}, {g(l['p'])}, {tsR}, {g(l['p'])}, xloc=xloc.bar_time, color=color.new(color.rgb(255,205,65), 22), width={2 if l['tier'] == 1 else 1})")
             otxt = f"{amt} Opt"
-            lx_, ly_ = place_e1_label(tsR - 2 * H, l['p'], otxt, side='right')
-            o.append(f"        label.new({lx_}, {g(ly_)}, \"{otxt}\", xloc=xloc.bar_time, style=label.style_label_right, color=color.new(color.rgb(24,22,12), 20), textcolor=color.rgb(255,200,60), size=size.tiny)")
+            o.append(f"        label.new({tsR - 12 * H}, {g(l['p'])}, \"{otxt}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb(255,212,82), size=size.tiny)")
     if len(o) == n0:
         o.append('        na')
     o += list(extra)
     return '\n'.join(o) + '\n'
 
 
-def pine_e2(pair, monday, E2):
-    """Pure Pine v6 E2 composer (moved out of e2_chain.py): Blacksmith Orange #E85D04 2px primary polyline, solid thin transparent alternative line (ZERO dashed/dotted)."""
+def _clean_swing_path(pts, pair):
+    """Collapse consecutive flat equal-price plateau shelves into crisp point-to-point swing pivots (eliminates horizontal staircase shelves)."""
+    if len(pts) <= 2:
+        return list(pts)
+    eps = 0.002 if pair == 'DXY' else 0.00002
+    cleaned = [pts[0]]
+    i = 1
+    while i < len(pts) - 1:
+        t_cur, p_cur = pts[i]
+        # Collapse any run of flat equal-price points into ONE centered swing vertex
+        j = i
+        while j + 1 < len(pts) - 1 and abs(pts[j + 1][1] - p_cur) <= eps:
+            j += 1
+        t_mid = (pts[i][0] + pts[j][0]) // 2
+        # Skip collinear/redundant points whose price equals previous AND next
+        if abs(p_cur - cleaned[-1][1]) <= eps:
+            if j == len(pts) - 2 and abs(pts[-1][1] - p_cur) <= eps:
+                pass
+            else:
+                cleaned[-1] = (t_mid, p_cur)
+        else:
+            cleaned.append((t_mid, p_cur))
+        i = j + 1
+    # Final point: if flat against previous, keep chronological end time without creating a flat shelf unless entire path is flat
+    if len(cleaned) >= 2 and abs(pts[-1][1] - cleaned[-1][1]) <= eps:
+        cleaned[-1] = pts[-1]
+    else:
+        cleaned.append(pts[-1])
+    return cleaned
+
+
+def pine_e2(pair, monday, E2, y_ceil=None):
+    """Pure Pine v6 E2 composer: continuous sharp point-to-point Blacksmith Orange #E85D04 2px polyline (zero flat shelves), sky-lane day headers strictly above all drawn zones, optional daily regime boxes & alt chain."""
     g = lambda v: ('%.3f' if pair == 'DXY' else '%.5f') % v
-    col = {'SS': '120,144,156', 'BS': '255,167,38', 'PBS': '255,112,67', 'WL': '171,71,188', 'PWL': '171,71,188', 'RWL': '171,71,188', 'PRWL': '171,71,188', 'R': '102,187,106', 'RS': '102,187,106', 'WLS': '255,112,67'}
+    col = {'SS': '186,204,218', 'BS': '255,183,77', 'PBS': '255,138,101', 'WL': '206,147,216', 'PWL': '206,147,216', 'RWL': '206,147,216', 'PRWL': '206,147,216', 'R': '129,199,132', 'RS': '129,199,132', 'WLS': '255,138,101'}
     arrow = {'up': ' up', 'down': ' down', 'range': ''}
     o = ['    if show_e2']
-    y_tag = max((d['hi'] for d in E2['days']), default=0.0)
-    span = max(y_tag - min((d['lo'] for d in E2['days']), default=y_tag), 1e-6)
-    y_tag += 0.16 * span
-    for k_, d in enumerate(E2['days']):
-        c = col.get(d['shapes'][-1], '200,200,200')
-        y_d = y_tag + (0.09 * span if (k_ % 2 and any(len(x['shapes']) > 1 for x in E2['days'])) else 0.0)
-        o.append(f"        box.new({d['t0']}, {g(d['hi'])}, {d['t1']}, {g(d['lo'])}, bgcolor=color.new(color.rgb({c}), 92), border_color=color.new(color.rgb({c}), 55), border_width=1, xloc=xloc.bar_time)")
-        o.append(f"        label.new({(d['t0'] + d['t1']) // 2 if d['day'] != 'Fri' else d['t0'] + (d['t1'] - d['t0']) // 4}, {g(y_d)}, \"{d['day']} {'+'.join(d['shapes'])}\\n{arrow[d['dir']].strip()} {int(d['conf'] * 100)}%\", xloc=xloc.bar_time, style=label.style_label_down, color=color.new(color.rgb(16,20,28), 22), textcolor=color.rgb({c}), size=size.small)")
-    for p in (E2.get('segments') or [E2['path']]):
+    hi_all = max((d['hi'] for d in E2['days']), default=0.0)
+    lo_all = min((d['lo'] for d in E2['days']), default=hi_all)
+    top_ref = max(hi_all, y_ceil) if y_ceil is not None else hi_all
+    span = max(top_ref - lo_all, 1e-6)
+    # Uniform open sky lane strictly ABOVE every drawn zone and candle high; invisible 1-bar headroom line guarantees Vela auto-scale reserves clean sky below OHLC legend
+    y_sky = top_ref + 0.04 * span
+    y_pad_top = top_ref + 0.24 * span
+    if E2.get('days'):
+        t_pad = E2['days'][0]['t0']
+        o.append(f"        line.new({t_pad}, {g(y_pad_top)}, {t_pad + 3600000}, {g(y_pad_top)}, xloc=xloc.bar_time, color=color.new(color.black, 100), width=1)")
+    for d in E2['days']:
+        c = col.get(d['shapes'][-1], '210,220,230')
+        o.append(f"        if show_e2_boxes")
+        o.append(f"            box.new({d['t0']}, {g(d['hi'])}, {d['t1']}, {g(d['lo'])}, bgcolor=color.new(color.rgb({c}), 94), border_color=color.new(color.rgb({c}), 62), border_width=1, xloc=xloc.bar_time)")
+        lx_d = (d['t0'] + d['t1']) // 2
+        o.append(f"        label.new({lx_d}, {g(y_sky)}, \"{d['day']} {'+'.join(d['shapes'])}\\n{arrow[d['dir']].strip()} {int(d['conf'] * 100)}%\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.rgb({c}), size=size.tiny)")
+    for p_raw in (E2.get('segments') or [E2['path']]):
+        p = _clean_swing_path(p_raw, pair)
         for (t0, p0), (t1, p1) in zip(p, p[1:]):
             o.append(f"        line.new({t0}, {g(p0)}, {t1}, {g(p1)}, xloc=xloc.bar_time, color=color.new(#E85D04, 0), width=2)")
-    for q in (E2['alt_segments'] if 'alt_segments' in E2 else ([E2['alt_chain']['path']] if E2.get('alt_chain') else [])):
+    o.append('        if show_alt_e2')
+    n_alt = 0
+    for q_raw in (E2['alt_segments'] if 'alt_segments' in E2 else ([E2['alt_chain']['path']] if E2.get('alt_chain') else [])):
+        q = _clean_swing_path(q_raw, pair)
         for (t0, p0), (t1, p1) in zip(q, q[1:]):
-            o.append(f"        line.new({t0}, {g(p0)}, {t1}, {g(p1)}, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)")
-    if len(o) == 1:
-        o.append('        na')
+            o.append(f"            line.new({t0}, {g(p0)}, {t1}, {g(p1)}, xloc=xloc.bar_time, color=color.new(#E85D04, 65), width=1)")
+            n_alt += 1
+    if n_alt == 0:
+        o.append('            na')
     return o
 
 
@@ -408,23 +424,21 @@ def pine_orders(pair, monday, setups, toggle='show_e3', avoid=None):
         o.append(f"        box.new({x0}, {g(max(s['entry'], s['tp']))}, {x1}, {g(min(s['entry'], s['tp']))}, bgcolor=color.new(color.rgb(8,153,129), {94 if (s.get('alt') or cond) else 88}), border_color=color.new(color.rgb(8,153,129), {b_trans}), border_width=1, xloc=xloc.bar_time)")
         k = starts.get(x0, 0); starts[x0] = k + 1
         row = k % 3
-        ly = s['entry'] + (0.76 - 0.14 * row) * (s['tp'] - s['entry'])
-        lx = max(x0 + 3600000, min(x0 + 2 * 3600000 + k * 6 * 3600000, x1 - 3600000, wk1 - 14 * 3600000))
+        # Dock cleanly just outside the SL boundary in open dark space away from UPPER RES and interior E2 diagonals
+        ly = s['sl'] - (0.14 + 0.10 * row) * (s['tp'] - s['entry'])
+        lx = max(x0 + 18 * 3600000, min((x0 + x1) // 2, wk1 - 18 * 3600000))
         qtag = '[GOD] ' if s.get('quality') == 'GOD_TIER' else ''
         txt = (qtag + s['id'] + ' ' + ('ALT ' if s.get('alt') else '') + s['shape'] + ' ' + ('S' if s['dir'] == 'SHORT' else 'L') + ' ' + format(s['rrr'], '.1f') + 'R'
                + ((' if ' + str(s.get('parent'))) if cond else '')
                + ((' if 1H ' + ('>' if s['trigger']['dir'] == 'up' else '<') + ' ' + g(s['trigger']['level'])) if s.get('trigger') else ''))
-        wx = int(1.65 * len(txt) * 3600000)
-        lx = max(b0, min(lx, wk1 - wx - 2 * 3600000))
+        wx = int(1.4 * len(txt) * 3600000)
+        lx = max(b0 + 8 * 3600000, min(lx, wk1 - 14 * 3600000))
         for _try in range(10):
-            if not any(lx < px + pw and px < lx + wx and abs(ly - py) < txt_h for px, pw, py in placed):
+            if not any(abs(lx - px) < (wx + pw) * 0.5 and abs(ly - py) < txt_h for px, pw, py in placed):
                 break
-            if _try % 2 == 0 and lx + 12 * 3600000 <= min(x1 - 3600000, wk1 - wx - 2 * 3600000):
-                lx += 12 * 3600000
-            else:
-                ly += 1.1 * txt_h * (-1 if s['tp'] > s['entry'] else 1)
+            ly += 1.15 * txt_h * (-1 if s['tp'] > s['entry'] else 1)
         placed.append((lx, wx, ly))
-        o.append(f"        label.new({lx}, {g(ly)}, \"{txt}\", xloc=xloc.bar_time, style=label.style_label_left, color=color.new(color.rgb(12,26,22), 18), textcolor=color.{'gray' if s.get('alt') else 'white'}, size=size.small)")
+        o.append(f"        label.new({lx}, {g(ly)}, \"{txt}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.{'gray' if s.get('alt') else 'white'}, size=size.tiny)")
     return o
 
 
