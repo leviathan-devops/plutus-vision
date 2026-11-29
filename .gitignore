@@ -20,3 +20,5 @@ fable-v3-immutable/
 graphify-out/
 src/plutus_v4/cache/
 src/plutus_v4/out/
+src/sidecar/out/
+src/sidecar/raw/

@@ -34,22 +34,41 @@ GOLDEN_WEEK = "2026-07-06"
 PAIRS = ("DXY", "EURUSD", "GBPUSD")
 
 
+def _invalid_bar0_open(b_open: float, entry: float, sl: float, tp: float, lng: bool, is_stop: bool) -> bool:
+    if (lng and b_open >= tp) or (not lng and b_open <= tp):
+        return True
+    if not is_stop:
+        return (lng and (b_open < entry or b_open <= sl)) or (not lng and (b_open > entry or b_open >= sl))
+    return (lng and b_open > entry) or (not lng and b_open < entry)
+
+
+def _is_near_miss(bars_15m: list[dict], idx: int, sl: float, tp: float, lng: bool, pip: float, t_eow: int) -> bool:
+    max_overshoot = 0.0
+    for nb in bars_15m[idx : min(len(bars_15m), idx + 48)]:
+        if int(nb["time"]) > t_eow:
+            break
+        ov = ((sl - nb["low"]) if lng else (nb["high"] - sl)) / pip
+        if ov > max_overshoot:
+            max_overshoot = ov
+        if ((nb["high"] >= tp) if lng else (nb["low"] <= tp)) and max_overshoot <= 10.0:
+            return True
+    return False
+
+
 def score_trade_bounded(setup: dict, bars_15m: list[dict], pair: str, week_end_ms: int) -> dict:
     """Strictly evaluate a single setup on 15m bars with zero post-expiry laundering."""
     lng = setup["dir"] == "LONG"
-    entry = float(setup["entry"])
-    sl = float(setup["sl"])
-    tp = float(setup["tp"])
+    entry, sl, tp = float(setup["entry"]), float(setup["sl"]), float(setup["tp"])
     risk = abs(entry - sl)
     if risk <= 1e-12:
         return {"outcome": "INVALID", "r": 0.0, "near_miss": False}
 
     t_from = max(int(setup.get("valid_from") or 0), int(setup.get("day_anchor") or 0))
-    t_to = int(setup.get("valid_to") or week_end_ms)
     t_eow = int(week_end_ms)
+    t_to = min(int(setup.get("valid_to") or t_eow), t_eow)
     pip = D.PIP[pair]
-
     is_stop = setup.get("role") == "transition" or setup.get("category") == "Reinforcement"
+
     fill_idx = None
     for idx, b in enumerate(bars_15m):
         bt = int(b["time"])
@@ -57,56 +76,29 @@ def score_trade_bounded(setup: dict, bars_15m: list[dict], pair: str, week_end_m
             continue
         if bt > t_to:
             break
-        # Strictly require price to ACTUALLY trade through entry (never phantom-fill a limit order whose open is already past SL, or a stop order below entry!)
-        if idx == 0 or bars_15m[idx - 1]["time"] < t_from:
-            if not is_stop and ((lng and b["open"] < entry) or (not lng and b["open"] > entry)):
-                # Limit order placed on wrong side of market at activation -> invalid/unfillable at open
-                return {"outcome": "EXPIRED", "r": 0.0, "near_miss": False}
-            if is_stop and ((lng and b["open"] > entry) or (not lng and b["open"] < entry)):
-                return {"outcome": "EXPIRED", "r": 0.0, "near_miss": False}
-        hit_entry = b["low"] <= entry <= b["high"]
-        if hit_entry:
+        if (idx == 0 or bars_15m[idx - 1]["time"] < t_from) and _invalid_bar0_open(b["open"], entry, sl, tp, lng, is_stop):
+            return {"outcome": "EXPIRED", "r": 0.0, "near_miss": False}
+        if b["low"] <= entry <= b["high"]:
             fill_idx = idx
             break
 
     if fill_idx is None:
         return {"outcome": "EXPIRED", "r": 0.0, "near_miss": False}
 
-    # Resolve strictly from fill_idx forward, stopping at Friday close (week_end_ms)
     last_close = entry
     for idx in range(fill_idx, len(bars_15m)):
         b = bars_15m[idx]
-        bt = int(b["time"])
-        if bt > t_eow:
+        if int(b["time"]) > t_eow:
             break
         last_close = float(b["close"])
         hit_sl = (b["low"] <= sl) if lng else (b["high"] >= sl)
         hit_tp = (b["high"] >= tp) if lng else (b["low"] <= tp)
-        # Conservative ordering: SL wins on entry bar or simultaneous SL+TP touch
         if hit_sl:
-            # Near-miss diagnostic: within next 12h (48 15m bars), did price reverse to TP
-            # while never going more than 10p past SL?
-            near_miss = False
-            max_overshoot = 0.0
-            for nb in bars_15m[idx : min(len(bars_15m), idx + 48)]:
-                if int(nb["time"]) > t_eow:
-                    break
-                ov = ((sl - nb["low"]) if lng else (nb["high"] - sl)) / pip
-                if ov > max_overshoot:
-                    max_overshoot = ov
-                if ((nb["high"] >= tp) if lng else (nb["low"] <= tp)) and max_overshoot <= 10.0:
-                    near_miss = True
-                    break
-            return {"outcome": "SL", "r": -1.0, "near_miss": near_miss, "fill_ms": int(bars_15m[fill_idx]["time"])}
-        if hit_tp and idx > fill_idx:
-            rrr = abs(tp - entry) / risk
-            return {"outcome": "TP", "r": round(rrr, 4), "near_miss": False, "fill_ms": int(bars_15m[fill_idx]["time"])}
-        if hit_tp and idx == fill_idx:
-            # Entry bar hit TP without touching SL
-            rrr = abs(tp - entry) / risk
-            return {"outcome": "TP", "r": round(rrr, 4), "near_miss": False, "fill_ms": int(bars_15m[fill_idx]["time"])}
+            nm = _is_near_miss(bars_15m, idx, sl, tp, lng, pip, t_eow)
+            return {"outcome": "SL", "r": -1.0, "near_miss": nm, "fill_ms": int(bars_15m[fill_idx]["time"])}
+        if hit_tp and (idx > fill_idx or (((b["open"] < tp) if lng else (b["open"] > tp)) and ((b["close"] > entry) if lng else (b["close"] < entry)))):
+            return {"outcome": "TP", "r": round(abs(tp - entry) / risk, 4), "near_miss": False, "fill_ms": int(bars_15m[fill_idx]["time"])}
 
-    # EOW mark-to-market at Friday close
     eow_r = ((last_close - entry) if lng else (entry - last_close)) / risk
     return {"outcome": "EOW", "r": round(eow_r, 4), "near_miss": False, "fill_ms": int(bars_15m[fill_idx]["time"])}
 
@@ -143,7 +135,14 @@ def run_self_test() -> int:
     ]
     res3 = score_trade_bounded(setup, bars_clean, "EURUSD", week_end_ms=10_000)
     assert res3["outcome"] == "TP" and abs(res3["r"] - 4.0) < 1e-3, f"Clean TP failed! Got {res3}"
-    print("[SELF-TEST PASS] Post-expiry=EXPIRED, Same-bar-straddle=SL, Clean-TP=+4.0R")
+
+    # Bar-0 already past TP or reverse-order candle must NEVER credit instant Bar-0 TP (EN-012)
+    bars_past_tp = [
+        {"time": 1000, "open": 1.1045, "high": 1.1050, "low": 1.0999, "close": 1.1000},
+    ]
+    res4 = score_trade_bounded(setup, bars_past_tp, "EURUSD", week_end_ms=10_000)
+    assert res4["outcome"] == "EXPIRED" and res4["r"] == 0.0, f"Bar-0 past-TP leak! Got {res4}"
+    print("[SELF-TEST PASS] Post-expiry=EXPIRED, Same-bar-straddle=SL, Bar0-past-TP=EXPIRED, Clean-TP=+4.0R")
     return 0
 
 
@@ -236,8 +235,8 @@ def main() -> int:
                     errors.append(f"{mon} {pair}: {exc}")
                     continue
                 b15 = D.bars(pair, "15")
-                # Score E3 parents first so E4 rockets strictly enforce E3C:625 (live ONLY after parent fills and before parent resolves)
-                setups_all = [s for s in R.get("setups", []) if not s.get("clone")]
+                # Score active primary/re-anchored E3 parents ONLY (never score dormant alt=True contingencies whose Decision Zone never broke)
+                setups_all = [s for s in R.get("setups", []) if not s.get("clone") and not s.get("alt")]
                 parent_res = {}
                 for s in setups_all:
                     if s.get("category") == "Reinforcement":
@@ -259,8 +258,8 @@ def main() -> int:
                     if not pres or pres.get("outcome") not in ("TP", "SL", "EOW") or pres.get("fill_ms") is None:
                         res = {"outcome": "EXPIRED", "r": 0.0, "near_miss": False}
                     else:
-                        # Rocket activates strictly AFTER parent fills (bar >= parent fill_ms)
-                        s_live = dict(s, valid_from=max(int(s.get("valid_from") or 0), int(pres["fill_ms"]) + 900_000))
+                        # Rocket activates strictly AFTER parent fills (bar > parent fill_ms; stop-limit rests until week_end or parent window)
+                        s_live = dict(s, day_anchor=0, valid_from=int(pres["fill_ms"]) + 900_000, valid_to=min(w_end, max(int(s.get("valid_to") or 0), int(pres["fill_ms"]) + 86_400_000)))
                         res = score_trade_bounded(s_live, b15, pair, w_end)
                     rec = {
                         "week": mon, "pair": pair, "id": s.get("id"),

@@ -65,12 +65,26 @@ def harvest(pair, monday, tf):
     k = ENGINE_TICK / TV_TICK[pair]
     sent = [{**b, 'open': b['open'] * k, 'high': b['high'] * k, 'low': b['low'] * k, 'close': b['close'] * k} for b in bars]
     body = {'source': src_text, 'instanceId': f'e1v1-{pair}-{tf}', 'bars': sent, 'market': {'symbol': pair, 'ticker': pair, 'timeframe': tf}}
-    req = urllib.request.Request(STATION, data=json.dumps(body).encode(), headers={'content-type': 'application/json'})
-    try:
-        with urllib.request.urlopen(req, timeout=600) as resp:
-            r = json.load(resp)
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"Pine Station harvest failed at {STATION} for {pair} {tf} {monday}: {exc}") from exc
+    payload = json.dumps(body).encode()
+    r = None
+    last_exc = None
+    import time
+    for attempt in range(4):
+        req = urllib.request.Request(STATION, data=payload, headers={'content-type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=600) as resp:
+                r = json.load(resp)
+            break
+        except urllib.error.HTTPError as exc:
+            if 400 <= exc.code < 500:
+                raise RuntimeError(f"Pine Station client error HTTP {exc.code} at {STATION} for {pair} {tf} {monday}") from exc
+            last_exc = exc
+            time.sleep(1.5 * (attempt + 1))
+        except (urllib.error.URLError, OSError) as exc:
+            last_exc = exc
+            time.sleep(1.5 * (attempt + 1))
+    if r is None:
+        raise RuntimeError(f"Pine Station harvest failed at {STATION} for {pair} {tf} {monday}: {last_exc}") from last_exc
     m = (r.get('data') or r).get('model')
     if not isinstance(m, dict) or 'boxes' not in m:
         raise RuntimeError(f"Pine Station returned malformed model for {pair} {tf} {monday}: {str(r)[:240]}")

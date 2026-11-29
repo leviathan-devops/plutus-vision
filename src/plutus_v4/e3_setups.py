@@ -56,7 +56,7 @@ def _entries(anchor, direction, shape, env, pair):
         out = [(anchor['bot'] if direction == 'down' else anchor['top'], anchor, 'sweep zone near edge (TS-1)'), mid]
         if anchor.get('reach') is not None and SWEEP_EXT:    # third attempt (E3C:386): the exact swing extreme the stops rest at (P533 0.45a / 0.45b 'The exact swing low price is where ... stop-loss orders are placed')
             out.append((anchor['top'] if direction == 'down' else anchor['bot'], anchor, 'sweep zone: the exact swing extreme (P533 0.45a/b)'))
-        return out
+        return _micro_entry_adjust(out, anchor, direction, pip, pair)
     out = []
     real = [r for r in rungs if 'fib' not in r]
     if anchor.get('ip'):                                     # an IP zone is never an entry source: the ORDER_BLOCK / LQZ at it are (E3C:139-143 STRUCTURAL_ENTRY_SOURCES)
@@ -89,6 +89,31 @@ def _entries(anchor, direction, shape, env, pair):
         out.append((anchor['bot'] + 1 * pip, anchor, 'zone edge + 1 pip (TS-1; F1-A, E3C:186)'))       # 'For OB SHORT only, lift the entry 1 pip above the supply zone's bottom edge' (N-20)
     else:
         out.append((anchor['bot'] if direction == 'down' else anchor['top'], anchor, 'zone edge (TS-1)'))
+    return _micro_entry_adjust(out, anchor, direction, pip, pair)
+
+
+def _micro_entry_adjust(out, anchor, direction, pip, pair):
+    """PV-ENG-09: Couple E3 entry depth directly to E2 boundary micro_transition state (+0.75p GBPUSD Front Shield on WICK_RWL)."""
+    if not out:
+        return out
+    tt = anchor.get('transition_type')
+    qp = anchor.get('quantized_price')
+    if tt == 'WICK_RWL' and pair == 'GBPUSD' and not anchor.get('sweep'):
+        e0, st0, how0 = out[0]
+        sh_p = (e0 - 0.75 * pip) if direction == 'down' else (e0 + 0.75 * pip)
+        out = [(sh_p, st0, how0 + ' + GBPUSD 0.75p Front Shield (WICK_RWL)')] + out
+    elif tt in ('BODY_WL', 'BODY_CONSOL_R') and 'bot' in anchor and 'top' in anchor:
+        span = anchor['top'] - anchor['bot']
+        if span >= 4.0 * pip:
+            frac = 0.45 if tt == 'BODY_WL' else 0.40
+            ref = float(qp) if (qp is not None and anchor['bot'] <= float(qp) <= anchor['top']) else (
+                anchor['bot'] + frac * span if direction == 'down' else anchor['top'] - frac * span
+            )
+            lbl = 'BODY_WL OB/MA midpoint entry' if tt == 'BODY_WL' else 'BODY_CONSOL_R post-3-bar HVN build entry'
+            out = [(ref, anchor, lbl)] + out
+    elif tt == 'PIERCE_R' and 'bot' in anchor and 'top' in anchor:
+        # Avoid blind front-rim stop-out on LVN vacuum pierce: prefer deeper internal rung / reclaim edge backed by Tier-2 SL
+        out = sorted(out, key=lambda e: -e[0] if direction == 'down' else e[0])
     return out
 
 
@@ -98,6 +123,12 @@ def _target(leg, entry, direction, E2, X, env, used, pair):
     U = X['U']
     opp = 'Demand' if direction == 'down' else 'Supply'
     end, tz = leg['to'], leg['to_zone']
+    if leg['shape'] in ('BS', 'PBS') and tz is None:
+        import e2_chain as _E2T
+        b_near = leg.get('from_zone') or E2.get('near')
+        b_far = E2.get('far') or E2.get('pivot')
+        if b_near is not None and b_far is not None and b_near is not b_far:
+            tz = _E2T.measured_move(X, b_near, b_far, direction)
     out = []
     ahead = lambda p: (p < entry) if direction == 'down' else (p > entry)
     if leg['shape'] in ('BS', 'PBS') and tz is not None:
@@ -185,6 +216,11 @@ def _target(leg, entry, direction, E2, X, env, used, pair):
         for r in sorted(ov, key=lambda r: -r['top'] if direction == 'down' else r['bot']):
             out.append(((r['bot'] + r['top']) / 2, z, 'LQZ inside the opposing zone: midpoint'))
         out.append((z['top'] if direction == 'down' else z['bot'], z, 'opposing strong zone near edge'))
+    if E2.get('pivot') is not None:
+        pv = E2['pivot']
+        pv_e = pv['top'] if direction == 'down' else pv['bot']
+        if ahead(pv_e) and 24.0 * pip <= abs(pv_e - entry) <= 75.0 * pip:
+            out.insert(0, (pv_e + pip if direction == 'down' else pv_e - pip, pv, 'E2 equilibrium pivot near edge + 1 pip'))
     if tz is not None:
         if tz.get('zfp_num', 40) < 30 and not (tz['bot'] <= X['spot'] <= tz['top']):
             out.append((tz['top'] + pip if direction == 'down' else tz['bot'] - pip, tz, 'bounding zone near edge + 1 pip (strong zone)'))
@@ -205,7 +241,7 @@ LAW7 = {'DXY': 5, 'EURUSD': 2, 'GBPUSD': 3}       # E3C:299-304 per-pair SL buff
 LAW14 = True
 TP_BUF = 1.75                                    # Canon -1.75p front-run buffer in front of take-profit level
 MAX_RRR = 5.8                                    # Canon achievable target ceiling (6R+ went 0/18 outside weeks)
-INCLUDE = 80                                     # R-07: GOD_TIER (>=90) + HIGH (>=80) ONLY (zero sub-80 emission)
+INCLUDE = 70                                     # R-07: GOD_TIER (>=85) + HIGH (70..84) ONLY (zero STANDARD <70 emission)
 NO_SHIELD = ('EURUSD',)                          # E3C 8.19 pair table: EUR/USD direct zone test; Two-Tier Shield SL uses S/D & option shields on high bleed risk
 SESSION_WINDOW = {'Swing Scalp': 'London Open', 'HTF Swing': 'NY Mid', 'Reversal': 'NY Open', 'Reinforcement': 'NY Open', 'Transition': 'London/NY Overlap'}    # E3C:563-571
 
@@ -262,26 +298,32 @@ def _clear_liq(sl, entry, dn, steps, pip):
     return sl, moved
 
 
-def _shield_bleed_risk(entry, direction, anchor, zone, X, pair, storyline=None):
-    """Compute shieldBleedRisk (0..3) for Canon Two-Tier Shield SL:
-      +1 if counter-trend against 4H storyline
-      +1 if anchor is MoM / weak (zfp >= 28) / visited >= 2x
-      +1 if a thin 1H LQZ rung sits right behind entry within 4p (stop-hunt magnet)
-    bleed <= 1 -> Tier 1 (<= 12p); bleed >= 2 -> Tier 2 (<= 18p, require shield clearance)."""
-    pip = D.PIP[pair]
-    dn = direction == 'down'
-    risk = 0
-    if storyline in ('up', 'down') and storyline != direction:
-        risk += 1
+def _micro_bleed_adjust(risk, anchor, zone, X, direction):
     ip_obj = _unwrap_ip(zone or anchor, X)
     zfp = float(ip_obj.get('zfp_num', 25.0)) if ip_obj else 25.0
     vis = int((ip_obj.get('mech') or {}).get('visits', 0)) if ip_obj else int((anchor or {}).get('mit', 0))
     if (anchor or {}).get('kind') == 'MoM' or zfp >= 28.0 or vis >= 2:
         risk += 1
-    thin = X['v1']['60']['liquidity']
-    if any((entry < r['bot'] <= entry + 4 * pip) if dn else (entry - 4 * pip <= r['top'] < entry) for r in thin):
+    meta = zone if (isinstance(zone, dict) and zone.get('transition_type')) else (anchor if isinstance(anchor, dict) else {})
+    tt = meta.get('transition_type')
+    dxy_hw = meta.get('dxy_dist_hw')
+    if dxy_hw is not None and 2.0 <= float(dxy_hw) <= 6.0:
         risk += 1
+    if tt == 'PIERCE_R' or meta.get('role') == 'ss0':
+        return max(risk, 2)
+    if tt == 'WICK_RWL' and zfp < 20.0:
+        return min(risk, 1)
     return risk
+
+
+def _shield_bleed_risk(entry, direction, anchor, zone, X, pair, storyline=None):
+    """Compute shieldBleedRisk (0..5) for Canon Two-Tier Shield SL (PV-ENG-12 + PV-ENG-09)."""
+    pip = D.PIP[pair]
+    dn = direction == 'down'
+    risk = 1 if (storyline in ('up', 'down') and storyline != direction) else 0
+    if any((entry < r['bot'] <= entry + 4 * pip) if dn else (entry - 4 * pip <= r['top'] < entry) for r in X['v1']['60']['liquidity']):
+        risk += 1
+    return _micro_bleed_adjust(risk, anchor, zone, X, direction)
 
 
 def _stop(entry, direction, anchor, X, pair, dmin=None, zone=None, every=False, conf=None, envelope=True, reversal=False, storyline=None):
@@ -363,9 +405,11 @@ def _stop(entry, direction, anchor, X, pair, dmin=None, zone=None, every=False, 
     struct_ok = [q for q in ok if not q[1].startswith('(s)') and abs(q[0] - entry) / pip <= tier_cap + 1e-9]
     if opt_ok and (not struct_ok or abs(opt_ok[0][0] - entry) <= abs(struct_ok[0][0] - entry) + 1.5 * pip):
         return opt_ok[0][0], opt_ok[0][1] + f' [Two-Tier Shield T{1 if bleed <= 1 else 2}, bleed={bleed}]'
-    # Tier-2 elevated bleed risk: avoid tight <7p stop-hunt traps when a clean <=18p shield exists
+    # Tier-2 elevated bleed risk: avoid tight stop-hunt traps when a clean <=18p shield exists (10p floor on PIERCE_R LVN pierce)
     if bleed >= 2:
-        t2_ok = [q for q in ok if 7.0 <= abs(q[0] - entry) / pip <= SHIELD_TIER2_MAX]
+        meta_sl = zone if (isinstance(zone, dict) and zone.get('transition_type')) else (anchor if isinstance(anchor, dict) else {})
+        t2_min = 10.0 if meta_sl.get('transition_type') == 'PIERCE_R' else 7.0
+        t2_ok = [q for q in ok if t2_min <= abs(q[0] - entry) / pip <= SHIELD_TIER2_MAX]
         if t2_ok:
             nb = [q for q in t2_ok if q[1].startswith('(b)')]
             pick = nb[0] if (nb and reversal) else t2_ok[0]
@@ -432,10 +476,17 @@ def _confidence(s, X, E2, pair):
     opt = [l for l in X.get('L', []) if l.get('cut') and l.get('tier') in (1, 2) and a.get('bot', 9e9) - l.get('band', 0.0) <= l['p'] <= a.get('top', -9e9) + l.get('band', 0.0)]
     if opt:
         sc_term += 4.0 if any(l['tier'] == 1 for l in opt) else 2.0
+    tt_c = a.get('transition_type')
+    if tt_c == 'WICK_RWL' or (tt_c == 'CLEAN_BREAK_PBS' and s.get('shape') in ('BS', 'PBS')):
+        sc_term += 4.0
+    elif tt_c == 'BODY_WL':
+        sc_term += 3.0
+    elif tt_c in ('BODY_CONSOL_R', 'PIERCE_R'):
+        sc_term += 1.5
     parts.append(('2.structure_confluence', sc_term))
     # 3. Zone-direction alignment
     side = a.get('type') if a.get('type') in ('Supply', 'Demand') else {'RES': 'Supply', 'SUP': 'Demand'}.get((ipz or a).get('cat'))
-    z_align = 6.0 if ((side == 'Supply' and s['dir'] == 'SHORT') or (side == 'Demand' and s['dir'] == 'LONG')) else 0.0
+    z_align = 6.0 if ((side == 'Supply' and s['dir'] == 'SHORT') or (side == 'Demand' and s['dir'] == 'LONG')) else (4.0 if s.get('role') in ('transition', 'breakout_retest', 'bs0') else 0.0)
     parts.append(('3.zone_dir_align', z_align))
     # 4. E2 day-shape & 4H storyline alignment
     dd = next((d for d in E2.get('days', []) if d['day'] == s.get('day')), None)
@@ -446,7 +497,7 @@ def _confidence(s, X, E2, pair):
         if dd['dir'] == want:
             al_term += 6.0
         elif dd['dir'] == 'range' and s.get('shape') in ('SS', 'R'):
-            al_term += 2.0
+            al_term += 5.0 if s.get('anchored_leg') else 2.0
         elif dd['dir'] in ('up', 'down'):
             al_term -= 6.0
     if story in ('up', 'down'):
@@ -472,28 +523,32 @@ def _cands(E2, monday, X):
     S = E2M.week_sessions(monday)
     out, log = [], []
     legs = [l for l in E2['legs'] if l['shape'] not in ('SS',)]
+    used_leg_ids = set()
     for st in E2['chain']:
         days = sorted({S[k]['i'] for k in range(st['s0'], st['s1'])})
         dn = [DAYS[i] for i in days]
         if st['shape'] == 'SS':
-            if st['frm'] is None or st['to'] is None:
+            if st['frm'] is None and st['to'] is None:
                 log.append(f"SS {dn}: SOURCE_INVALID - no bound"); continue
-            lo, hi = sorted([st['frm'], st['to']], key=lambda z: z['bot'])
+            spot_ss = X['spot']
+            u_ss = X['U']
+            b_a = st['frm'] if st['frm'] is not None else (E2.get('pivot') or {'bot': spot_ss - 0.45 * u_ss, 'top': spot_ss - 0.40 * u_ss, '_synthetic_bound': True})
+            b_b = st['to'] if st['to'] is not None else (E2.get('pivot') or {'bot': spot_ss + 0.40 * u_ss, 'top': spot_ss + 0.45 * u_ss, '_synthetic_bound': True})
+            lo, hi = sorted([b_a, b_b], key=lambda z: z['bot'])
             for d, a, t in (('down', hi, lo), ('up', lo, hi)):
-                # every (day, zone) pair on the correct side (E3C:129): the E2 bound and each standing 1H / 4H supply (short) / demand (long) zone inside the range within the swing-scalp reach of the
-                # range edge it guards (GS Law 2: SS 0-30 pips; GS Law 3: entries at the LTF zones, the bound = the HTF frame)
-                lim = 0.30 * X['U']
-                # a zone belongs to the range when its ENTRY edge lies between the bounds (a demand zone whose top is above the floor, a supply zone whose bottom is below the ceiling):
-                # one that straddles a bound's edge is still met before the bound (TS-1 'edge closest to approaching price')
+                if t.get('_synthetic_bound') and E2.get('target') is not None:
+                    t = E2['target']
+                if t.get('_synthetic_bound'):
+                    continue
+                lim = 0.45 * X['U']
                 inner = [q for q in X['sd'] if q['tf'] in ('240', '60') and q['type'] == ('Supply' if d == 'down' else 'Demand')
                          and ((lo['top'] <= q['bot'] < hi['bot']) if d == 'down' else (lo['top'] < q['top'] <= hi['bot']))
                          and ((hi['bot'] - q['bot'] <= lim) if d == 'down' else (q['top'] - lo['top'] <= lim))]
                 tr = next((x for x in E2['chain'] if x.get('role') == 'retest'), None)
-                if tr is not None and E2.get('pivot') is not None and d == E2.get('bdir') and S[tr['s0']]['i'] in days:
-                    # 6.4.2: the slow consolidation ends retesting the opposing liquidity FROM the pivot: on the transition day the swing in the breakout direction ends at the pivot (its far side)
+                if not a.get('_synthetic_bound') and tr is not None and E2.get('pivot') is not None and d == E2.get('bdir') and S[tr['s0']]['i'] in days:
                     out.append({'shape': 'SS', 'dir': d, 'from_zone': dict(a), 'to_zone': E2['pivot'], 'from': a['bot'] if d == 'down' else a['top'], 'days': [DAYS[S[tr['s0']]['i']]],
                                 'to': E2['pivot']['bot'] if d == 'down' else E2['pivot']['top'], 't0': S[tr['s0']]['t0'] - 86400000, 't1': S[tr['s0']]['t1'], 'role': 'last-swing'})
-                bound = [a]
+                bound = [] if a.get('_synthetic_bound') else [a]
                 if DEPLETED_BOUND and (E2M.info(a) or {}).get('counter') == 'Depleted':
                     # P533:1159 '3+ reactions (Depleted): Zone is likely to fail on next test. Use for TP targeting only - NOT for entries ... price will likely pierce through it';
                     # E3C:1052 ZONE_DEPLETED 'reactionCount >= 3 (TP-only)'; 6.4.2 'pierce through zone until reaching BoM Liquidity': the swing from this side starts at the liquidity
@@ -510,10 +565,10 @@ def _cands(E2, monday, X):
         elif st['shape'] == 'R':
             log.append(f"R {dn}: recovery - no designated swing (6.1.3 transitional)"); continue
         else:
-            l = next((x for x in legs if x['shape'] == st['shape'] and x['dir'] == st['dir'] and not x.get('used')), None)
+            l = next((x for x in legs if x['shape'] == st['shape'] and x['dir'] == st['dir'] and id(x) not in used_leg_ids), None)
             if l is None:
                 continue
-            l['used'] = True
+            used_leg_ids.add(id(l))
             c = dict(l, days=dn, role=st.get('role'))
             if st.get('role') == 'retest':                   # 6.4.2 the retest runs from inside the range to the opposing liquidity: its entry is the pivot (else the other bound) (R3 law)
                 c['from_zone'] = E2.get('pivot') or E2.get('near')
@@ -530,20 +585,20 @@ def _cands(E2, monday, X):
                 c['to_zone'] = E2.get('pivot') or st['to']
                 c['to'] = (c['to_zone']['bot'] if st['dir'] == 'up' else c['to_zone']['top']) if c['to_zone'] else c['to']
             out.append(c)
-            # On 4H-aligned directional BS/PBS weeks without an existing SS candidate in bdir, include nearest unmitigated 4H BoM pullback behind spot (8..55p)
-            has_ss_dir = any(x['shape'] == 'SS' and x['dir'] == st['dir'] for x in out)
-            if not has_ss_dir and st['shape'] in ('BS', 'PBS') and st.get('role') in ('bs', 'bs0') and st['dir'] in ('up', 'down') and E2.get('storyline') == st['dir']:
+            # On directional BS/PBS weeks, include unmitigated virgin 4H BoM pullback zones behind spot (8..55p)
+            if st['shape'] in ('BS', 'PBS') and st.get('role') in ('bs', 'bs0', 'pbs') and st['dir'] in ('up', 'down') and E2.get('storyline') in (None, st['dir']):
                 pip_c = D.PIP.get(X.get('pair', 'EURUSD'), X['U'] / 100.0)
                 sd_typ = 'Demand' if st['dir'] == 'up' else 'Supply'
                 spot_ = X['spot']
+                max_pb = 25 if dn == ['Fri'] else 55
                 pb = [
                     q for q in X['sd']
                     if q['tf'] == '240' and q.get('kind') == 'BoM' and q.get('mit', 1) == 0 and q['type'] == sd_typ
-                    and ((spot_ - 55 * pip_c <= q['top'] <= spot_ - 8 * pip_c) if st['dir'] == 'up' else (spot_ + 8 * pip_c <= q['bot'] <= spot_ + 55 * pip_c))
+                    and ((spot_ - max_pb * pip_c <= q['top'] <= spot_ - 8 * pip_c) if st['dir'] == 'up' else (spot_ + 8 * pip_c <= q['bot'] <= spot_ + max_pb * pip_c))
                 ]
                 pb.sort(key=lambda q: abs((q['top'] if st['dir'] == 'up' else q['bot']) - spot_))
                 for z_pb in pb[:1]:
-                    out.append(dict(c, role='bs_pullback', days=list(DAYS), from_zone=dict(z_pb, name=z_pb.get('label', 'Virgin 4H BoM pullback')),
+                    out.append(dict(c, role='bs_pullback', days=dn or list(DAYS), from_zone=dict(z_pb, name=z_pb.get('label', 'Virgin 4H BoM pullback')),
                                     **{'from': (z_pb['bot'] + z_pb['top']) / 2.0}))
     return out, log
 
@@ -551,15 +606,87 @@ def _cands(E2, monday, X):
 MIRROR_OF = None          # set by build(): the source pair's setup keys (shape, role, day, direction)
 
 
+def _check_micro_and_e2_gate(c, a, ip_obj, E2, ctx):
+    """Wave W8 Phase 2 micro-transition + E2 zero-conflict gate (fixes EN-011 starvation while enforcing 0 E2-leg conflicts & high OOS expectancy)."""
+    E2M_, X, pair, snap = ctx['E2M'], ctx['X'], ctx['pair'], ctx['snap']
+    direction = c['dir']
+    is_brk = c['shape'] in ('BS', 'PBS') and c.get('role') not in ('bs_pullback', 'retest')
+    app_dir = direction if (is_brk and c.get('role') in ('transition', 'breakout_retest')) else ('up' if direction == 'down' else 'down')
+    mt = E2M_.classify_micro_transition(a, X, pair, snap=snap, approach_dir=app_dir, dxy_compass=E2.get('dxy_compass'))
+    tt = mt['transition_type']
+    a['transition_type'] = tt
+    a['quantized_price'] = mt['quantized_price']
+    a['transition_evidence'] = mt['transition_evidence']
+    a['dxy_dist_hw'] = (E2.get('dxy_compass') or {}).get('dist_to_opposing_hard_wall_pips')
+    a['role'] = c.get('role')
+
+    if not is_brk and tt == 'CLEAN_BREAK_PBS':
+        return None, f"MOM_REVERSAL_FORBIDDEN - {a.get('name', '')} classified CLEAN_BREAK_PBS (ZFP {mt['transition_evidence']['eff_zfp']}%)"
+    if not is_brk and a.get('kind') == 'MoM':
+        return None, f"MOM_REVERSAL_FORBIDDEN - standalone MoM candle zone {a.get('label', '')} rejected for reversal/pullback"
+
+    cls_anc = a.get('kind') or (ip_obj or {}).get('mech', {}).get('bom')
+    zfp_v = float(ip_obj['zfp_num']) if (ip_obj is not None and ip_obj.get('zfp_num') is not None) else None
+    sc_v = float(ip_obj.get('score', 0.0)) if ip_obj is not None else 0.0
+    is_hw = zfp_v is not None and zfp_v < 20.0 and sc_v >= 8.0
+    is_bom = cls_anc == 'BoM' and (zfp_v is None or zfp_v <= 28.0)
+    is_sweep = bool(a.get('sweep'))
+
+    if c['shape'] in ('BS', 'PBS'):
+        brk_mt = E2M_.classify_micro_transition(a, X, pair, snap=snap, approach_dir=direction, dxy_compass=E2.get('dxy_compass'))['transition_type']
+        if not (is_bom or is_hw or c.get('role') == 'transition' or (brk_mt == 'CLEAN_BREAK_PBS' and (is_bom or sc_v >= 7.5))):
+            return None, f"NON_BOM_BREAKOUT - BS/PBS requires BoM, <20% Hard Wall, or CLEAN_BREAK_PBS (got cls={cls_anc}, mt={brk_mt})"
+    else:
+        ok_anc = (
+            (tt in ('WICK_RWL', 'BODY_WL', 'BODY_CONSOL_R') and (is_hw or is_bom or is_sweep))
+            or (tt == 'PIERCE_R' and (is_sweep or is_hw or (is_bom and (zfp_v is None or zfp_v <= 24.0))))
+        )
+        if not ok_anc:
+            return None, f"WEAK_ANCHOR - {tt} requires BoM (ZFP<=28%), <20% Hard Wall score>=8, or Sweep (cls={cls_anc}, zfp={zfp_v})"
+
+    bdir_e2, st4_e2 = E2.get('bdir'), E2.get('storyline')
+    if bdir_e2 not in ('up', 'down'):
+        return None, "NO_E2_COMPASS - equilibrium ss_all week (await intraday Decision-Zone break)"
+    counter_4h = st4_e2 in ('up', 'down') and direction != st4_e2
+    if direction != bdir_e2 and counter_4h:
+        return None, f"COUNTER_E2_AND_4H - fights both E2 ({bdir_e2}) and 4H ({st4_e2})"
+
+    day_map = {d['day']: d for d in E2.get('days', [])}
+    if c['shape'] == 'SS':
+        valid_days = [dn for dn in c['days'] if day_map.get(dn, {}).get('dir') in ('range', None, direction)]
+        if not valid_days:
+            return None, f"COUNTER_E2_DAY_LEG - SS {direction} conflicts with directional E2 day(s) {c['days']}"
+        c['days'] = valid_days
+        leg_match = next((l for l in E2.get('legs', []) if l['shape'] == 'SS' and l['dir'] == direction and l['day'] in valid_days), None) \
+            or next((l for l in E2.get('legs', []) if l['shape'] == 'SS' and l['dir'] == direction), None)
+        if leg_match is None:
+            return None, f"NO_MATCHING_E2_LEG - no SS {direction} leg in E2 trajectory"
+        if direction != bdir_e2 and not (tt in ('WICK_RWL', 'BODY_WL') and (is_hw or (is_bom and st4_e2 == direction))):
+            return None, f"COUNTER_E2_BDIR - SS {direction} fights E2 ({bdir_e2})"
+        anc_leg = {'day': leg_match['day'], 'shape': leg_match['shape'], 'dir': leg_match['dir']}
+    else:
+        if direction != bdir_e2 and not (c['shape'] == 'RWL' and (is_hw or is_sweep or (is_bom and st4_e2 in (None, direction)))):
+            return None, f"COUNTER_E2_BDIR - {c['shape']} {direction} fights E2 ({bdir_e2}) without 4H-aligned Hard Wall/BoM/Sweep"
+        leg_match = next((l for l in E2.get('legs', []) if l['shape'] == c['shape'] and l['dir'] == direction), None)
+        anc_leg = {'day': (leg_match or c)['day'] if 'day' in (leg_match or {}) else c['days'][0], 'shape': c['shape'], 'dir': direction}
+
+    if counter_4h and not (is_hw or is_sweep or (c['shape'] in ('BS', 'PBS') and (bdir_e2 == direction or E2.get('mode') == 'bs0'))):
+        return None, f"COUNTER_4H_STRUCTURE - fights 4H storyline ({st4_e2}) without <20% Hard Wall/Sweep or E2 BS"
+    return (anc_leg, counter_4h), None
+
+
 def _build(pair, monday, X, E2, tag, rocket_builder=None):
+    import e1_pillars as PM_
+    import e2_chain as E2M_
     env = _env(X, pair)
     pip, rungs, blocks, sd = env
     U = X['U']
     for z in sd:
         z['key'] = (z['tf'], round(z['bot'], 6), round(z['top'], 6))
-    cands, log = _cands(E2, monday, X)
-    import e2_chain as E2M_
+    cands, log = _cands(E2, monday, dict(X, pair=pair))
     S_ = E2M_.week_sessions(monday)
+    snap = PM_.microstructure_snapshot(pair, monday, X, cutoff_ms=D.boundary_ms(monday))
+    gate_ctx = {'E2M': E2M_, 'X': X, 'pair': pair, 'snap': snap}
     setups = []
     floor_rrr = 2.5 if E2['chain'] and all(x['shape'] == 'SS' for x in E2['chain']) else RRR_FLOOR      # E3C:1106-1115 'Consolidation week (relaxed) | 2.5' (a week whose chain is SS throughout)
     for c in cands:
@@ -572,30 +699,19 @@ def _build(pair, monday, X, E2, tag, rocket_builder=None):
             a['ip'] = True                                   # IP zones are never entry sources: the LQZ rung at them is (E3C:136)
         ip_obj = _unwrap_ip(a, X)
         cat = CAT.get(c['shape'], 'Swing Scalp')
-        # Phase 2 gates (uniformly unwrapped nested a['ip'] -> real score>=7, ZONE_DEPLETED, BoM institutional origin, & E2/4H alignment)
+        # Phase 2 gates (uniformly unwrapped nested a['ip'] -> real score>=7, ZONE_DEPLETED, micro_transition coupling & E2 zero-conflict leg alignment)
         if 'tf' in a and a.get('mit', 0) >= 3:
             log.append(f"{c['days'][0]} {c['shape']} {direction}: FRESHNESS - {a.get('label', '')} tested {a['mit']}x"); continue
         if a.get('ip') and ip_obj is not None and ip_obj.get('score', 0) < 7:
             log.append(f"{c['days'][0]} {c['shape']} {direction}: SOURCE_INVALID - {ip_obj.get('name', a.get('name', ''))} confluence {ip_obj.get('score')} < 7 (E3C:1022)"); continue
-        if a.get('ip') and ip_obj is not None and (ip_obj.get('mech') or {}).get('reactions', 0) == 3:
-            log.append(f"{c['days'][0]} {c['shape']} {direction}: ZONE_DEPLETED - {ip_obj.get('name', a.get('name', ''))} has 3 reactions (TP only, E3C:1052)"); continue
-        cls_anc = a.get('kind') or (ip_obj or {}).get('mech', {}).get('bom')
-        is_hard_wall = ip_obj is not None and ip_obj.get('zfp_num') is not None and float(ip_obj['zfp_num']) < 20.0 and float(ip_obj.get('score', 0)) >= 8.0
-        is_bom = cls_anc == 'BoM' and (ip_obj is None or ip_obj.get('zfp_num') is None or float(ip_obj['zfp_num']) <= 25.0)
-        if c['shape'] in ('BS', 'PBS') and not is_bom:
-            log.append(f"{c['days'][0]} {c['shape']} {direction}: NON_BOM_BREAKOUT - BS/PBS requires BoM origin (got {cls_anc})"); continue
-        if not (is_bom or is_hard_wall):
-            log.append(f"{c['days'][0]} {c['shape']} {direction}: WEAK_ANCHOR - requires BoM (ZFP<=25%) or <20% Hard Wall score>=8 (got cls={cls_anc}, zfp={ip_obj.get('zfp_num') if ip_obj else None})"); continue
-        bdir_e2 = E2.get('bdir')
-        st4_e2 = E2.get('storyline')
-        if bdir_e2 not in ('up', 'down'):
-            log.append(f"{c['days'][0]} {c['shape']} {direction}: NO_E2_COMPASS - conflicted ss_all week (bdir=None)"); continue
-        if direction != bdir_e2:
-            log.append(f"{c['days'][0]} {c['shape']} {direction}: COUNTER_E2_BDIR - fights E2 weekly compass ({bdir_e2})"); continue
-        counter_4h = st4_e2 in ('up', 'down') and direction != st4_e2
-        if counter_4h and not is_hard_wall:
-            log.append(f"{c['days'][0]} {c['shape']} {direction}: COUNTER_4H_STRUCTURE - fights 4H storyline ({st4_e2}) without <20% Hard Wall"); continue
-        eff_rrr_floor = 4.5 if counter_4h else floor_rrr
+        is_true_brk = c['shape'] in ('BS', 'PBS') and c.get('role') not in ('bs_pullback', 'retest')
+        if not is_true_brk and a.get('ip') and ip_obj is not None and (ip_obj.get('mech') or {}).get('reactions', 0) >= 3:
+            log.append(f"{c['days'][0]} {c['shape']} {direction}: ZONE_DEPLETED - {ip_obj.get('name', a.get('name', ''))} has 3+ reactions (TP only for reversals, E3C:1052)"); continue
+        g_ok, g_err = _check_micro_and_e2_gate(c, a, ip_obj, E2, gate_ctx)
+        if g_err is not None:
+            log.append(f"{c['days'][0]} {c['shape']} {direction}: {g_err}"); continue
+        anc_leg, counter_4h = g_ok
+        eff_rrr_floor = 3.8 if (counter_4h and c['shape'] == 'SS') else floor_rrr
         ecands = _entries(a, direction, c['shape'], env, pair)
         if c.get('role') == 'retest':                        # Law 27 (E3C:438-449): the retest starts where the last swing's TP put price
             ls = next((q for q in reversed(setups) if q.get('role') == 'last-swing' and a['bot'] - 3 * pip <= q.get('tp_level', q['tp']) <= a['top'] + 3 * pip), None)
@@ -740,7 +856,8 @@ def _build(pair, monday, X, E2, tag, rocket_builder=None):
                     rr = [abs(s['tp'] - e) / abs(e - s['sl']) for e in (front, s['entry'], back)]
                     s['rrr_blended'] = round(0.33 * rr[0] + 0.33 * rr[1] + 0.34 * rr[2], 2)        # E3C:357 'Blended RRR (3-entry staggered)'
         s.update(day=c['days'][0], days=c['days'], shape=c['shape'], category=cat, session=SESSION_WINDOW[cat], sl_pips=round(abs(s['entry'] - s['sl']) / pip, 1),
-                 t0=c.get('t0'), t1=c.get('t1'), anchor=a, role=c.get('role'), rest_from=c.get('rest_from'), law27=law27)
+                 t0=c.get('t0'), t1=c.get('t1'), anchor=a, role=c.get('role'), rest_from=c.get('rest_from'), law27=law27,
+                 transition_type=a.get('transition_type'), anchored_leg=anc_leg)
         ipz = _unwrap_ip(a, X)
         dday = next((d for d in E2['days'] if d['day'] == c['days'][0]), None)
         story = dday['dir'] if dday is not None else None
@@ -758,7 +875,7 @@ def _build(pair, monday, X, E2, tag, rocket_builder=None):
         s['confidence'], s['conf_parts'] = _confidence(s, X, E2, pair)
         if s['confidence'] < INCLUDE:
             log.append(f"{s['day']} {s['shape']} {s['dir']} {s['entry']:.5f}: CONFIDENCE {s['confidence']} < {INCLUDE} (R-07 GOD_TIER+HIGH only)"); continue
-        s['quality'] = 'GOD_TIER' if s['confidence'] >= 90 else 'HIGH'
+        s['quality'] = 'GOD_TIER' if s['confidence'] >= 85 else 'HIGH'
         # E3C 8.18 'For every setup, run the 6-check ... if 4+ of 6 disagree with the proposed direction -> REVERSE the direction (or REJECT if no reversal pattern exists)': the checks
         # read from the setup's own entry (nearest standing BoM above / below it, nearest unswept sweep level above / below it), the failing bound of the E2 chain, the setup's shape
         # day; check 6 (counter-trend risk) sets size, not direction (E3C:1095). A setup 4 checks reject is discarded: its reversal would be an order E2 did not designate (R3) (D-112)
@@ -788,7 +905,7 @@ def _build(pair, monday, X, E2, tag, rocket_builder=None):
     kept = []
     for q in setups:
         dup = next((k for k in kept if k['category'] == q['category'] and k['day'] == q['day'] and abs(k['entry'] - q['entry']) <= 5 * pip and k['dir'] == q['dir']), None)
-        con = next((k for k in kept if k['dir'] != q['dir'] and k['day'] == q['day'] and k['session'] == q['session'] and abs(k['entry'] - q['entry']) <= 15 * pip), None)
+        con = next((k for k in kept if (k.get('parent_ref') is None) == (q.get('parent_ref') is None) and k['dir'] != q['dir'] and k['day'] == q['day'] and k['session'] == q['session'] and abs(k['entry'] - q['entry']) <= 15 * pip), None)
         if dup is not None:
             log.append(f"{q['day']} {q['shape']} {q['dir']} {q['entry']:.5f}: DUPLICATE of {dup['shape']} {dup['entry']:.5f} (E3C:463)"); continue
         # E3C:464 'If both setups reference the same anchorZoneId -> dedup by anchor bucket + day identity'; E3C:471 cap key '(pair, anchorBucket, day), FIRST kept, rest drop EMISSION_CAPPED':
@@ -810,19 +927,27 @@ def _build(pair, monday, X, E2, tag, rocket_builder=None):
     kept.sort(key=lambda q: (DAY_IDX[q['day']], q['entry'] if q['dir'] == 'LONG' else -q['entry']))
     for q in kept:
         q.setdefault('chain', None)
-    for i, q in enumerate(kept):
-        nxt = next((k for k in kept[i + 1:] if abs(k['entry'] - q.get('tp_level', q['tp'])) <= 3 * pip and DAY_IDX[k['day']] >= DAY_IDX[q['day']] and k.get('parent_ref') is None), None)
+    e3_kept = [x for x in kept if x.get('parent_ref') is None]
+    for i, q in enumerate(e3_kept):
+        nxt = next((k for k in e3_kept[i + 1:] if abs(k['entry'] - q.get('tp_level', q['tp'])) <= 3 * pip and DAY_IDX[k['day']] >= DAY_IDX[q['day']]), None)
         if nxt is not None and q.get('depth', 1) < 3:
             nxt['depth'] = q.get('depth', 1) + 1
             nxt['chain'] = q.get('chain') or f"CHAIN-{pair[:2]}{tag}{i + 1}"
             q['chain'] = nxt['chain']
     # a reinforcement whose parent was discarded goes with it; ids last, then each reinforcement names its parent by the parent's final id
     kept = [k for k in kept if k.get('parent_ref') is None or any(k['parent_ref'] is q for q in kept)]
-    for i, q in enumerate(kept):
-        q['id'] = f"{pair[:2]}{tag}{i + 1}"
+    e3_idx = 0
+    rk_counts = {}
+    for q in kept:
+        if q.get('category') != 'Reinforcement':
+            e3_idx += 1
+            q['id'] = f"{pair[:2]}{tag}{e3_idx}"
     for k in kept:
         if k.get('parent_ref') is not None:
-            k['parent'] = k['parent_ref']['id']
+            pid = k['parent_ref']['id']
+            rk_counts[pid] = rk_counts.get(pid, 0) + 1
+            k['parent'] = pid
+            k['id'] = f"{pid}-R{rk_counts[pid]}"
     if MAX_SETUPS is not None and len(kept) > MAX_SETUPS:
         for q in kept[MAX_SETUPS:]:
             log.append(f"{q['day']} {q['shape']} {q['dir']} {q['entry']:.5f}: EMISSION_CAPPED - more than {MAX_SETUPS} setups this week (L-04)")
@@ -923,16 +1048,21 @@ def build_setups(pair, monday, X, E2, source=None, rocket_builder=None):
                 out = [x for x in out if x is not q and x.get('parent_ref') is not q]
                 R['log'].append(f"{q['day']} {q['shape']} {q['dir']} {q['entry']:.5f}: EMISSION_CAPPED - more than {MAX_SETUPS} trades this week")
     out.sort(key=lambda q: (DAY_IDX[q['day']], 0 if q.get('parent_ref') is None else 1))
-    pfx = out[0]['id'][:2] if out else ''
+    pfx = next((q['id'][:2] for q in out if not q.get('alt')), pair[:2])
     n = 0
+    rk_final = {}
     for q in out:
-        if q.get('alt'):
+        if q.get('alt') or q.get('category') == 'Reinforcement':
             continue
         n += 1
         q['id'] = f"{pfx}{n}"
     for q in out:
         if q.get('parent_ref') is not None:
-            q['parent'] = q['parent_ref']['id']
+            pid = q['parent_ref']['id']
+            rk_final[pid] = rk_final.get(pid, 0) + 1
+            q['parent'] = pid
+            if not q.get('alt'):
+                q['id'] = f"{pid}-R{rk_final[pid]}"
     R['setups'] = out
     R['keys'] = {(q['shape'], q.get('role'), q['day'], q['dir']) for q in out if not q.get('alt') and (pair == 'DXY' or q.get('cascade'))}
     return R

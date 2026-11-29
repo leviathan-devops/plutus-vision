@@ -672,7 +672,7 @@ def build(pair, monday, side):
         zfp_num = round(max(5.0, min(95.0, base_z + sum(v for _, v in mods))), 1)
         derived_type, band_str = _zfp_band(zfp_num)
         ztype = 'Post-Expiry Ghost' if is_ghost else derived_type
-        zfp_display = f"{zfp_num:.0f}% ({'20-40%' if is_ghost else band_str})"
+        zfp_display = f"{zfp_num:.0f}% ({band_str})"
         reg = 0 if zfp_num > 50 else 1 if zfp_num >= 20 else 2
         z.update(type=ztype, zfp_num=zfp_num, zfp=zfp_display, regime=reg, npill=npill, wall=wall_usd, wall_m=wall_m, mods=mods,
                  score=round(seed['base'] + reg + (1 if z['mech']['post_consolidation'] else 0), 1))

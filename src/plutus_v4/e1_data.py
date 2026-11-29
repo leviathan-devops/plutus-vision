@@ -4,6 +4,8 @@ import datetime as dt, glob, json, os
 from zoneinfo import ZoneInfo
 
 NY = ZoneInfo('America/New_York')
+LON = ZoneInfo('Europe/London')
+BERLIN = ZoneInfo('Europe/Berlin')
 SYM = {'DXY': 'TVC_DXY', 'EURUSD': 'FX_EURUSD', 'GBPUSD': 'FX_GBPUSD'}
 PIP = {'DXY': 0.01, 'EURUSD': 0.0001, 'GBPUSD': 0.0001}
 TFMS = {'15': 900000, '30': 1800000, '60': 3600000, '240': 14400000}
@@ -122,3 +124,51 @@ def weekly(pair, monday):
     if cur:
         out.append(cur)
     return out
+
+
+CLOCK_SPECS = (
+    ('plutus_london_anchor', 2, 0, NY),
+    ('london_open', 8, 0, LON),
+    ('ny_open', 8, 30, NY),
+    ('ny_option_cut', 10, 0, NY),
+    ('ny_spring_release', 10, 5, NY),
+    ('ecb_fix', 14, 15, BERLIN),
+    ('london_fix', 16, 0, LON),
+    ('ny_close', 17, 0, NY),
+)
+
+
+def institutional_clocks_ms(day_iso):
+    """Pillar P11 deterministic DST-safe institutional turn clocks for trading date YYYY-MM-DD (epoch ms)."""
+    d = dt.date.fromisoformat(day_iso[:10])
+    return {
+        name: int(dt.datetime(d.year, d.month, d.day, h, m, tzinfo=tz).timestamp() * 1000)
+        for name, h, m, tz in CLOCK_SPECS
+    }
+
+
+def week_institutional_clocks(monday):
+    """All 5 Mon-Fri trading days' deterministic institutional clocks for `monday`."""
+    m0 = dt.date.fromisoformat(monday)
+    out = {}
+    for i, nm in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri')):
+        di = (m0 + dt.timedelta(days=i)).isoformat()
+        out[nm] = dict(date=di, day_index=i, **institutional_clocks_ms(di))
+    return out
+
+
+def rolling_3wk_bars(pair, tf, monday, cutoff_ms=None):
+    """Strictly causal 3-week rolling window splits (W-2, W-1, and pre-cutoff W0) for `pair` at `tf`.
+    Every returned bar satisfies `bar['time'] + TFMS[tf] <= cutoff_ms` (zero lookahead)."""
+    cut = boundary_ms(monday) if cutoff_ms is None else int(cutoff_ms)
+    m0 = dt.date.fromisoformat(monday)
+    w_minus_2 = week_start_ms((m0 - dt.timedelta(days=14)).isoformat())
+    w_minus_1 = week_start_ms((m0 - dt.timedelta(days=7)).isoformat())
+    w_0 = week_start_ms(monday)
+    all_closed = closed_until(pair, tf, cut)
+    return {
+        'cutoff_ms': cut,
+        'W-2': [b for b in all_closed if w_minus_2 <= b['time'] < w_minus_1],
+        'W-1': [b for b in all_closed if w_minus_1 <= b['time'] < w_0],
+        'W0_pre_cutoff': [b for b in all_closed if w_0 <= b['time'] and b['time'] + TFMS[tf] <= cut],
+    }

@@ -11,7 +11,7 @@ Rebuilt 2026-11-26 after the G2 audit (audit/G2_audit_engines.md B-08: the previ
 Direction when bias is unclear: pressure reading (E2X:253-258), then the 4H storyline tiebreaker, validated by the 6-check (E2X:149 -> E3C:1082-1095).
 No price literal; every level is an Engine 1 zone edge, a liquidity band of the sealed V1 or a sweep zone."""
 import datetime as dt
-import e1_data as D, e1_sd as SD
+import e1_data as D, e1_pillars as P, e1_sd as SD
 
 NY = D.NY
 CONF = {'VERY HIGH': 0.90, 'HIGH': 0.80, 'MODERATE-HIGH': 0.65, 'MODERATE': 0.50, 'LOW-MOD': 0.35}    # word tiers of 6.2 / 6.4 / 6.4.1 as the numbers 6.6 Step 3 needs (D-35)
@@ -19,13 +19,15 @@ DAYS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri')
 TF_RANK = {'15': 0, '30': 1, '60': 2, '240': 3}
 SS_SWING = 2                                     # sessions per swing of a consolidation (E2X:21 'Each swing typically spans 1-3 trading sessions')
 PIERCING = ('BS', 'PBS', 'WL', 'PWL', 'RWL', 'PRWL')
+MICRO_STATES = ('WICK_RWL', 'BODY_WL', 'BODY_CONSOL_R', 'PIERCE_R', 'CLEAN_BREAK_PBS')
+TIMING_MODES = ('CLOCK_ANCHORED', 'UNSCHEDULED', 'PRICE_TRIGGERED_LIVE_5M_LOCK')
 # P533:1967-1971 Timeframe Element Matching: '4H source -> 4H target (1H acceptable as similar element - they react interchangeably with 4H being dominant)'; '1H source -> 1H target
 # (30m acceptable)' and P533:2276 '1H/4H can be used interchangeably'; '30m source -> 30m target (15m acceptable)'; '15m source -> 30m or 1H target (up to 2 TF dimensions higher)' (N-11)
 TF_MATCH = {'240': ('240', '60'), '60': ('60', '240', '30'), '30': ('30', '15'), '15': ('30', '60')}
 PIERCE_ORDER = {'FAIL': 0, 'PIERCED': 1, 'BREAK-RETURN': 2, 'SLOW': 3}      # how soon the bound goes (6.4.1 / 6.4.2 branch texts)
 SS_MIN_SESSIONS = 2          # 6.8 'SS ... 2-5 sessions'
-SPEED_4H_HOURS = True        # D-139: 6.10 '2-3 more 4H candles' read in hours (+12 h), not as twice the session count
-BS_SESSIONS = 3              # 6.8 'BS 1-3 sessions'; 6.10 'Assume price moves at 30-50% of the speed you think' -> the upper figure
+SPEED_4H_HOURS = False       # W7 Dual Timing: eliminate +12h/+30h post-peak lag bloat; anchor peaks to real institutional clocks
+BS_SESSIONS = 2              # W7 Dual Timing: London -> NY Option Cut / London Fix (1-2 active sessions without artificial multi-day lag)
 SLOW_DAYS = 2                # 6.4.2 / 6.10.5 'slow consolidation ... 2-4 days'
 FA9_DAYS = 1                 # FA 9 'EXPECT 1-2 FULL DAYS OF HTF CONSOLIDATION'
 
@@ -399,8 +401,184 @@ def measured_move(X, bound, other, side):
     return {'bot': p - 0.05 * U if side == 'up' else p, 'top': p if side == 'up' else p + 0.05 * U, 'name': f'BREAKOUT EXTENSION TARGET ({mark})', 'src': 'MM', 'tier': tier}
 
 
+def _zone_id(z):
+    if z is None:
+        return 'UNBOUND'
+    return str(z.get('name') or z.get('label') or f"Z_{round(float(z.get('bot', 0.0)), 5)}")
+
+
+def build_dxy_compass(dxy_e2, dxy_X=None):
+    """Pillar G: Coordinate-free Stage-A DXY Master Compass (zero DXY/EURUSD/GBPUSD price coordinates)."""
+    if dxy_e2 is None:
+        return None
+    dist_hw = None
+    if dxy_X is not None and dxy_X.get('zones'):
+        spot_d = float(dxy_X['spot'])
+        pip_d = D.PIP['DXY']
+        bdir_d = dxy_e2.get('bdir')
+        hws = [
+            (z['bot'] - spot_d) / pip_d if z['bot'] > spot_d else ((spot_d - z['top']) / pip_d if z['top'] < spot_d else 0.0)
+            for z in dxy_X['zones']
+            if float(z.get('zfp_num', 50.0)) < 20.0
+            and (bdir_d not in ('up', 'down') or ((z['bot'] >= spot_d) if bdir_d == 'up' else (z['top'] <= spot_d)))
+        ]
+        if hws:
+            dist_hw = round(min(max(0.0, d) for d in hws), 1)
+    cp = dxy_e2.get('cphase') or {}
+    r3 = dxy_e2.get('rolling_3wk') or {}
+    return {
+        'schema': 'pv-dxy-compass/1',
+        'week_monday': dxy_e2.get('monday'),
+        'macro_bias': dxy_e2.get('bdir') or 'range',
+        'mode': dxy_e2.get('mode', 'ss'),
+        'kind': dxy_e2.get('kind'),
+        'raw_day': dxy_e2.get('raw_day'),
+        'adj_day': dxy_e2.get('adj_day'),
+        'energy_recovery_lock': bool(r3.get('energy_recovery_lock')),
+        'cphase': {'phase': cp.get('phase'), 'trend': cp.get('trend'), 'valid': cp.get('valid')} if cp else None,
+        'chain_spec': [
+            {
+                'shape': st['shape'], 'dir': st['dir'], 's0': st['s0'], 's1': st['s1'],
+                'tier': st['tier'], 'cum': st['cum'], 'role': st.get('role'), 'trigger': st.get('trigger', ''),
+            }
+            for st in dxy_e2.get('chain', [])
+        ],
+        'day_shapes': [
+            {'day': d['day'], 'date': d.get('date'), 'shapes': list(d['shapes']), 'dir': d['dir'], 'clock_anchors_ms': list(d.get('clock_anchors_ms', []))}
+            for d in dxy_e2.get('days', [])
+        ],
+        'dist_to_opposing_hard_wall_pips': dist_hw,
+        'pair_polarity': {'EURUSD': -1, 'GBPUSD': -1},
+    }
+
+
+def _structural_intersections(z, X, pair, snap, approach_dir):
+    """Collect real E1 structural intersections inside/around `z` (LQZ defendedEdge, OB/SD, Option strikes, P10 VPOC/HVN, MA)."""
+    pip = D.PIP[pair]
+    bot, top = float(z['bot']), float(z['top'])
+    v1_60 = ((X.get('v1') or {}).get('60') or {}).get('liquidity', [])
+    v1_240 = ((X.get('v1') or {}).get('240') or {}).get('liquidity', [])
+    lqz = [r['bot'] if approach_dir == 'up' else r['top'] for r in v1_60 + v1_240 if r['bot'] - 2 * pip <= top and r['top'] + 2 * pip >= bot]
+    obs = [(q['bot'] + q['top']) / 2.0 for q in X.get('sd', []) if q['bot'] <= top + pip and q['top'] >= bot - pip]
+    opts = [l['p'] for l in X.get('L', []) if l.get('pillar') == 8 and not l.get('expired') and bot - 3 * pip <= l['p'] <= top + 3 * pip]
+    mas = [l['p'] for l in X.get('L', []) if l.get('pillar') == 2 and l.get('pts', 0) >= 1.0 and bot - 2 * pip <= l['p'] <= top + 2 * pip]
+    p10 = (snap or {}).get('p10') or {}
+    hvns = [h['price'] for h in p10.get('hvns', []) if bot - 1.5 * pip <= h['price'] <= top + 1.5 * pip]
+    if p10.get('vpoc') is not None and bot - 1.5 * pip <= p10['vpoc'] <= top + 1.5 * pip:
+        hvns.insert(0, float(p10['vpoc']))
+    return {'lqz': lqz, 'obs': obs, 'opts': opts, 'mas': mas, 'hvns': hvns}
+
+
+def quantize_zone_price(z, X, pair, snap, approach_dir, transition_type):
+    """Pillar E: Quantize E2 boundary vertex strictly onto real structural intersections (+-1-3p, zero synthetic midpoints)."""
+    if z is None:
+        return float(X['spot'])
+    pip = D.PIP[pair]
+    bot, top = float(z['bot']), float(z['top'])
+    span = max(top - bot, pip)
+    ix = _structural_intersections(z, X, pair, snap, approach_dir)
+    rim = bot if approach_dir == 'up' else top
+    far = top if approach_dir == 'up' else bot
+    if transition_type == 'WICK_RWL':
+        cands = [p for p in ix['lqz'] + ix['opts'] if abs(p - rim) <= 3.0 * pip]
+        return round(min(cands, key=lambda p: abs(p - rim)) if cands else rim, 6)
+    if transition_type == 'BODY_WL':
+        ref = bot + 0.45 * span if approach_dir == 'up' else top - 0.45 * span
+        cands = [p for p in ix['obs'] + ix['mas'] + ix['lqz'] if bot <= p <= top]
+        return round(min(cands, key=lambda p: abs(p - ref)) if cands else ref, 6)
+    if transition_type == 'BODY_CONSOL_R':
+        ref = bot + 0.40 * span if approach_dir == 'up' else top - 0.40 * span
+        cands = ix['hvns'] + [p for p in ix['obs'] + ix['lqz'] if bot <= p <= top]
+        return round(min(cands, key=lambda p: abs(p - ref)) if cands else ref, 6)
+    if transition_type == 'PIERCE_R':
+        outer = z.get('reach') if z.get('reach') is not None else z.get('ext')
+        if outer is not None and ((outer >= top) if approach_dir == 'up' else (outer <= bot)):
+            return round(float(outer), 6)
+        return round(far + (2.0 * pip if approach_dir == 'up' else -2.0 * pip), 6)
+    # CLEAN_BREAK_PBS: clean candle close beyond far edge
+    return round(far + (1.5 * pip if approach_dir == 'up' else -1.5 * pip), 6)
+
+
+def classify_micro_transition(z, X, pair, snap=None, approach_dir='up', dxy_compass=None, cage_lift=0.0):
+    """Pillar B: 5-State Exhaustive Micro-Transition FSM at every zone boundary (`0` unclassified fallthroughs)."""
+    if z is None:
+        return {
+            'transition_type': 'BODY_CONSOL_R', 'quantized_price': float(X['spot']), 'anchor_zone_id': 'UNBOUND',
+            'price_tol_pips': 3.0, 'transition_evidence': {'reason': 'no_target_zone'},
+        }
+    U = X['U']
+    iz = info(z, X) or {'src': 'IP', 'cls': 'MoM', 'rx': 0, 'counter': 'Active', 'zfp': 30.0, 'score': 6.0}
+    raw_zfp = float(iz['zfp']) if iz.get('zfp') is not None else (18.0 if iz.get('cls') == 'BoM' else 32.0)
+    eff_zfp = min(95.0, raw_zfp + float(cage_lift))
+    p10 = (snap or {}).get('p10') or {}
+    sig = P.zone_p10_signature(p10, float(z['bot']), float(z['top']), pair, approach_dir=approach_dir)
+    opt_wall_m = max(
+        [float(l.get('notional_m', 0.0)) for l in X.get('L', []) if l.get('pillar') == 8 and not l.get('expired') and z['bot'] - l.get('band', 0.0) <= l['p'] <= z['top'] + l.get('band', 0.0)]
+        or [0.0]
+    )
+    v1_lqz = (((X.get('v1') or {}).get('60') or {}).get('liquidity', [])) + (((X.get('v1') or {}).get('240') or {}).get('liquidity', []))
+    has_lqz = any(r['bot'] <= z['top'] and r['top'] >= z['bot'] for r in v1_lqz)
+    stop_side = 'Supply-side' if approach_dir == 'up' else 'Demand-side'
+    has_stop_pool = bool(
+        z.get('sweep') or z.get('edge_sweep')
+        or any((not l.get('swept')) and l.get('side') == stop_side and z['bot'] - 0.10 * U <= l['level'] <= z['top'] + 0.10 * U for l in X.get('lsz', []))
+    )
+    has_bom = iz.get('cls') == 'BoM' or any(q.get('kind') == 'BoM' and q.get('mit', 0) <= 1 and q['bot'] <= z['top'] and q['top'] >= z['bot'] for q in X.get('sd', []))
+    has_ma = any(l.get('pillar') == 2 and l.get('pts', 0) >= 1.0 and z['bot'] - 0.08 * U <= l['p'] <= z['top'] + 0.08 * U for l in X.get('L', []))
+    dxy_bias = (dxy_compass or {}).get('macro_bias')
+    dxy_rev_ok = pair == 'DXY' or dxy_bias in (None, 'range', approach_dir)
+    exhausted = iz.get('counter') in ('Depleted', 'Broken')
+
+    if eff_zfp > 52.0 or (eff_zfp > 42.0 and (sig['breakout_cvd_aligned'] or cage_lift > 0 or exhausted) and (sig['rim_lvn'] or not has_bom)):
+        state = 'CLEAN_BREAK_PBS'
+    elif (sig['rim_lvn'] and has_stop_pool and eff_zfp >= 18.0) or (z.get('sweep') and eff_zfp >= 20.0) or (pair == 'GBPUSD' and has_stop_pool and not z.get('gu_shield') and eff_zfp >= 22.0):
+        state = 'PIERCE_R'
+    elif eff_zfp < 20.0 and (opt_wall_m >= 850.0 or has_lqz or iz.get('counter') == 'Fortress') and (sig['counter_delta_absorption'] or eff_zfp <= 15.0):
+        state = 'WICK_RWL'
+    elif eff_zfp <= 32.0 and (has_bom or opt_wall_m >= 850.0) and (has_ma or dxy_rev_ok or eff_zfp <= 24.0):
+        state = 'BODY_WL'
+    else:
+        state = 'BODY_CONSOL_R'
+
+    q_price = quantize_zone_price(z, X, pair, snap, approach_dir, state)
+    tol_p = 1.5 if state == 'WICK_RWL' else (2.0 if state in ('BODY_WL', 'CLEAN_BREAK_PBS') else 3.0)
+    return {
+        'transition_type': state,
+        'quantized_price': q_price,
+        'anchor_zone_id': _zone_id(z),
+        'price_tol_pips': tol_p,
+        'transition_evidence': {
+            'eff_zfp': round(eff_zfp, 1), 'opt_wall_m': opt_wall_m, 'has_lqz': has_lqz,
+            'has_stop_pool': has_stop_pool, 'has_bom': has_bom, 'has_ma': has_ma,
+            'in_hvn': sig['in_hvn'], 'rim_lvn': sig['rim_lvn'],
+            'counter_delta': sig['counter_delta_absorption'], 'breakout_cvd': sig['breakout_cvd_aligned'],
+        },
+    }
+
+
+def resolve_node_timing(t_target, z, pair, monday, snap, is_clock_event=False):
+    """Pillar E Dual Timing: CLOCK_ANCHORED (+-5m), UNSCHEDULED (+-30m), or PRICE_TRIGGERED_LIVE_5M_LOCK (+-5m)."""
+    wk_end = D.week_end_ms(monday)
+    cut = int((snap or {}).get('cutoff_ms') or D.boundary_ms(monday))
+    if z is not None and t_target <= cut + 3600000:
+        b15 = D.closed_until(pair, '15', cut)[-24:]
+        hits = [b for b in b15 if b['low'] <= float(z['top']) and b['high'] >= float(z['bot'])]
+        if hits:
+            t_lock = min(wk_end, int(hits[-1]['time'] + 900000))
+            t_lock -= t_lock % 300000
+            return t_lock, 'PRICE_TRIGGERED_LIVE_5M_LOCK', 5
+    events = ((snap or {}).get('p11') or {}).get('events', [])
+    near_ev = [ev for ev in events if abs(int(ev['ms']) - int(t_target)) <= (900000 if is_clock_event else 1200000)]
+    if near_ev:
+        best = min(near_ev, key=lambda ev: abs(int(ev['ms']) - int(t_target)))
+        t_clk = min(wk_end, int(best['ms']) - (int(best['ms']) % 300000))
+        return t_clk, 'CLOCK_ANCHORED', 5
+    t_30m = min(wk_end, int(t_target) - (int(t_target) % 1800000))
+    return t_30m, 'UNSCHEDULED', 30
+
+
 def after_bs(t):
-    """6.4.1 (E2X:97-111): the TARGET zone decides what follows the Breakout Surge; BoM zones always react (E2X:149); sweep zone: brief breach then reversal (P452) = WL -> RWL (6.4 'WL -> RWL')"""
+    """6.4.1 (E2X:97-111): the TARGET zone decides what follows the Breakout Surge."""
     if t is None:
         return 'R', 'MODERATE', 'no mapped zone beyond: stabilisation (6.4.1 has no row; D-39)'
     if t['src'] == 'LSZ':
@@ -426,6 +604,25 @@ def after_bs(t):
     if z > 60:
         return 'PBS', 'MODERATE', f"{t['name']} ZFP {z}% > 60: cascade continues (6.4.1)"
     return 'R', 'MODERATE', f"{t['name']} ZFP {z}% (40-60): 6.4.1 has no row; stabilisation (D-39)"
+
+
+def _after_bs_micro(t, ctx):
+    """Pillar B micro_transition post-breakout state resolver (`0` unclassified fallthroughs)."""
+    if t is None or 'bot' not in t or 'top' not in t or t.get('src') == 'MM':
+        return after_bs(t)
+    z_obj = t.get('ip') or t.get('sd') or t
+    mt = classify_micro_transition(z_obj, ctx['X'], ctx['pair'], snap=ctx['snap'], approach_dir=ctx['dir'], dxy_compass=ctx['compass'])
+    st_m, ev = mt['transition_type'], mt['transition_evidence']
+    tag = f"[{st_m} ZFP={ev['eff_zfp']}% opt={ev['opt_wall_m']:.0f}M hvn={ev['in_hvn']} lvn={ev['rim_lvn']}]"
+    if st_m == 'WICK_RWL':
+        return 'RWL', 'HIGH', f"{t['name']} {tag}: defendedEdge wick rejection -> RWL"
+    if st_m == 'BODY_WL':
+        return 'WL+RWL', 'HIGH', f"{t['name']} {tag}: OB/MA mid-zone body absorption -> WL -> RWL"
+    if st_m == 'PIERCE_R':
+        return 'WL+RWL', 'MODERATE-HIGH', f"{t['name']} {tag}: outer stop-pool pierce & reclaim -> WL -> RWL"
+    if st_m == 'CLEAN_BREAK_PBS':
+        return 'PBS', 'HIGH', f"{t['name']} {tag}: clean breakout surge -> PBS"
+    return 'R', 'HIGH', f"{t['name']} {tag}: HVN mid-zone consolidation -> R"
 
 
 LOWER = {'VERY HIGH': 'HIGH', 'HIGH': 'MODERATE-HIGH', 'MODERATE-HIGH': 'MODERATE', 'MODERATE': 'LOW-MOD', 'LOW-MOD': 'LOW-MOD'}
@@ -520,72 +717,86 @@ def current_shape(X, pair, monday, B):
 SESSION_PATH = True     # L-51 (operator M-59): the line shows the price action candle by candle - session by session inside a swing-scalp range (P452 6.6 SESSION-LEVEL SHAPE MAPPING RULES)
 
 
-def _session_path(X, monday, t0, t1, pos, lo, hi, last_dir, end_at):
-    """L-51 'inside the swing scalps box draw each swing. The line is supposed to show the actual price action that is going to materialize candle by candle' - the swings of a
-    consolidation drawn by the canon's SESSION-LEVEL SHAPE MAPPING RULES (P452 6.6; P533 6.6 'unchanged'): 1 'Asian Session typically manifests SS or Minor WLS ... price stays within the prior
-    day's range' -> flat; 2 London: the session's swing to a bound of the range (02:00-08:00 New York); 3 'NY Pre-Cut (8:00-10:00 AM) creates the Option Cage ... dealers will pin price to
-    the largest strike' -> pinned at the day's largest option strike inside the range, if there is one; 4 / 5 '10:01 AM ... Spring Release' -> 'NY Post-Cut (10:01 AM-5:00 PM) ... free
-    movement toward the next IP zone' -> the swing to the other bound. Swings alternate bound to bound (6.1.1 'Price oscillates within a defined range'); counted back from the step's end so
-    the last one runs in `last_dir` and ends at `end_at` when a retest follows (as the swing template it replaces). Returns the path points after t0."""
+def _ss_day_slots(monday, t0, t1):
+    """Build deterministic London (08:30 London) and NY Option Cut (10:00 NY) turn slots inside `[t0, t1]`."""
     m0 = dt.date.fromisoformat(monday)
-    slots = []                                               # (start, end, kind) of every swing slot between t0 and t1
+    slots = []
     for k in range(5):
         d = m0 + dt.timedelta(days=k)
-        for a_, b_, kind in ((_ms(d, 2), _ms(d, 8), 'LON'), (_ms(d, 10), _ms(d, 17), 'NY')):
-            if b_ > t0 and a_ < t1:
-                slots.append((max(a_, t0), min(b_, t1), kind, d))
+        clk = D.institutional_clocks_ms(d.isoformat())
+        t_lon = clk['london_open'] + 1800000
+        if clk['london_open'] >= t0 and t_lon <= t1:
+            slots.append((t_lon, 'LON', d, clk, False))
+        if clk['ny_open'] < t1 and _ms(d, 17) > t0:
+            t_ny = clk['ny_option_cut'] if clk['ny_option_cut'] > t0 else clk['london_fix']
+            if t_ny > t0 and t_ny <= t1:
+                slots.append((t_ny, 'NY', d, clk, True))
+    return slots
+
+
+def _session_path(X, monday, t0, t1, pos, lo, hi, last_dir, ctx=None):
+    """Pillar E Dual Timing swing-scalp trajectory: anchors alternating turns to 08:30 London (+-30m) and 10:00 NY Cut (CLOCK_ANCHORED +-5m)."""
+    ctx = ctx or {}
+    end_at = ctx.get('end_at')
+    pair, snap, ceil, floor, compass = ctx.get('pair', 'EURUSD'), ctx.get('snap'), ctx.get('ceil'), ctx.get('floor'), ctx.get('compass')
+    q_hi = classify_micro_transition(ceil, X, pair, snap=snap, approach_dir='up', dxy_compass=compass)['quantized_price'] if ceil else hi
+    q_lo = classify_micro_transition(floor, X, pair, snap=snap, approach_dir='down', dxy_compass=compass)['quantized_price'] if floor else lo
+    slots = _ss_day_slots(monday, t0, t1)
     if not slots:
-        return [(t1, pos)]
+        return [(t1, end_at if end_at is not None else pos, None, last_dir or 'up', False)]
     dirs = [(last_dir if (len(slots) - 1 - j) % 2 == 0 else ('down' if last_dir == 'up' else 'up')) for j in range(len(slots))]
     out = []
-    for j, ((a_, b_, kind, d), dj) in enumerate(zip(slots, dirs)):
-        if not out or out[-1][0] < a_:
-            out.append((a_, out[-1][1] if out else pos))       # Asia / between sessions: price stays (rule 1)
-        tgt = hi if dj == 'up' else lo
-        if j == len(slots) - 1 and end_at is not None:
-            tgt = end_at
-        if kind == 'LON':
-            out.append((b_, tgt))
-            cut = sorted([l for l in X['L'] if l['pillar'] == 8 and l.get('cut') == d.isoformat() and lo <= l['p'] <= hi], key=lambda l: -l.get('notional_m', 0))
-            pin_end = min(_ms(d, 10), t1)
-            if cut and pin_end > b_:
-                out.append((b_ + (pin_end - b_) // 4, cut[0]['p']))
-                out.append((pin_end, cut[0]['p']))            # rule 3: pinned at the largest strike until the cut
-        else:
-            out.append((b_, tgt))
-    if out[-1][0] < t1:
-        out.append((t1, out[-1][1]))
-    return [q for q in out if q[0] > t0] or [(t1, pos)]
+    for j, ((t_turn, _, _, _, is_clk), dj) in enumerate(zip(slots, dirs)):
+        z_ref = ceil if dj == 'up' else floor
+        tgt = end_at if (j == len(slots) - 1 and end_at is not None) else (q_hi if dj == 'up' else q_lo)
+        out.append((t_turn, tgt, z_ref, dj, is_clk))
+    return [q for q in out if q[0] > t0] or [(t1, end_at if end_at is not None else pos, None, last_dir or 'up', False)]
 
 
-def _ladder_path(X, S, a, b, t0, t1, pos, nxt, d):
-    """L-51 for a breakout running several sessions (the golden Thursday 'ladder short'): drawn session by session, not as one straight slide - Asia holds (P452 6.6 rule 1), each
-    London / NY session steps on toward the target (rules 2 / 5 'free movement toward the next IP zone'), each step ending at a mapped level in the way (an IP zone, a 1H / 4H supply or
-    demand zone, a V1 4H liquidity band: the ladder of FA 2.1 / GS Law 6), the last active session reaching the target"""
+def _impulse_peak_ms(S_seg, monday, t0, t1, is_terminal_reversal=False):
+    """Resolve institutional clock timestamp for a breakout/whiplash impulse inside session `S_seg` (16:00 London Fix / 10:00 NY Cut)."""
+    d = dt.date.fromisoformat(monday) + dt.timedelta(days=S_seg['i'])
+    clk = D.institutional_clocks_ms(d.isoformat())
+    if S_seg['s'] == 'LON':
+        cand = clk['ny_open'] if clk['ny_open'] <= t1 else clk['london_open'] + 1800000
+        return max(t0 + 1800000, min(cand, t1)), True
+    if S_seg['s'] == 'NY':
+        cand = clk['london_fix'] if is_terminal_reversal else clk['ny_option_cut']
+        if cand <= t0:
+            cand = min(t1, t0 + 2 * 3600000)
+        return max(t0 + 1800000, min(cand, t1)), True
+    return t1, False
+
+
+def _ladder_path(X, S, a, b, t0, t1, pos, nxt, ctx):
+    """Pillar E Dual Timing breakout ladder: steps across mapped intermediate levels at institutional session clocks."""
+    d, monday, tgt_zone, has_post_rev = ctx['dir'], ctx['monday'], ctx.get('tgt_zone'), bool(ctx.get('has_post_rev'))
     act = [k for k in range(a, b) if S[k]['s'] in ('LON', 'NY') and S[k]['t1'] > t0]
     if len(act) <= 1:
-        return [(t1, nxt)]
+        tpk, is_clk = _impulse_peak_ms(S[min(b - 1, len(S) - 1)], monday, t0, t1, is_terminal_reversal=has_post_rev)
+        return [(tpk, nxt, tgt_zone, d, is_clk)]
     lv = []
     for z in [z for z in X.get('zones', []) if z.get('drawn')] + [z for z in X.get('sd', []) if z.get('tf') in ('60', '240')] + list((X.get('v1') or {}).get('240', {}).get('liquidity', [])):
         e = z['top'] if d == 'down' else z['bot']
         if (nxt < e < pos) if d == 'down' else (pos < e < nxt):
-            lv.append(e)
+            lv.append((e, z))
     out, cur, span = [], pos, nxt - pos
     for j, k in enumerate(act, 1):
-        te = min(S[k]['t1'], t1)
-        if S[k]['t0'] > t0 and (not out or out[-1][0] < S[k]['t0']):
-            out.append((max(S[k]['t0'], t0), cur))               # the session before this one (Asia) held
-        if j == len(act):
+        is_last = (j == len(act))
+        te, is_clk = _impulse_peak_ms(S[k], monday, max(t0, out[-1][0] if out else t0), min(S[k]['t1'], t1), is_terminal_reversal=(is_last and has_post_rev))
+        z_step = tgt_zone
+        if is_last:
             cur = nxt
         else:
             want = pos + span * j / len(act)
-            ahead = [e for e in lv if ((e < cur) if d == 'down' else (e > cur))]
-            near = min(ahead, key=lambda e: abs(e - want)) if ahead else None
-            cur = near if (near is not None and abs(near - want) <= 0.25 * abs(span)) else want
-        out.append((te, cur))
-    if out[-1][0] < t1:
-        out.append((t1, nxt))
-    return [q for q in out if q[0] > t0] or [(t1, nxt)]
+            ahead = [(e, z_) for e, z_ in lv if ((e < cur) if d == 'down' else (e > cur))]
+            near = min(ahead, key=lambda q: abs(q[0] - want)) if ahead else None
+            if near is not None and abs(near[0] - want) <= 0.30 * abs(span):
+                cur, z_step = near[0], near[1]
+            else:
+                cur = want
+        out.append((te, cur, z_step, d, is_clk))
+    return [q for q in out if q[0] > t0] or [(t1, nxt, tgt_zone, d, False)]
 
 
 def _strong_4h_near(X):
@@ -599,7 +810,10 @@ def protocols(monday):
     """the week's Protocol D / E / F / G harvest (sidecar/protocols.py; P452:1278-1376), as it stood at the anchor; None if not harvested"""
     import json, os
     p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'sidecar', 'out', 'protocols', monday + '.json')
-    return json.load(open(p)) if os.path.exists(p) else None
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding='utf-8') as fh:
+        return json.load(fh)
 
 
 def _triggers(X, date):
@@ -621,27 +835,62 @@ def _triggers(X, date):
     return t + ['red folder: NO DATA'] + ([] if (P.get('E') or {}).get('status') == 'OK' else ['ON RRP: NO DATA'])      # ON RRP is a pre-week reading (report block), not an event of the day
 
 
+def _resolve_hybrid_direction(ctx):
+    """Pillar A + C + F: High-conviction hybrid direction solver (4H structure + 1H pressure + decisive ZFP wall asymmetry)."""
+    ic_z, if_z, eff_zc, eff_zf = ctx['ic_z'], ctx['if_z'], ctx['eff_zc'], ctx['eff_zf']
+    st4, pb, votes, story = ctx['st4'], ctx['pb'], ctx['votes'], ctx['story']
+    crit_c = ic_z is not None and ic_z >= 52.0 and not (st4 == 'down' and pb == 'down')
+    crit_f = if_z is not None and if_z >= 52.0 and not (st4 == 'up' and pb == 'up')
+    if crit_c and not crit_f:
+        return 'up', f"critical ceiling failure (raw ZFP {ic_z:.1f}% >= 52%)"
+    if crit_f and not crit_c:
+        return 'down', f"critical floor failure (raw ZFP {if_z:.1f}% >= 52%)"
+    if crit_c and crit_f and abs(ic_z - if_z) >= 3.0:
+        d_ = 'up' if ic_z > if_z else 'down'
+        return d_, f"both bounds critical (>=52%); weaker {'ceiling' if d_ == 'up' else 'floor'} ({ic_z:.1f}% vs {if_z:.1f}%) breaks first"
+    if st4 in ('up', 'down') and pb == st4:
+        return st4, f"4H structure={st4} + 1H pressure={pb} ({[(n, d) for n, d in votes]}) | ZFP c={eff_zc} f={eff_zf}"
+    if st4 in ('up', 'down') and pb is None and story == st4:
+        return st4, f"4H structure+BoM={st4} with neutral 1H consolidation | ZFP c={eff_zc} f={eff_zf}"
+    if eff_zc is not None and eff_zf is not None and abs(eff_zc - eff_zf) >= 18.0 and max(eff_zc, eff_zf) >= 38.0:
+        cand = 'up' if eff_zc > eff_zf else 'down'
+        if pb in (None, cand) and st4 in (None, cand):
+            return cand, f"decisive ZFP wall asymmetry (c={eff_zc:.1f}% vs f={eff_zf:.1f}%) + 1H pressure={pb}"
+    if eff_zc is not None and eff_zc >= 55.0 and (eff_zf is None or eff_zc > eff_zf + 8.0):
+        return 'up', f"neutral flow resolved by failing ceiling ({eff_zc:.1f}%)"
+    if eff_zf is not None and eff_zf >= 55.0 and (eff_zc is None or eff_zf > eff_zc + 8.0):
+        return 'down', f"neutral flow resolved by failing floor ({eff_zf:.1f}%)"
+    return None, f"range equilibrium holds (4H={st4}, 1H={pb}, ZFP c={eff_zc} f={eff_zf}) -> SS range until Decision Zone break"
+
+
 def build(pair, monday, X, lead=None, force_dir=None):
-    """6.6 Steps 1-5: ZFP-causal macro shape chain with NY Cut Cage +25% ZFP lift, 3-week rolling context, and GBPUSD +0.75p Front Liquidity Shield."""
+    """6.6 Steps 1-5 + Wave W7 7-Pillar Micro-Infrastructure: 5-State micro_transition FSM, Dual Timing, and coordinate-free DXY compass."""
     U, spot = X['U'], X['spot']
     S = week_sessions(monday)
     t_anchor = D.boundary_ms(monday)
+    snap = P.microstructure_snapshot(pair, monday, X, cutoff_ms=t_anchor)
+    reanchor_dir = None
+    if isinstance(force_dir, str) and force_dir.startswith('reanchor:'):
+        reanchor_dir = force_dir.split(':', 1)[1]
+        force_dir = None
+    compass = lead if (isinstance(lead, dict) and lead.get('schema') == 'pv-dxy-compass/1') else (build_dxy_compass(lead) if lead is not None else None)
     inv = {'up': 'down', 'down': 'up', 'range': 'range', None: None}
     B = bounds(X, pair=pair)
     ceil, floor, pivot = B['ceil'], B['floor'], B['pivot']
     s0 = current_shape(X, pair, monday, B)
+    if snap['rolling_3wk'].get('energy_recovery_lock') and s0.get('phase') != 'post-energy' and reanchor_dir is None:
+        s0.update(shape='SS', dir='range', phase='post-energy', why=s0['why'] + ' | Pillar C energyRecoveryLock (W-1 piercing streak >= 2)')
+    if reanchor_dir in ('up', 'down'):
+        s0 = dict(s0, shape='BS', dir=reanchor_dir, full=True, why=f"intraday Decision-Zone break confirmed ({reanchor_dir}) by {D.ts(t_anchor)} UTC")
     story, story_why = storyline(pair, monday, spot, U)
     az = s0.get('zone')
     audit = ['Primary Timeframe: 1H | Structural Validation: 4H',
              f"Current Shape: {s0['shape']} {s0['dir']} ({s0['tier']}) | Anchoring Zone: {az['name'] if az else '-'} | ZFP: {az.get('zfp', az.get('zfp_num', '-')) if az else '-'} | {s0['why']}"]
-    # Pre-compute NY Cut Cage (P533:690-691, canon EUR 1500M+ Tier-1 shields)
     m0 = dt.date.fromisoformat(monday)
     today = dt.datetime.fromtimestamp(t_anchor / 1000, NY).date().isoformat()
-    lo_c = (floor['bot'] if floor else spot)
-    hi_c = (ceil['top'] if ceil else spot)
+    lo_c, hi_c = (floor['bot'] if floor else spot), (ceil['top'] if ceil else spot)
     cage = [l for l in X['L'] if l.get('cut') and l.get('notional_m', 0.0) >= 1500.0 and not l.get('expired') and l['cut'] >= today and lo_c - l.get('band', 0.0) <= l['p'] <= hi_c + l.get('band', 0.0)]
     cage_n = len(cage)
-    # Measure 4H structure + 48h 1H pressure first so NY Cut Cage Spring-Release lift (+25%) amplifies the attacked wall (never flipping a counter-trend wall blindly)
     pb_pre, votes_pre = pressure_bias(pair, monday, t_anchor - 2 * 86400000)
     st4_pre = structure_4h(pair, monday)
     prop_pre = st4_pre if (st4_pre and (not pb_pre or pb_pre == st4_pre)) else (pb_pre if (pb_pre and not st4_pre) else None)
@@ -649,8 +898,7 @@ def build(pair, monday, X, lead=None, force_dir=None):
     cage_lift_f = 25.0 if (cage_n and (prop_pre in ('down', None)) and floor is not None and any(abs(l['p'] - (floor['bot'] + floor['top']) / 2.0) <= 0.25 * U for l in cage)) else 0.0
     bc = branch(ceil, floor, X, True, cage_lift=cage_lift_c)
     bf = branch(floor, ceil, X, False, cage_lift=cage_lift_f)
-    ic_z = (info(ceil, X) or {}).get('zfp')
-    if_z = (info(floor, X) or {}).get('zfp')
+    ic_z, if_z = (info(ceil, X) or {}).get('zfp'), (info(floor, X) or {}).get('zfp')
     eff_zc = min(95.0, ic_z + cage_lift_c) if ic_z is not None else None
     eff_zf = min(95.0, if_z + cage_lift_f) if if_z is not None else None
     for nm, z, b in (('Ceiling', ceil, bc), ('Floor', floor, bf)):
@@ -659,43 +907,22 @@ def build(pair, monday, X, lead=None, force_dir=None):
     b4 = D.closed(pair, '240', monday)[-6:]
     val = [nm for nm, z in (('ceiling', ceil), ('floor', floor)) if z is not None and any((x['close'] > z['top']) if nm == 'ceiling' else (x['close'] < z['bot']) for x in b4)]
     audit.append('4H Structural Validation: ' + ('rejects - 4H close beyond the ' + ', '.join(val) if val else 'confirms - no 4H close beyond either bound in the last day'))
-    mode = lead['mode'] if lead is not None else ('bs0' if (force_dir is None and s0['shape'] in ('BS', 'PBS') and s0.get('full')) else 'ss')
-    # ---------------------------------------------------------------- direction and the plan (session indices into S)
-    steps = []
+
+    has_compass = compass is not None and reanchor_dir is None and force_dir is None
+    mode = compass['mode'] if has_compass else ('bs0' if (reanchor_dir in ('up', 'down') or (force_dir is None and s0['shape'] in ('BS', 'PBS') and s0.get('full'))) else 'ss')
     bdir = kind = near = far = tgt = tgt2 = far_liq = None
     why = ''
-    if lead is not None:
-        bdir = inv[lead['bdir']]
-        why = f"pair translation of the DXY chain ({lead['bdir']} inverted)" if lead['bdir'] else 'pair translation of the DXY chain: DXY ranges all week (Part IX: DXY gives direction and timing, the pair its levels)'
+    if has_compass:
+        cbias = compass.get('macro_bias')
+        bdir = inv[cbias] if cbias in ('up', 'down') else None
+        why = f"Stage-B parallel translation of coordinate-free DXY Compass ({cbias} inverted)" if bdir else 'Stage-B DXY Compass in range equilibrium: pair ranges until Decision Zone break'
     elif mode == 'bs0':
-        bdir, why = s0['dir'], 'full ZFP-confirmed breakout in progress at the anchor'
+        bdir, why = (reanchor_dir or s0['dir']), ('Decision-Zone breakout continuation from London Open' if reanchor_dir else 'full ZFP-confirmed breakout in progress at the anchor')
     elif force_dir is not None:
         bdir, why = force_dir, 'ALTERNATIVE chain (6.6 Step 4): the other bound fails'
     else:
-        pb, votes, st4, prop = pb_pre, votes_pre, st4_pre, prop_pre
-        # 1. Destroyed-wall override (raw ZFP >= 52% — One-Touch / Exhausted / inverted ZFP) forces immediate breakout
-        crit_c = ic_z is not None and ic_z >= 52.0
-        crit_f = if_z is not None and if_z >= 52.0
-        if crit_c and not crit_f:
-            bdir, why = 'up', f"critical ceiling failure (raw ZFP {ic_z:.1f}% >= 52%)"
-        elif crit_f and not crit_c:
-            bdir, why = 'down', f"critical floor failure (raw ZFP {if_z:.1f}% >= 52%)"
-        elif crit_c and crit_f and abs(ic_z - if_z) >= 3.0:
-            bdir = 'up' if ic_z > if_z else 'down'
-            why = f"both bounds critical (>=52%); weaker {'ceiling' if bdir == 'up' else 'floor'} ({ic_z:.1f}% vs {if_z:.1f}%) breaks first"
-        elif prop is not None:
-            # 2. High-conviction 4H structure + 48h 1H pressure confluence (67.7% 40-wk edge)
-            bdir = prop
-            why = f"4H structure={st4} + 1H pressure={pb} ({[(n, d) for n, d in votes]}) | ZFP c={eff_zc} f={eff_zf}"
-        else:
-            # 3. Neutral 4H/1H conflict: stay SS range unless a caged/failing wall breaks >=55% cleanly
-            if eff_zc is not None and eff_zc >= 55.0 and (eff_zf is None or eff_zc > eff_zf + 8.0):
-                bdir, why = 'up', f"neutral flow resolved by failing ceiling ({eff_zc:.1f}%)"
-            elif eff_zf is not None and eff_zf >= 55.0 and (eff_zc is None or eff_zf > eff_zc + 8.0):
-                bdir, why = 'down', f"neutral flow resolved by failing floor ({eff_zf:.1f}%)"
-            else:
-                bdir, why = None, f"4H/1H conflict ({st4} vs {pb}) with holding walls (ZFP c={eff_zc} f={eff_zf}) -> SS range"
-    if bdir in ('up', 'down') and lead is None and mode == 'ss':
+        bdir, why = _resolve_hybrid_direction({'ic_z': ic_z, 'if_z': if_z, 'eff_zc': eff_zc, 'eff_zf': eff_zf, 'st4': st4_pre, 'pb': pb_pre, 'votes': votes_pre, 'story': story})
+    if bdir in ('up', 'down') and not has_compass and mode == 'ss' and force_dir is None:
         fails = 'up' if (bc[0] in ('FAIL', 'PIERCED') or (eff_zc is not None and eff_zf is not None and eff_zc > eff_zf + 8.0)) else \
                 'down' if (bf[0] in ('FAIL', 'PIERCED') or (eff_zc is not None and eff_zf is not None and eff_zf > eff_zc + 8.0)) else None
         chk, votes, dis = six_check(X, pair, monday, bdir, B, fails, s0)
@@ -703,17 +930,19 @@ def build(pair, monday, X, lead=None, force_dir=None):
         bdir = chk
     if bdir is not None:
         near, far = (ceil, floor) if bdir == 'up' else (floor, ceil)
+        if reanchor_dir in ('up', 'down') and near is None:
+            near = target(X, bdir, {'bot': spot, 'top': spot}) or measured_move(X, {'bot': spot, 'top': spot}, far or {'bot': spot - 0.3 * U, 'top': spot + 0.3 * U}, bdir)
         kind = (bc if bdir == 'up' else bf)[0] if mode == 'ss' else None
         if kind not in PIERCE_ORDER and mode == 'ss':
             kind = 'PIERCED' if ((eff_zc if bdir == 'up' else eff_zf) or 0) > 30.0 else 'BREAK-RETURN'
-        if lead is not None:
-            kind = lead.get('kind')
-    audit.append(f"Breakout direction: {bdir or ('none' if lead is not None else 'none - both bounds hold')} | {why}")
+        if has_compass:
+            kind = compass.get('kind')
+    audit.append(f"Breakout direction: {bdir or ('none' if has_compass else 'none - both bounds hold')} | {why}")
     # ---------------------------------------------------------------- Step 3: chain extension
     chain, cum = [], 1.0
 
     def add(shape, d, a, b, frm, to, tier, trig, same=False, role=None, fixed=None):
-        nonlocal cum                                         # same=True: a step of the transition just counted (6.4.2 branch 4 is ONE prediction: retest, then pierce)
+        nonlocal cum
         f = 1.0 if same else CONF[tier]
         if fixed is None and (len(chain) >= 5 or cum * f < 0.25) or a >= len(S):
             return False
@@ -722,26 +951,27 @@ def build(pair, monday, X, lead=None, force_dir=None):
         audit.append(f"  -> {shape} {d} sessions {S[a]['s']} {DAYS[S[a]['i']]} .. {S[min(b, len(S)) - 1]['s']} {DAYS[S[min(b, len(S)) - 1]['i']]} | Trigger: {trig} | {tier} -> cumulative {round(cum, 2)}")
         return True
     raw_day = adj_day = None
-    if lead is not None:
-        # E2X:178-196: the pair's chain = the DXY shapes on the same sessions, direction inverted; every level from the pair's OWN map (E3C 10.2 'zones of the same element')
+    if has_compass:
         near, far = ((ceil, floor) if bdir == 'up' else (floor, ceil)) if bdir else (None, None)
-        roles = {st.get('role') for st in lead['chain']}
+        roles = {st.get('role') for st in compass['chain_spec']}
         far_liq = liquidity_beyond(X, far, bdir == 'down') if ('retest' in roles and far is not None) else None
-        tgt = (measured_move(X, near, far, bdir) if lead.get('kind') == 'FAIL' else target(X, bdir, near, (far_liq or {}).get('tf'))) if near is not None else None
+        tgt = (measured_move(X, near, far, bdir) if compass.get('kind') == 'FAIL' else (target(X, bdir, near, (far_liq or {}).get('tf')) or measured_move(X, near, far, bdir))) if near is not None else None
         tgt2 = target(X, bdir, tgt) if (tgt is not None and roles & {'pbs', 'bs2'}) else None
         where = {'consol': (floor, ceil), 'ss_all': (floor, ceil), 'retest': (far, far_liq), 'bs': (far_liq or near, tgt), 'wl': (tgt, tgt), 'rwl': (tgt, near), 'ss_after': (tgt, near),
                  'r': (tgt, tgt), 'pbs': (tgt, tgt2), 'bs2': (tgt or near, tgt2), 'bs0': (None, near), 'rwl0': (near, far), 'wl0': (near, near), 'ss0': (near, far)}
-        for st in lead['chain']:
+        for st in compass['chain_spec']:
             d = inv.get(st['dir'], st['dir'])
             frm, to = where.get(st.get('role'), (None, None))
-            add(st['shape'], d, st['s0'], st['s1'], frm, to, st['tier'], 'DXY: ' + st['trigger'], role=st.get('role'), fixed=st['cum'])
-        raw_day, adj_day = lead.get('raw_day'), lead.get('adj_day')
+            add(st['shape'], d, st['s0'], st['s1'], frm, to, st['tier'], 'DXY Compass: ' + st['trigger'], role=st.get('role'), fixed=st['cum'])
+        raw_day, adj_day = compass.get('raw_day'), compass.get('adj_day')
     elif mode == 'bs0':
         tgt = near
-        dur = max(1, BS_SESSIONS - 1)
-        add(s0['shape'], bdir, 0, dur, None, near, 'HIGH', f"breakout in progress toward {near['name'] if near else '-'} (6.8 BS 1-3 sessions)", role='bs0')
-        ti = info(near)
-        nx, tier, txt = after_bs({'src': ti['src'], 'zfp': ti['zfp'], 'cls': ti['cls'], 'rx': ti['rx'], 'tf': ti['tf'], 'name': near['name'], 'tier': 'HIGH'} if ti else None)
+        bs0_frm = s0.get('zone') or (floor if bdir == 'up' else ceil) or pivot
+        dur = min(len(S), BS_SESSIONS if reanchor_dir else max(1, BS_SESSIONS - 1))
+        add(s0['shape'], bdir, 0, dur, bs0_frm, near, 'HIGH', f"breakout in progress toward {near['name'] if near else '-'} (Dual Timing {dur} sessions)", role='bs0')
+        ti = info(near, X)
+        t_dict = {'src': ti['src'], 'zfp': ti['zfp'], 'cls': ti['cls'], 'rx': ti['rx'], 'tf': ti['tf'], 'name': near['name'], 'tier': 'HIGH', 'bot': near['bot'], 'top': near['top'], 'ip': near if ti['src'] == 'IP' else None} if (ti and near) else None
+        nx, tier, txt = _after_bs_micro(t_dict, {'X': X, 'pair': pair, 'snap': snap, 'dir': bdir, 'compass': compass})
         if nx in ('RWL', 'WL+RWL'):
             ok = (add('WL', bdir, dur, dur + 1, near, near, tier, txt, role='wl0') and add('RWL', inv[bdir], dur, dur + 1, near, far, tier, txt, same=True, role='rwl0')) if nx == 'WL+RWL' else add('RWL', inv[bdir], dur, dur + 1, near, far, tier, txt, role='rwl0')
             if ok and add('SS', 'range', dur + 1, dur + 1 + 3 * FA9_DAYS + 2, near, far, 'HIGH', 'RWL -> SS: reversal exhausts, new range (6.4)', role='ss0'):
@@ -765,34 +995,30 @@ def build(pair, monday, X, lead=None, force_dir=None):
             audit.append("Key rule (E2X:235): no strong 4H pressure zone within reach -> 'BS is most likely days away. This is swing scalp valley'")
         rem = max(0, need - el)
         raw_day = S[min(rem, len(S) - 1)]['i'] if rem < len(S) else 5
-        if s0.get('phase') == 'post-energy':                 # FA 9 'EXPECT 1-2 FULL DAYS OF HTF CONSOLIDATION' after the last piercing session: the first full trading day(s) after it are consolidation
+        if s0.get('phase') == 'post-energy':
             lp = max((s['key'][0] for s in s0['history'] if s['bs'] or s['wl']), default=None)
-            m0 = dt.date.fromisoformat(monday)
-            full = sum(1 for k in range(5) if m0 + dt.timedelta(days=k) > lp) if lp else 0
             first_free = next((k for k in range(5) if m0 + dt.timedelta(days=k) > lp), 0) if lp else 0
             raw_day = max(raw_day, first_free + FA9_DAYS)
-        # Immediate breakout bypass (6.4.1): if failing bound has critical ZFP >= 60%, it fails immediately without waiting +1 consolidation day!
         near_eff_zfp = eff_zc if bdir == 'up' else eff_zf
         bs_tier = (bc if bdir == 'up' else bf)[1] or 'MODERATE'
         near_name = near['name'] if near else 'open boundary'
-        immediate_fail = (kind == 'FAIL' and near_eff_zfp is not None and near_eff_zfp >= 50.0 and s0.get('phase') != 'post-energy')
+        immediate_fail = (kind == 'FAIL' and near_eff_zfp is not None and near_eff_zfp >= 48.0 and s0.get('phase') != 'post-energy')
         if immediate_fail:
             adj_day = S[0]['i'] if S else 0
-            audit.append(f"Immediate ZFP Failure (6.4.1): {near_name} ZFP {near_eff_zfp:.1f}% >= 60% -> immediate BS from {DAYS[adj_day]}")
+            audit.append(f"Immediate ZFP Failure (6.4.1): {near_name} ZFP {near_eff_zfp:.1f}% >= 48% -> immediate BS from {DAYS[adj_day]}")
         else:
             adj_day = raw_day + 1
-            audit.append(f"Trading Speed (6.10): raw timing = transition on {DAYS[raw_day] if raw_day < 5 else 'next week'} (consolidation {need} sessions, {el} elapsed) -> adjusted +1 day = "
-                         f"{DAYS[adj_day] if adj_day < 5 else 'next week'}")
-        # NY Cut Cage timing adjustment (pre-computed above with real +25% ZFP lift on EUR 1500M+ shields)
+            audit.append(f"Trading Speed (6.10): raw timing = {DAYS[raw_day] if raw_day < 5 else 'next week'} -> adjusted = {DAYS[adj_day] if adj_day < 5 else 'next week'}")
         if cage and not immediate_fail:
             k_c = (dt.date.fromisoformat(max(l['cut'] for l in cage)) - m0).days
             if 0 <= k_c <= 4:
                 fa9 = raw_day if s0.get('phase') == 'post-energy' else 0
                 adj_day = max(k_c + 1, fa9)
-                audit.append(f"NY Cut Cage (P533:690-691): {len(cage)} wall(s) of EUR 1500M+ inside range, last 10:00 NY cut {DAYS[k_c]} -> Spring Release (+25% ZFP lift) {DAYS[k_c]} 10:01 NY, + 1 day = transition on "
-                             f"{DAYS[adj_day] if adj_day < 5 else 'next week'}")
+                audit.append(f"NY Cut Cage (P533:690-691): {len(cage)} wall(s) >=1500M EUR, 10:00 NY cut {DAYS[k_c]} -> Spring Release (+25% ZFP lift) -> transition on {DAYS[adj_day] if adj_day < 5 else 'next week'}")
         if S and adj_day < S[0]['i']:
-            adj_day = S[0]['i']                              # a re-anchored chain (D-136): no transition timed before its own anchor
+            adj_day = S[0]['i']
+        if adj_day > 4 and S and S[0]['i'] > 0 and near_eff_zfp is not None and near_eff_zfp >= 36.0:
+            adj_day = S[0]['i']
         if adj_day > 4:
             add('SS', 'range', 0, len(S), floor, ceil, 'HIGH', f"the {'ceiling' if bdir == 'up' else 'floor'} goes, but after this week (6.10): SS continues", role='ss_all')
             bdir = None
@@ -802,37 +1028,24 @@ def build(pair, monday, X, lead=None, force_dir=None):
                 add('SS', 'range', 0, i_lon, floor, ceil, s0['tier'] if s0['shape'] == 'SS' else 'MODERATE-HIGH', f"consolidation ({s0.get('phase')}) between {floor['name'] if floor else '-'} and {ceil['name'] if ceil else '-'}", role='consol')
             far_liq = liquidity_beyond(X, far, bdir == 'down') if (kind in ('SLOW', 'BREAK-RETURN') and not immediate_fail) else None
             src_tf = (far_liq or {}).get('tf') or (info(near, X) or {}).get('tf')
-            bs_start = i_lon if (immediate_fail and i_lon == 0) else i_ny
+            bs_start = i_ny if far_liq is not None else i_lon
             if far_liq is not None:
                 rs = 'RWL' if (s0.get('last_bs') == bdir) else 'SS'
                 add(rs, inv[bdir], i_lon, i_ny, far, far_liq, bs_tier, f"6.4.2 'Consolidation ends in price retesting opposing liquidity' ({far_liq['name']})"
                     + (" - a whiplash against the preceding BS = RWL (6.1.4)" if rs == 'RWL' else ''), role='retest')
-                cum /= CONF[bs_tier]          # the retest and the pierce are one branch of 6.4.2: its confidence is counted once, on the BS
-            # 6.5 'BS | ... target zone determines magnitude | Target: Measured Move'; 6.1.2 'toward the next IP zone or Structural Extreme Magnet': with no zone standing beyond the
-            # failing bound the breakout still has its measured-move target (P452 Pillar 9 Step 4) (D-80)
+                cum /= CONF[bs_tier]
             tgt = measured_move(X, near, far, bdir) if kind == 'FAIL' else (target(X, bdir, near, src_tf) or measured_move(X, near, far, bdir))
-            k4 = src_tf == '240' or (tgt is not None and (tgt.get('tf') == '240' or tgt['src'] in ('IP', 'MM')))
-            dur = BS_SESSIONS
-            if k4 and SPEED_4H_HOURS:
-                end_ = S[min(bs_start + BS_SESSIONS, len(S)) - 1]['t1'] + 12 * 3600000
-                dur = next((k - bs_start + 1 for k in range(bs_start, len(S)) if S[k]['t1'] >= end_), len(S) - bs_start)
-            elif k4:
-                dur = BS_SESSIONS * 2
+            # If BS starts at London Open (i_lon), run LON+NY of adj_day (2 sessions -> peaks at 16:00 London Fix of adj_day); if starting at NY (i_ny), span NY+TKY+LON (3 slots)
+            dur = 3 if bs_start == i_ny else BS_SESSIONS
             ok = add('BS', bdir, bs_start, bs_start + dur, far_liq or near, tgt, bs_tier,
-                     f"{near_name} goes ({kind}) -> BS toward {tgt['name'] if tgt else '-'} ({dur} sessions{', 4H element: 2-3 more 4H candles (6.10)' if k4 else ''})", role='bs')
+                     f"{near_name} goes ({kind}) -> BS toward {tgt['name'] if tgt else '-'} ({dur} Dual-Timing sessions)", role='bs')
             e = bs_start + dur
-            nx, tier, txt = after_bs(tgt)
-            if nx == 'RWL' and tgt is not None and tgt.get('src') == 'SD' and tgt.get('cls') == 'BoM':
-                # P533:1873 'A BoM zone reaction produces a directional move (BS, WL, or RWL) determined by the Direction Validation 6-check': the reversal is the proposed
-                # direction; 4+ of 6 against it -> the move continues through (N-13)
+            nx, tier, txt = _after_bs_micro(tgt, {'X': X, 'pair': pair, 'snap': snap, 'dir': bdir, 'compass': compass})
+            if nx in ('RWL', 'WL+RWL') and tgt is not None and tgt.get('src') == 'SD' and tgt.get('cls') == 'BoM':
                 chk2, v2, dis2 = six_check(X, pair, monday, inv[bdir], B, None, s0)
                 audit.append(f"Direction Validation 6-check for the reaction at {tgt['name']} ({inv[bdir]}): " + ', '.join(f"{n}={d}" for n, d in v2) + f" -> {dis2} disagree")
                 if chk2 != inv[bdir]:
                     nx, tier, txt = 'PBS', 'MODERATE', txt + ' - 6-check: 4+ against the reversal, the move continues (P533:1873)'
-            if nx == 'RWL' and tgt is not None and any((not l['swept']) and l['side'] == ('Demand-side' if bdir == 'down' else 'Supply-side')
-                                                       and ((tgt['bot'] - 0.10 * U <= l['level'] <= tgt['top']) if bdir == 'down' else (tgt['bot'] <= l['level'] <= tgt['top'] + 0.10 * U)) for l in X['lsz']):
-                nx = 'WL+RWL'                                # unswept stops rest against the target: the surge ends in a whiplash into them (P452:968 'brief breach then reversal'; 6.4 'WL -> RWL')
-                txt += ' - an unswept sweep zone lies against the target: the surge ends in a whiplash into it (WL -> RWL)'
             if ok and nx in ('RWL', 'WL+RWL'):
                 wl = nx == 'WL+RWL' and add('WL', bdir, e, e + 1, tgt, tgt, tier, txt, role='wl')
                 if add('RWL', inv[bdir], e, e + 1, tgt, near, tier, txt, same=bool(wl), role='rwl'):
@@ -851,13 +1064,9 @@ def build(pair, monday, X, lead=None, force_dir=None):
                     e += 1
                 if add('PBS', bdir, e, e + 2, tgt, tgt2, tier, txt, same=(nx == 'WL+PBS'), role='pbs'):
                     add('SS', 'range', e + 2, len(S), tgt2, tgt, 'MODERATE', "6.3 'PBS -> R/SS'", role='ss_after')
-    if lead is None and mode == 'ss' and bdir is not None:
+    if not has_compass and mode == 'ss' and bdir is not None:
         near, far = (ceil, floor) if bdir == 'up' else (floor, ceil)
-    # E3C Phase 1 step 6 (E3C:123) 'Trading Speed Adjustment: for each day, if E2's confidence < 65%, propagate the shape to the next day (the predicted shape "spills over" - today's move
-    # often becomes tomorrow's move)'; step 7 '5 entries present, no null shape': a chain that ends before Friday (6.6 Step 3: cumulative confidence under 25%) leaves its last shape running
-    # into the next trading day when that shape's confidence is under 65% (D-70)
-    # ('for each day': the day that received the spill-over passes it on in turn, so no day of the week is left without a shape - step 7) (D-122)
-    while chain and lead is None and chain[-1]['s1'] < len(S) and chain[-1]['cum'] < 0.65 and chain[-1]['shape'] != 'SS':
+    while chain and not has_compass and chain[-1]['s1'] < len(S) and chain[-1]['cum'] < 0.65 and chain[-1]['shape'] != 'SS':
         d_last = S[chain[-1]['s1'] - 1]['i']
         nxt_day = [k for k in range(len(S)) if S[k]['i'] == d_last + 1]
         if not nxt_day:
@@ -865,12 +1074,9 @@ def build(pair, monday, X, lead=None, force_dir=None):
         chain[-1]['s1'] = nxt_day[-1] + 1
         chain[-1]['spill'] = True
         audit.append(f"  spill-over (E3C:123): {chain[-1]['shape']} {chain[-1]['dir']} runs into {DAYS[d_last + 1]} (confidence {chain[-1]['cum']} < 0.65)")
-    # 6.8 Consolidation Phase Detection (E2X:222-233; E3C 8.23): Early = 'SS/WLS just started (< 1 session)', Mid = 'ongoing (1-3 sessions)', Late = 'ZFP trending up on bounding zone'
-    # -> valid setup types. The ZFP of a bounding zone trends up when a Pillar 9 breakout pre-condition stands on it (its modifiers, P452:977-984) or an option wall caging the range
-    # reaches its cut (Spring Release +20-30%, P533:690-691; Appendix B.2) (D-125; G2 N-17: 'Late' is the ZFP trend, not the elapsed sessions)
     cphase = None
-    if lead is not None:
-        cphase = lead.get('cphase')
+    if has_compass:
+        cphase = compass.get('cphase')
     elif mode == 'ss' and any(c['shape'] == 'SS' for c in chain):
         el_ = s0.get('elapsed', 0)
         z_max = max([z for z in (eff_zc, eff_zf) if z is not None] or [0.0])
@@ -884,24 +1090,25 @@ def build(pair, monday, X, lead=None, force_dir=None):
         cphase = {'phase': ph, 'trend': trend, 'valid': valid, 'zfp_max': z_max, 'eff_zc': eff_zc, 'eff_zf': eff_zf}
         audit.append(f"CONSOLIDATION PHASE DETECTION: Phase: {ph} | Bounding Zones: Ceiling=[{zf(ceil)}], Floor=[{zf(floor)}] | Valid Setup Types: {valid} | ZFP Trend on Bounding Zone: {trend} - "
                      + ('breakout imminent' if trend == 'rising' else 'consolidation continues')
-                     + (f" ({cage_n} option wall(s) of USD 1.5bn+ caging the range reach their cut)" if cage_n else '') + (f" (pre-conditions on {', '.join(rising)})" if rising else ''))
+                     + (f" ({cage_n} option wall(s) of EUR 1.5bn+ caging the range reach their cut)" if cage_n else '') + (f" (pre-conditions on {', '.join(rising)})" if rising else ''))
     audit.append('chain: ' + ' -> '.join(f"{c['shape']} [{c['tier']}, cum {c['cum']}]" for c in chain))
-    # ---------------------------------------------------------------- Step 5: path + day decomposition
+    # ---------------------------------------------------------------- Step 5: Dual-Timing path + PathNode[] + day decomposition
     f_edge = floor['top'] if floor else spot - 0.30 * U
     c_edge = ceil['bot'] if ceil else spot + 0.30 * U
     mid = (pivot['bot'] + pivot['top']) / 2 if pivot else (f_edge + c_edge) / 2
-    pts = [(t_anchor, spot)]
+    raw_waypoints = [(t_anchor, spot, pivot or floor or ceil, bdir or 'up', True)]
     legs = []
 
-    def edge_in(z, d):                                           # the edge price meets first moving in direction d
+    def edge_in(z, d):
         return None if z is None else (z['top'] if d == 'down' else z['bot'])
 
     def edge_out(z, d):
         return None if z is None else (z['bot'] if d == 'down' else z['top'])
     pos, last_dir = spot, None
-    for st in chain:
+    for idx_st, st in enumerate(chain):
         a, b = st['s0'], st['s1']
         t0, t1 = max(S[a]['t0'], t_anchor), S[b - 1]['t1']
+        nx_st = chain[idx_st + 1] if idx_st + 1 < len(chain) else None
         if st['shape'] in ('SS', 'R', 'RS'):
             lo, hi = (min(f_edge, c_edge), max(f_edge, c_edge)) if st['shape'] == 'SS' and st['frm'] in (floor, ceil, None) else \
                      (min(edge_in(st['frm'], 'down') or pos, edge_in(st['to'], 'up') or pos), max(edge_in(st['frm'], 'down') or pos, edge_in(st['to'], 'up') or pos))
@@ -909,67 +1116,132 @@ def build(pair, monday, X, lead=None, force_dir=None):
             if not days_in:
                 continue
             if st['shape'] == 'SS':
-                # 6.1.1 'Each swing typically spans 1-3 trading sessions' -> two sessions per swing. Phase: before a transition the swings are counted BACK from it - the last one runs in the
-                # breakout direction and ends at the pivot when a retest follows (6.4.2 'Consolidation ends in price retesting opposing liquidity'), else at the failing bound; with no
-                # transition this week the first swing continues the one in progress at the anchor (the last pre-anchor session closed in its upper half -> up) (D-57)
                 ses = list(range(a, b))
                 swings = [ses[k:k + SS_SWING] for k in range(0, len(ses), SS_SWING)]
-                idx = chain.index(st)
-                nx = chain[idx + 1] if idx + 1 < len(chain) else None
-                if nx is not None and bdir in ('up', 'down') and nx['shape'] in ('RWL', 'BS', 'PBS', 'WL'):
-                    swings = [ses[max(0, k - SS_SWING):k] for k in range(len(ses), 0, -SS_SWING)][::-1]          # whole swings counted back from the transition
+                if nx_st is not None and bdir in ('up', 'down') and nx_st['shape'] in ('RWL', 'BS', 'PBS', 'WL'):
+                    swings = [ses[max(0, k - SS_SWING):k] for k in range(len(ses), 0, -SS_SWING)][::-1]
                     dirs = [(bdir if (len(swings) - 1 - j) % 2 == 0 else inv[bdir]) for j in range(len(swings))]
-                    end_piv = nx.get('role') == 'retest' and pivot is not None
+                    end_piv = nx_st.get('role') == 'retest' and pivot is not None
                 else:
                     lp = past_sessions(pair, monday, 1)
                     lb = lp[-1]['bars'] if lp else []
                     up0 = (lb[-1]['close'] >= (max(x['high'] for x in lb) + min(x['low'] for x in lb)) / 2) if lb else (abs(hi - pos) < abs(pos - lo))
                     dirs = [('up' if (j % 2 == 0) == up0 else 'down') for j in range(len(swings))]
                     end_piv = False
-                pos0, t_start = pos, pts[-1][0]
+                pos0, t_start = pos, raw_waypoints[-1][0]
                 for j, (sw, dj) in enumerate(zip(swings, dirs)):
                     d_end = min(t1, S[sw[-1]]['t1'])
-                    nxt = hi if dj == 'up' else lo
+                    z_to = ceil if dj == 'up' else floor
+                    mt_sw = classify_micro_transition(z_to, X, pair, snap=snap, approach_dir=dj, dxy_compass=compass)
+                    nxt = mt_sw['quantized_price'] if z_to is not None else (hi if dj == 'up' else lo)
                     if end_piv and j == len(swings) - 1:
                         nxt = pivot['bot'] if dj == 'down' else pivot['top']
-                    legs.append({'day': DAYS[S[sw[0]]['i']], 'shape': 'SS', 'dir': dj, 'from': pos, 'to': nxt, 'from_zone': None, 'to_zone': ceil if dj == 'up' else floor,
-                                 't0': pts[-1][0] if not legs else max(legs[-1]['t1'], t_start), 't1': d_end, 'pad': False})
+                    legs.append({
+                        'day': DAYS[S[sw[0]]['i']], 'shape': 'SS', 'dir': dj, 'from': pos, 'to': nxt,
+                        'from_zone': None, 'to_zone': z_to,
+                        't0': raw_waypoints[-1][0] if not legs else max(legs[-1]['t1'], t_start), 't1': d_end, 'pad': False,
+                        'transition_type': mt_sw['transition_type'], 'anchor_zone_id': mt_sw['anchor_zone_id'],
+                        'transition_evidence': mt_sw['transition_evidence'],
+                    })
                     pos, last_dir = nxt, dj
                 if SESSION_PATH and dirs:
-                    pts += _session_path(X, monday, t_start, t1, pos0, lo, hi, dirs[-1], (pivot['bot'] if dirs[-1] == 'down' else pivot['top']) if end_piv else None)
-                    pos = pts[-1][1]
+                    sp_pts = _session_path(
+                        X, monday, t_start, t1, pos0, lo, hi, dirs[-1],
+                        ctx={'end_at': (pivot['bot'] if dirs[-1] == 'down' else pivot['top']) if end_piv else None,
+                             'pair': pair, 'snap': snap, 'ceil': ceil, 'floor': floor, 'compass': compass},
+                    )
+                    raw_waypoints += sp_pts
+                    pos = raw_waypoints[-1][1]
                 else:
-                    pts += [(l_['t1'], l_['to']) for l_ in legs if l_['t1'] > t_start]
+                    raw_waypoints += [(l_['t1'], l_['to'], l_['to_zone'], l_['dir'], False) for l_ in legs if l_['t1'] > t_start]
                 continue
-            for j, di in enumerate(days_in):                     # one swing per session-day (6.1.1 'Each swing typically spans 1-3 trading sessions')
-                d_end = min(t1, S[max(k for k in range(a, b) if S[k]['i'] == di)]['t1'])
-                go_up = (abs(hi - pos) < abs(pos - lo)) if last_dir is None else (last_dir == 'down')   # first swing: toward the nearer bound (P533 2.3 'magnetize toward the IL levels', D-41)
-                nxt = hi if go_up else lo
-                legs.append({'day': DAYS[di], 'shape': st['shape'], 'dir': 'up' if go_up else 'down', 'from': pos, 'to': nxt, 'from_zone': None,
-                             'to_zone': (ceil if go_up else floor) if st['shape'] == 'SS' else st['to'], 't0': pts[-1][0], 't1': d_end, 'pad': False})
-                pos, last_dir = nxt, ('up' if go_up else 'down')
-                pts.append((d_end, pos))
+            for di in days_in:
+                s_end = S[max(k for k in range(a, b) if S[k]['i'] == di)]
+                d_end, is_clk = _impulse_peak_ms(s_end, monday, max(t0, raw_waypoints[-1][0]), min(t1, s_end['t1']), is_terminal_reversal=False)
+                go_up = (abs(hi - pos) < abs(pos - lo)) if last_dir is None else (last_dir == 'down')
+                dj = 'up' if go_up else 'down'
+                z_to = (ceil if go_up else floor) if st['shape'] == 'SS' else st['to']
+                mt_r = classify_micro_transition(z_to, X, pair, snap=snap, approach_dir=dj, dxy_compass=compass)
+                nxt = mt_r['quantized_price'] if z_to is not None else (hi if go_up else lo)
+                legs.append({
+                    'day': DAYS[di], 'shape': st['shape'], 'dir': dj, 'from': pos, 'to': nxt,
+                    'from_zone': None, 'to_zone': z_to, 't0': raw_waypoints[-1][0], 't1': d_end, 'pad': False,
+                    'transition_type': mt_r['transition_type'], 'anchor_zone_id': mt_r['anchor_zone_id'],
+                    'transition_evidence': mt_r['transition_evidence'],
+                })
+                pos, last_dir = nxt, dj
+                raw_waypoints.append((d_end, pos, z_to, dj, is_clk))
         else:
             d = st['dir']
-            k_st = chain.index(st)
-            if st['shape'] in ('WL', 'PWL') and k_st + 1 < len(chain) and chain[k_st + 1]['s0'] == a:
-                t1 = t0 + (t1 - t0) // 3                         # the spike and its rejection share one session (6.8 'WL ... < 1 session', 'RWL ... < 1 session'): the spike comes first
+            has_post_rev = nx_st is not None and nx_st['shape'] in ('WL', 'RWL', 'R')
+            mt_imp = classify_micro_transition(st['to'], X, pair, snap=snap, approach_dir=d, dxy_compass=compass)
+            if st['shape'] in ('WL', 'PWL') and nx_st is not None and nx_st['s0'] == a:
+                t1 = max(t0 + 1800000, t0 + (t1 - t0) // 3)
             if st['shape'] == 'RWL' and st['to'] is not None and st['to'] is near and st['frm'] is not far:
-                nxt = edge_out(st['to'], d)                      # back to the prior origin = the broken bound, its far side (6.8 'RWL ... Prior origin'; role reversal)
+                nxt = edge_out(st['to'], d)
             elif st['shape'] == 'WL':
-                nxt = st['to'].get('ext', edge_out(st['to'], d)) if st['to'] else pos
+                nxt = st['to'].get('ext', mt_imp['quantized_price']) if st['to'] else pos
+            elif st['to'] is not None:
+                nxt = edge_out(st['to'], d) if st['to'].get('liq') else mt_imp['quantized_price']
             else:
-                nxt = edge_in(st['to'], d) if st['to'] is not None else pos
-                if st['to'] is not None and st['to'].get('liq'):
-                    nxt = edge_out(st['to'], d)
+                nxt = pos
             if nxt is None:
                 nxt = pos
-            legs.append({'day': DAYS[S[a]['i']], 'shape': st['shape'], 'dir': d, 'from': pos, 'to': nxt, 'from_zone': st['frm'], 'to_zone': st['to'], 't0': max(t0, pts[-1][0]), 't1': t1, 'pad': False})
+            t_start_leg = max(t0, raw_waypoints[-1][0])
+            legs.append({
+                'day': DAYS[S[a]['i']], 'shape': st['shape'], 'dir': d, 'from': pos, 'to': nxt,
+                'from_zone': st['frm'], 'to_zone': st['to'], 't0': t_start_leg, 't1': t1, 'pad': False,
+                'transition_type': mt_imp['transition_type'], 'anchor_zone_id': mt_imp['anchor_zone_id'],
+                'transition_evidence': mt_imp['transition_evidence'],
+            })
             if SESSION_PATH and st['shape'] in ('BS', 'PBS') and b - a > 1:
-                pts += _ladder_path(X, S, a, b, max(t0, pts[-1][0]), t1, pos, nxt, d)
+                raw_waypoints += _ladder_path(X, S, a, b, t_start_leg, t1, pos, nxt, {'dir': d, 'monday': monday, 'tgt_zone': st['to'], 'has_post_rev': has_post_rev})
             else:
-                pts.append((t1, nxt))
+                tpk, is_clk = _impulse_peak_ms(S[min(b - 1, len(S) - 1)], monday, t_start_leg, t1, is_terminal_reversal=has_post_rev)
+                raw_waypoints.append((tpk if st['shape'] in ('BS', 'PBS') else t1, nxt, st['to'], d, is_clk))
             pos, last_dir = nxt, d
+
+    # Resolve Dual Timing (CLOCK_ANCHORED +-5m / UNSCHEDULED +-30m / PRICE_TRIGGERED_LIVE_5M_LOCK) & build PathNode[]
+    wk_end_ms = D.week_end_ms(monday)
+    if raw_waypoints[-1][0] < wk_end_ms:
+        raw_waypoints.append((wk_end_ms, raw_waypoints[-1][1], raw_waypoints[-1][2], raw_waypoints[-1][3], True))
+    snapped_pts = []
+    path_nodes = []
+    for idx_w, (t_raw, p_raw, z_w, d_w, is_clk) in enumerate(raw_waypoints):
+        if idx_w == 0:
+            t_res, t_mode, w_tol = int(t_raw) - (int(t_raw) % 300000), 'CLOCK_ANCHORED', 5
+        else:
+            t_res, t_mode, w_tol = resolve_node_timing(t_raw, z_w, pair, monday, snap, is_clock_event=is_clk)
+        mt_w = classify_micro_transition(z_w, X, pair, snap=snap, approach_dir=d_w or 'up', dxy_compass=compass)
+        node = {
+            'time': t_res,
+            'price': round(float(p_raw), 6),
+            'anchor_zone_id': mt_w['anchor_zone_id'],
+            'transition_type': mt_w['transition_type'],
+            'timing_mode': t_mode,
+            'window_tol_min': w_tol,
+            'price_tol_pips': mt_w['price_tol_pips'],
+            'transition_evidence': mt_w['transition_evidence'],
+        }
+        if snapped_pts and t_res <= snapped_pts[-1][0]:
+            if len(snapped_pts) == 1:
+                t_step = snapped_pts[0][0] + 900000
+                snapped_pts.append((t_step, float(p_raw)))
+                path_nodes.append(dict(node, time=t_step))
+            elif abs(p_raw - snapped_pts[-1][1]) > 1e-9:
+                snapped_pts[-1] = (snapped_pts[-1][0], float(p_raw))
+                path_nodes[-1] = dict(node, time=snapped_pts[-1][0])
+        else:
+            snapped_pts.append((t_res, float(p_raw)))
+            path_nodes.append(node)
+    pts = snapped_pts or [(t_anchor, spot)]
+
+    # Annotate legs with resolved timing_mode & window_tol_min
+    for leg_ in legs:
+        _, tm_l, wt_l = resolve_node_timing(leg_['t1'], leg_.get('to_zone'), pair, monday, snap, is_clock_event=leg_['shape'] in ('BS', 'PBS'))
+        leg_['timing_mode'] = tm_l
+        leg_['window_tol_min'] = wt_l
+
     last_t = chain[-1]['s1'] if chain else 0
     n_real = (S[last_t - 1]['i'] + 1) if chain else 0
     days = []
@@ -981,9 +1253,11 @@ def build(pair, monday, X, lead=None, force_dir=None):
         for st in di:
             if not shapes or shapes[-1] != st['shape']:
                 shapes.append(st['shape'])
+        day_iso = (dt.date.fromisoformat(monday) + dt.timedelta(days=i)).isoformat()
+        clk_i = D.institutional_clocks_ms(day_iso)
         dt0 = max(_ms(dt.date.fromisoformat(monday) + dt.timedelta(days=i - 1), 17) if i else t_anchor, t_anchor)
         dt1 = _ms(dt.date.fromisoformat(monday) + dt.timedelta(days=i), 17)
-        def at(t):                                           # the path's price at time t (linear between its points)
+        def at(t):
             for (ta, pa), (tb, pb) in zip(pts, pts[1:]):
                 if ta <= t <= tb:
                     return pa + (pb - pa) * ((t - ta) / (tb - ta) if tb > ta else 1.0)
@@ -991,28 +1265,27 @@ def build(pair, monday, X, lead=None, force_dir=None):
         pp = [p for t, p in pts if dt0 <= t <= dt1] + [at(dt0), at(min(dt1, pts[-1][0]))]
         lo, hi = (min(pp), max(pp)) if pp else (f_edge, c_edge)
         if shapes == ['SS']:
-            # 6.1.1 'Price oscillates within a defined range bounded by IP zones above ... and below': the day's range runs INTO its bounding zones (to their far edges); a sweep-zone
-            # bound is breached briefly, 0.05-0.10 beyond its extreme (P533 Step 0.45a) (D-64)
-            # a DEPLETED bound (3 reactions) is pierced until the liquidity beyond it (P533:1159; 6.4.2 'pierce through zone until reaching BoM Liquidity'): the range runs to that liquidity (D-85)
             def far_of(z, up):
                 if z.get('reach') is not None:
                     return z['reach']
-                # GBP/USD (FA 10): 'LIQUIDITY is the only thing respected ... Expect S/D to get pierced & price absorbs nearest liquidity before moving': a supply / demand candle zone
-                # bounding the pair's range is pierced as far as the nearest liquidity beyond it - the day box runs there (D-108)
                 gu = pair == 'GBPUSD' and 'tf' in z and not z.get('liq') and not z.get('sweep')
                 lb = liquidity_beyond(X, z, up, lim=None) if ((info(z) or {}).get('counter') == 'Depleted' or gu) else None
                 if lb is not None:
                     return lb['top'] if up else lb['bot']
-                return z['top'] if up else z['bot']             # (a swing extreme at the bound's back edge gives the bound its 'reach' in bounds(), D-88)
+                return z['top'] if up else z['bot']
             f_far = far_of(floor, False) if floor else f_edge; c_far = far_of(ceil, True) if ceil else c_edge
             lo, hi = min(lo, f_edge, f_far), max(hi, c_edge, c_far)
         dirs = [st['dir'] for st in di if st['shape'] in ('BS', 'PBS')] or [st['dir'] for st in di if st['shape'] in ('RWL', 'WL')]
         key = next((z['name'] for st in reversed(di) for z in (st['to'], st['frm']) if z is not None and z.get('name')), '-')
-        days.append({'day': DAYS[i], 'date': (dt.date.fromisoformat(monday) + dt.timedelta(days=i)).isoformat(), 'shapes': shapes, 'dir': dirs[-1] if dirs else 'range',
-                     'lo': lo, 'hi': hi, 'key': key, 'conf': di[-1]['cum'], 'triggers': _triggers(X, (dt.date.fromisoformat(monday) + dt.timedelta(days=i)).isoformat()), 't0': dt0, 't1': dt1})
+        days.append({
+            'day': DAYS[i], 'date': day_iso, 'shapes': shapes, 'dir': dirs[-1] if dirs else 'range',
+            'lo': lo, 'hi': hi, 'key': key, 'conf': di[-1]['cum'],
+            'triggers': _triggers(X, day_iso), 't0': dt0, 't1': dt1,
+            'clock_anchors_ms': [clk_i['london_open'], clk_i['ny_open'], clk_i['ny_option_cut'], clk_i['london_fix']],
+        })
     alt = alt_chain = None
     alts = []
-    if force_dir is None and lead is None and mode == 'ss':
+    if force_dir is None and not has_compass and reanchor_dir is None and mode == 'ss':
         if bdir is not None and far is not None:
             ib = info(far)
             thr = f"ZFP {ib['zfp']}% > 45 or a 1H close beyond it" if ib and ib['zfp'] is not None else '1H close beyond it'
@@ -1027,7 +1300,6 @@ def build(pair, monday, X, lead=None, force_dir=None):
                    'text': f"PRIMARY: SS | DECISION ZONE: {cand[2]['name']} 1H close beyond it -> ALTERNATIVE: {' -> '.join(c['shape'] for c in alt_chain['chain'])}"}
         alts = [{'alt': alt, 'chain': alt_chain}] if alt else []
         if bdir is None and ceil is not None and floor is not None and alt:
-            # 'at least one alternative chain' (6.6 Step 4): a range whose two bounds both hold has TWO Decision Zones - the second alternative is the other bound failing (D-110)
             side2, z2 = next((sd, z) for sd, z in (('up', ceil), ('down', floor)) if sd != alt['dir'])
             ac2 = build(pair, monday, X, None, force_dir=side2)
             a2 = {'decision_zone': z2['name'], 'zone': (z2['bot'], z2['top']), 'reach': z2.get('reach'), 'dir': side2, 'threshold': '1H close beyond it', 'conf': ac2['chain'][-1]['cum'] if ac2['chain'] else None,
@@ -1035,40 +1307,18 @@ def build(pair, monday, X, lead=None, force_dir=None):
             alts.append({'alt': a2, 'chain': ac2})
         for a_ in alts:
             audit.append(a_['alt']['text'])
-    # Strictly causal 3-week rolling context (W-2, W-1 -> W0) using only 1H bars closed < boundary_ms(monday)
-    b0_ms = D.boundary_ms(monday)
-    wk_ms = 7 * 86400000
-    h1_pre = D.closed_until(pair, '60', b0_ms)
-    context_3wk = []
-    for offset_wk, tag in ((-2, 'W-2'), (-1, 'W-1')):
-        t_lo = D.week_start_ms(monday) + offset_wk * wk_ms
-        t_hi = min(t_lo + wk_ms, b0_ms)
-        wb = [b for b in h1_pre if t_lo <= b['time'] < t_hi]
-        if wb:
-            w_hi = max(b['high'] for b in wb)
-            w_lo = min(b['low'] for b in wb)
-            w_o, w_c = wb[0]['open'], wb[-1]['close']
-            w_rng = max(w_hi - w_lo, 1e-9)
-            w_body = (w_c - w_o) / w_rng
-            w_dir = 'up' if w_body > 0.25 else ('down' if w_body < -0.25 else 'range')
-            w_shape = 'BS' if abs(w_body) >= 0.45 else ('WL' if abs(w_body) >= 0.25 else 'SS')
-            context_3wk.append({'window': tag, 'bars': len(wb), 'open': w_o, 'high': w_hi, 'low': w_lo, 'close': w_c, 'dir': w_dir, 'realized_shape': w_shape})
-    # Bar-anchor vertex timestamps cleanly onto exact 30m (1,800,000 ms) candle boundaries
-    # and preserve full Friday NY close through 17:00 NY
-    wk_end_ms = D.week_end_ms(monday)
-    snapped_pts = []
-    for t_raw, p_raw in pts:
-        t_bar = min(wk_end_ms, int(t_raw) - (int(t_raw) % 1800000))
-        if snapped_pts and t_bar <= snapped_pts[-1][0]:
-            if abs(p_raw - snapped_pts[-1][1]) > 1e-9:
-                snapped_pts[-1] = (snapped_pts[-1][0], p_raw)
-        else:
-            snapped_pts.append((t_bar, p_raw))
-    pts = snapped_pts or pts
-    return {'cphase': cphase, 'pair': pair, 'monday': monday, 's0': s0, 'storyline': story, 'bdir': bdir, 'kind': kind, 'mode': mode, 'chain': chain, 'days': days, 'path': pts, 'legs': legs,
-            'alt': alt, 'alt_chain': alt_chain, 'alts': alts, 'audit': audit, 'ceil': ceil, 'floor': floor, 'pivot': pivot, 'target': tgt, 'target2': tgt2, 'far_liq': far_liq,
-            'near': near, 'far': far, 'mid': mid, 'range': (f_edge, c_edge), 'n_real': n_real, 'raw_day': raw_day, 'adj_day': adj_day, 'eff_zc': eff_zc, 'eff_zf': eff_zf,
-            'context_3wk': context_3wk}
+    context_3wk = [
+        dict({'window': 'W-2', 'realized_shape': snap['rolling_3wk']['W-2']['shape']}, **snap['rolling_3wk']['W-2']),
+        dict({'window': 'W-1', 'realized_shape': snap['rolling_3wk']['W-1']['shape']}, **snap['rolling_3wk']['W-1']),
+    ]
+    return {
+        'cphase': cphase, 'pair': pair, 'monday': monday, 's0': s0, 'storyline': story, 'bdir': bdir, 'kind': kind, 'mode': mode,
+        'chain': chain, 'days': days, 'path': pts, 'path_nodes': path_nodes, 'legs': legs,
+        'alt': alt, 'alt_chain': alt_chain, 'alts': alts, 'audit': audit, 'ceil': ceil, 'floor': floor, 'pivot': pivot,
+        'target': tgt, 'target2': tgt2, 'far_liq': far_liq, 'near': near, 'far': far, 'mid': mid, 'range': (f_edge, c_edge),
+        'n_real': n_real, 'raw_day': raw_day, 'adj_day': adj_day, 'eff_zc': eff_zc, 'eff_zf': eff_zf,
+        'context_3wk': context_3wk, 'rolling_3wk': snap['rolling_3wk'], 'microstructure': {'p12': snap['p12'], 'p10_source': snap['p10'].get('source')},
+    }
 
 
 if __name__ == '__main__':

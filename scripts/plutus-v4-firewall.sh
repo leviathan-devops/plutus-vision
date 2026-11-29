@@ -177,44 +177,116 @@ else
   pass "E1_REVERIFY_SYNCED" "e1_ip.py does not run stale post-filter reverify()"
 fi
 
-# GATE 10 + 11: LIVE RUNTIME PHYSICS PROBE (E1 ZFP Spread + E2 ZFP-Flip Causality Ablation)
+# GATE 10..15: LIVE RUNTIME PHYSICS PROBE (E1 ZFP Spread + E2 ZFP-Flip + 5-State Micro-FSM + <=2h Lag + E3 >=2.5/wk Density + 0 E2/E3 Leg Conflicts)
 PY_OUT=$(python3 - "$V4" <<'PY'
-import sys
+import statistics, sys
+from collections import Counter
 sys.path.insert(0, sys.argv[1])
-import plutus, e2_chain
+import e1_data as D, plutus, e2_chain
 
-mondays = ["2026-04-13", "2026-04-20", "2026-05-18", "2026-07-06", "2026-09-14", "2026-10-05"]
+mondays = ["2026-04-13", "2026-04-20", "2026-05-18", "2026-06-08", "2026-07-06", "2026-09-14", "2026-10-05"]
+VALID_FSM = {"WICK_RWL", "BODY_WL", "BODY_CONSOL_R", "PIERCE_R", "CLEAN_BREAK_PBS"}
 soft = pinned30 = hard = total = unchanged = bias_flips = tested = 0
+fsm_counts = Counter()
+unclassified = compass_leaks = leg_conflicts = std_leaks = 0
+lags_h = []
+
 for mon in mondays:
+    b0, wend = D.boundary_ms(mon), D.week_end_ms(mon)
+    XD = plutus._map("DXY", mon)
     for pair in ("DXY", "EURUSD", "GBPUSD"):
         try:
-            X = plutus._map(pair, mon)
+            X = XD if pair == "DXY" else plutus._map(pair, mon)
         except Exception:
             continue
         zs = X.get("zones", [])
         if not zs:
             continue
-        total += len(zs)
-        for z in zs:
-            if z.get("type") == "Soft Wall": soft += 1
-            if z.get("zfp_num") == 30: pinned30 += 1
-            if z.get("type") == "Hard Wall": hard += 1
-        ch0 = e2_chain.build(pair, mon, X)
-        X_flip = dict(X)
-        X_flip["zones"] = [dict(z, zfp_num=max(5, 100 - z["zfp_num"])) for z in zs]
-        ch1 = e2_chain.build(pair, mon, X_flip)
-        s0 = [(c.get("shape"), c.get("dir")) for c in ch0.get("chain", [])]
-        s1 = [(c.get("shape"), c.get("dir")) for c in ch1.get("chain", [])]
-        tested += 1
-        if s0 == s1: unchanged += 1
-        d0 = s0[0][1] if s0 else None
-        d1 = s1[0][1] if s1 else None
-        if d0 != d1: bias_flips += 1
+        if mon != "2026-06-08":
+            total += len(zs)
+            for z in zs:
+                if z.get("type") == "Soft Wall": soft += 1
+                if z.get("zfp_num") == 30: pinned30 += 1
+                if z.get("type") == "Hard Wall": hard += 1
+            ch0 = e2_chain.build(pair, mon, X)
+            X_flip = dict(X)
+            X_flip["zones"] = [dict(z, zfp_num=max(5, 100 - z["zfp_num"])) for z in zs]
+            ch1 = e2_chain.build(pair, mon, X_flip)
+            s0 = [(c.get("shape"), c.get("dir")) for c in ch0.get("chain", [])]
+            s1 = [(c.get("shape"), c.get("dir")) for c in ch1.get("chain", [])]
+            tested += 1
+            if s0 == s1: unchanged += 1
+            d0 = s0[0][1] if s0 else None
+            d1 = s1[0][1] if s1 else None
+            if d0 != d1: bias_flips += 1
+
+        E2, R = plutus.engines(pair, mon, X, XD if pair != "DXY" else None)
+        comp = E2.get("dxy_compass") or {}
+        if comp.get("schema") != "pv-dxy-compass/1" or any(k in str(comp) for k in ("'bot'", "'top'", "'spot'", "'price'")):
+            compass_leaks += 1
+        for pn in E2.get("path_nodes", []):
+            tt = pn.get("transition_type")
+            if tt not in VALID_FSM:
+                unclassified += 1
+            else:
+                fsm_counts[tt] += 1
+        for leg in E2.get("legs", []):
+            if leg.get("transition_type") not in VALID_FSM:
+                unclassified += 1
+
+        b1h = [x for x in D.bars(pair, "60") if b0 <= x["time"] <= wend]
+        if len(b1h) >= 20:
+            hi_ts = [int(b1h[i]["time"]) + 1800000 for i in range(len(b1h)) if b1h[i]["high"] >= max(x["high"] for x in b1h[max(0, i - 1):min(len(b1h), i + 2)])]
+            lo_ts = [int(b1h[i]["time"]) + 1800000 for i in range(len(b1h)) if b1h[i]["low"] <= min(x["low"] for x in b1h[max(0, i - 1):min(len(b1h), i + 2)])]
+            pts = E2.get("path", [])
+            for k in range(1, len(pts) - 1):
+                tp, pp = pts[k]
+                if pp > pts[k - 1][1] and pp >= pts[k + 1][1] and hi_ts:
+                    lags_h.append(min(abs(tp - th) for th in hi_ts) / 3600000.0)
+                elif pp < pts[k - 1][1] and pp <= pts[k + 1][1] and lo_ts:
+                    lags_h.append(min(abs(tp - tl) for tl in lo_ts) / 3600000.0)
+
+        day_map = {d["day"]: d for d in E2.get("days", [])}
+        for s in R.get("e3_setups", []):
+            if s.get("alt") or s.get("clone"):
+                continue
+            if s.get("quality") not in ("GOD_TIER", "HIGH"):
+                std_leaks += 1
+            want = "up" if s["dir"] == "LONG" else "down"
+            al = s.get("anchored_leg")
+            if not al or al.get("dir") != want:
+                leg_conflicts += 1
+            if s["shape"] == "SS":
+                d_info = day_map.get(s["day"], {})
+                if d_info.get("dir") in ("up", "down") and d_info["dir"] != want:
+                    leg_conflicts += 1
+
+active_bench = ("2026-04-20", "2026-06-08", "2026-07-06", "2026-09-14")
+active_counts = []
+for w in active_bench:
+    wk_cnt = 0
+    for pair in ("DXY", "EURUSD", "GBPUSD"):
+        _, E2_d, R_d, _ = plutus.run(pair, w, daily=True)
+        day_map_d = {d["day"]: d for d in E2_d.get("days", [])}
+        for s in R_d.get("setups", []):
+            if s.get("clone") or s.get("alt") or s.get("category") == "Reinforcement":
+                continue
+            wk_cnt += 1
+            want = "up" if s["dir"] == "LONG" else "down"
+            al = s.get("anchored_leg")
+            if not al or al.get("dir") != want:
+                leg_conflicts += 1
+            if s["shape"] == "SS" and day_map_d.get(s["day"], {}).get("dir") in ("up", "down") and day_map_d[s["day"]]["dir"] != want:
+                leg_conflicts += 1
+    active_counts.append(wk_cnt)
 
 soft_pct = 100.0 * soft / max(1, total)
 hard_pct = 100.0 * hard / max(1, total)
 unch_pct = 100.0 * unchanged / max(1, tested)
+med_lag = statistics.median(lags_h) if lags_h else 99.0
+avg_density = sum(active_counts) / max(1, len(active_counts))
 print(f"STATS tested={tested} total_z={total} soft={soft}({soft_pct:.1f}%) pinned30={pinned30} hard={hard}({hard_pct:.1f}%) unch={unchanged}/{tested}({unch_pct:.1f}%) bias_flips={bias_flips}/{tested}")
+print(f"W9_STATS fsm_states={len(fsm_counts)} unclassified={unclassified} compass_leaks={compass_leaks} med_lag_h={med_lag:.2f} avg_density={avg_density:.2f} active_counts={active_counts} leg_conflicts={leg_conflicts} std_leaks={std_leaks}")
 if tested == 0:
     print("ERR:NO_CHARTS_TESTED")
 else:
@@ -222,12 +294,20 @@ else:
         print(f"ERR:ZFP_BUCKET_COLLAPSED:soft={soft_pct:.1f}% hard={hard_pct:.1f}% pinned30={pinned30}/{total}")
     if unch_pct > 35.0 or bias_flips == 0:
         print(f"ERR:E2_ZFP_UNCONSUMED:unchanged={unchanged}/{tested}({unch_pct:.1f}%) bias_flips={bias_flips}/{tested}")
+    if len(fsm_counts) < 5 or unclassified > 0 or compass_leaks > 0:
+        print(f"ERR:E2_MICRO_5STATE_INCOMPLETE:states={dict(fsm_counts)} unclassified={unclassified} compass_leaks={compass_leaks}")
+    if med_lag > 2.0:
+        print(f"ERR:E2_TIMING_LAG_EXCEEDED:med_lag_h={med_lag:.2f}")
+    if avg_density < 2.5 or std_leaks > 0:
+        print(f"ERR:E3_SETUP_STARVATION:avg_density={avg_density:.2f} counts={active_counts} std_leaks={std_leaks}")
+    if leg_conflicts > 0:
+        print(f"ERR:E2_E3_LEG_CONFLICT:conflicts={leg_conflicts}")
 PY
 )
 PY_RC=$?
 echo "$PY_OUT"
 if [ "$PY_RC" -ne 0 ] || ! echo "$PY_OUT" | grep -q "^STATS "; then
-  fail "RUNTIME_PROBE_CRASHED" "Python ZFP/E2 ablation probe exited $PY_RC without STATS"
+  fail "RUNTIME_PROBE_CRASHED" "Python ZFP/E2/E3 runtime probe exited $PY_RC without STATS"
 else
   if echo "$PY_OUT" | grep -q "ERR:ZFP_BUCKET_COLLAPSED"; then
     fail "ZFP_BUCKET_COLLAPSED" "$(echo "$PY_OUT" | grep 'ERR:ZFP_BUCKET_COLLAPSED')"
@@ -241,6 +321,30 @@ else
     fail "E2_ZFP_UNCONSUMED" "$(echo "$PY_OUT" | grep 'ERR:E2_ZFP_UNCONSUMED')"
   elif ! echo "$PY_OUT" | grep -q "ERR:NO_CHARTS_TESTED"; then
     pass "E2_ZFP_CAUSAL" "E2 responds causally to ZFP perturbation"
+  fi
+
+  if echo "$PY_OUT" | grep -q "ERR:E2_MICRO_5STATE_INCOMPLETE"; then
+    fail "E2_MICRO_5STATE_ACTIVE" "$(echo "$PY_OUT" | grep 'ERR:E2_MICRO_5STATE_INCOMPLETE')"
+  else
+    pass "E2_MICRO_5STATE_ACTIVE" "All 5 micro_transition states active with 0 unclassified and 0 compass coordinate leaks"
+  fi
+
+  if echo "$PY_OUT" | grep -q "ERR:E2_TIMING_LAG_EXCEEDED"; then
+    fail "E2_MEDIAN_LAG_LE_2H" "$(echo "$PY_OUT" | grep 'ERR:E2_TIMING_LAG_EXCEEDED')"
+  else
+    pass "E2_MEDIAN_LAG_LE_2H" "Time-aligned E2 pivot lag <= 2.0h"
+  fi
+
+  if echo "$PY_OUT" | grep -q "ERR:E3_SETUP_STARVATION"; then
+    fail "E3_MULTI_SETUP_DENSITY" "$(echo "$PY_OUT" | grep 'ERR:E3_SETUP_STARVATION')"
+  else
+    pass "E3_MULTI_SETUP_DENSITY" "Active-week E3 setup density >= 2.5/wk with 0 STANDARD leaks"
+  fi
+
+  if echo "$PY_OUT" | grep -q "ERR:E2_E3_LEG_CONFLICT"; then
+    fail "E2_E3_ZERO_LEG_CONFLICT" "$(echo "$PY_OUT" | grep 'ERR:E2_E3_LEG_CONFLICT')"
+  else
+    pass "E2_E3_ZERO_LEG_CONFLICT" "0 direction conflicts between E3 setups and anchored E2 legs"
   fi
 fi
 

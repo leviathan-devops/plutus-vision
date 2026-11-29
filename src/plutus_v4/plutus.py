@@ -52,54 +52,76 @@ def _asof(monday, t, fn):
             D.ASOF[monday] = saved
 
 
-def _map_at(pair, monday, t):
-    """L-53 DAILY ZONE UPDATE: the Engine 1 map rebuilt as of instant t (a day's London open) - only bars closed by t"""
-    k = ('map_at', pair, monday, t)
+def _map_at(pair, monday, t, v1=True):
+    """L-53 DAILY ZONE UPDATE: the Engine 1 map rebuilt as of instant t (a day's London open) - only bars closed by t."""
+    k = ('map_at', pair, monday, t, v1)
     if k not in _MEMO:
-        _MEMO[k] = _asof(monday, t, lambda: EP.run(pair, monday))
+        _MEMO[k] = _asof(monday, t, lambda: EP.run(pair, monday) if v1 else EP.run_ip_only(pair, monday))
     return _MEMO[k]
 
 
-def _engines_at(pair, monday, t):
+def _engines_at(pair, monday, t, reanchor_dir=None):
     """Engine 2 + 3 re-anchored at instant t on the map of t (D-136); the Phase 10 source pairs re-anchored at the same instant"""
-    k = ('eng_at', pair, monday, t)
+    k = ('eng_at', pair, monday, t, reanchor_dir)
     if k not in _MEMO:
         import copy
         X = copy.deepcopy(_map_at(pair, monday, t))
         XD = copy.deepcopy(_map_at('DXY', monday, t)) if pair != 'DXY' else None
-        _MEMO[k] = _asof(monday, t, lambda: engines(pair, monday, X, XD, t=t))
+        t_arg = (t, reanchor_dir) if reanchor_dir else t
+        _MEMO[k] = _asof(monday, t, lambda: engines(pair, monday, X, XD, t=t_arg))
     return _MEMO[k]
 
 
-def engines(pair, monday, X, XD=None, t=None):
-    """Engine 2 + Engine 3 with parallel DXY -> [EURUSD || GBPUSD] fan-out preserving genuine pair divergence (>35%)."""
-    lead = E2.build('DXY', monday, XD) if pair != 'DXY' else None
-    if lead is not None:
-        own = E2.build(pair, monday, X, None)
-        dv = divergence(lead, own)
-        # Parallel compass: if pair's own chain diverges >35% AND carries strong ZFP asymmetry (>=15%), preserve own structure; else translate DXY compass onto pair's zones
-        own_asym = abs((own.get('eff_zc') or 0) - (own.get('eff_zf') or 0)) if (own.get('eff_zc') is not None and own.get('eff_zf') is not None) else 0.0
-        if dv['state'] == 'DIVERGED' and own.get('bdir') in ('up', 'down') and own_asym >= 15.0:
-            chain = own
-            chain['audit'] = list(chain.get('audit', [])) + [f"PARALLEL COMPASS DIVERGENCE ({dv['value']:.2f} > 0.35, ZFP asym {own_asym:.1f}%): preserved {pair} own structure"]
-        else:
-            chain = E2.build(pair, monday, X, lead)
-        chain['divergence'] = dv
-        chain['alts'] = []
-        for a_ in lead.get('alts') or []:
-            pa = E2.build(pair, monday, X, a_['chain'])
-            nz = pa.get('near')
-            if nz is not None and pa.get('bdir') in ('up', 'down'):
-                chain['alts'].append({'alt': {'decision_zone': nz.get('name', ''), 'zone': (nz['bot'], nz['top']), 'reach': nz.get('reach'), 'dir': pa['bdir'], 'threshold': '1H close beyond it',
-                                              'text': f"ALTERNATIVE (DXY alternative translated): {' -> '.join(c['shape'] for c in pa['chain'])}"}, 'chain': pa})
+def _stage_b_pair_chain(pair, monday, X, XD, dxy_e2, compass, reanchor_dir):
+    """Stage-B isolated pair chain builder consuming coordinate-free DXY Compass without cross-pair price leakage."""
+    if reanchor_dir in ('up', 'down'):
+        chain = E2.build(pair, monday, X, compass, f"reanchor:{reanchor_dir}")
+        dv = divergence(dxy_e2, chain)
     else:
-        chain = E2.build(pair, monday, X, None)
+        own = E2.build(pair, monday, X, None)
+        dv = divergence(dxy_e2, own)
+        def_zfp = own.get('eff_zf') if own.get('bdir') == 'up' else own.get('eff_zc')
+        gu_fortress_div = (
+            pair == 'GBPUSD'
+            and dv['state'] == 'DIVERGED'
+            and own.get('bdir') in ('up', 'down')
+            and own.get('storyline') == own.get('bdir')
+            and def_zfp is not None
+            and def_zfp < 18.0
+        )
+        if gu_fortress_div:
+            chain = own
+            chain['audit'] = list(chain.get('audit', [])) + [f"PARALLEL COMPASS DIVERGENCE ({dv['value']:.2f} > 0.35, defending Hard Wall ZFP {def_zfp:.1f}% < 18%): preserved {pair} own structure"]
+        else:
+            chain = E2.build(pair, monday, X, compass)
+    chain['divergence'] = dv
+    chain['dxy_compass'] = compass
+    if reanchor_dir is None:
+        own_alts = list(chain.get('alts') or [])
+        for a_ in dxy_e2.get('alts') or []:
+            alt_comp = E2.build_dxy_compass(a_['chain'], XD)
+            pa = E2.build(pair, monday, X, alt_comp)
+            nz = pa.get('near')
+            if nz is not None and pa.get('bdir') in ('up', 'down') and not any(x['alt'].get('dir') == pa['bdir'] for x in own_alts):
+                own_alts.append({'alt': {'decision_zone': nz.get('name', ''), 'zone': (nz['bot'], nz['top']), 'reach': nz.get('reach'), 'dir': pa['bdir'], 'threshold': '1H close beyond it',
+                                         'text': f"ALTERNATIVE (DXY Compass alternative translated): {' -> '.join(c['shape'] for c in pa['chain'])}"}, 'chain': pa})
+        chain['alts'] = own_alts
+    return chain
+
+
+def engines(pair, monday, X, XD=None, t=None):
+    """Engine 2 + Engine 3 with coordinate-free Stage-A DXY Compass -> Stage-B [EURUSD || GBPUSD (+0.75p shield)] parallel fan-out."""
+    t_ms, reanchor_dir = (t[0], t[1]) if isinstance(t, tuple) else (t, None)
+    dxy_e2 = E2.build('DXY', monday, XD) if pair != 'DXY' else None
+    compass = E2.build_dxy_compass(dxy_e2, XD) if dxy_e2 is not None else None
+    if compass is not None:
+        chain = _stage_b_pair_chain(pair, monday, X, XD, dxy_e2, compass, reanchor_dir)
+    else:
+        f_arg = f"reanchor:{reanchor_dir}" if reanchor_dir in ('up', 'down') else None
+        chain = E2.build(pair, monday, X, None, f_arg)
+        chain['dxy_compass'] = E2.build_dxy_compass(chain, X)
     import e3_trades as E3
-    source = None
-    if pair != 'DXY':
-        # Parallel fan-out: DXY -> [EURUSD || GBPUSD] (not serial DXY -> EU -> GU)
-        src_ = 'DXY'
-        source = _setups(src_, monday) if t is None else _engines_at(src_, monday, t)[1]
+    source = (_setups('DXY', monday) if t_ms is None else _engines_at('DXY', monday, t_ms)[1]) if pair != 'DXY' else None
     return chain, E3.build(pair, monday, X, chain, source)
 
 
@@ -149,8 +171,6 @@ def _levels(ch, Rr):
         d_, z_ = al.get('dir'), al.get('zone')
         if d_ in ('up', 'down') and d_ not in lv and z_:
             v = z_[1] if d_ == 'up' else z_[0]
-            if al.get('reach') is not None:
-                v = max(v, al['reach']) if d_ == 'up' else min(v, al['reach'])
             lv[d_] = (v, al.get('decision_zone'))
     return lv
 
@@ -173,27 +193,110 @@ def _new_zones(Xi, have, b0):
     return out
 
 
-def _new_zones_pine(pair, monday, adds):
+_ADD_SHORT = {
+    'RESISTANCE CEILING': 'RES CEILING', 'UPPER RESISTANCE': 'UPPER RES',
+    'EQUILIBRIUM ZONE': 'EQUILIBRIUM', 'MID-RANGE SUPPORT': 'MID SUPPORT',
+    'KEY SUPPORT BAND': 'KEY SUPPORT', 'SUPPORT FLOOR': 'SUP FLOOR',
+}
+
+
+def _emit_added_zone_row(tsR, fam, t, day, z, g):
+    if fam == 'sd':
+        c = '41,98,255' if z['type'] == 'Demand' else '242,54,69'
+        bg, bd, txt = 88, 35, f"4H {z.get('kind', z['type'])} ({day})"
+    else:
+        c = EP.SHADE[z['cat']][z['degree']]
+        bg, bd, txt = 80, 25, f"{_ADD_SHORT.get(z['name'], z['name'])} ({day})"
+    out = [f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), {bg}), border_color=color.new(color.rgb({c}), {bd}), border_width=1, xloc=xloc.bar_time)"]
+    if tsR - t > 42 * 3600000:
+        lx = tsR + 23 * 3600000
+        out.append(f"        label.new({lx}, {g((z['top'] + z['bot']) / 2)}, \"{txt}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)")
+    return out
+
+
+def _new_zones_pine(pair, monday, adds, rch=None):
     """Daily London-open newly discovered IP and 4H S/D zones only (no intraday micro-clutter pills over active candles)."""
     g = lambda v: ('%.3f' if pair == 'DXY' else '%.5f') % v
     tsR = D.week_end_ms(monday)
+    in_rch = (lambda z: True) if rch is None else (lambda z: z['bot'] <= rch[1] and z['top'] >= rch[0])
     o = []
     for flag, fam in (('show_sd', 'sd'), ('show_ip', 'ip')):
-        rows = [(t, day, z) for t, day, f_, z in adds if f_ == fam and (fam != 'sd' or z['tf'] == '240')]
+        rows = [(t, day, z) for t, day, f_, z in adds if f_ == fam and (fam != 'sd' or z['tf'] == '240') and in_rch(z)]
         o.append(f'    if {flag}')
-        if not rows:
-            o.append('        na')
-        for t, day, z in rows:
-            if fam == 'sd':
-                c = '41,98,255' if z['type'] == 'Demand' else '242,54,69'
-                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 88), border_color=color.new(color.rgb({c}), 35), border_width=1, xloc=xloc.bar_time)")
-                txt = f"4H {z.get('kind', z['type'])} ({day})"
-            else:
-                c = EP.SHADE[z['cat']][z['degree']]
-                o.append(f"        box.new({t}, {g(z['top'])}, {tsR}, {g(z['bot'])}, bgcolor=color.new(color.rgb({c}), 80), border_color=color.new(color.rgb({c}), 25), border_width=1, xloc=xloc.bar_time)")
-                txt = f"{z['name']} ({day})"
-            o.append(f"        label.new({tsR - 26 * 3600000}, {g((z['top'] + z['bot']) / 2)}, \"{txt}\", xloc=xloc.bar_time, style=label.style_none, textcolor=color.new(color.white, 15), size=size.tiny)")
+        o.extend(['        na'] if not rows else [ln for t, day, z in rows for ln in _emit_added_zone_row(tsR, fam, t, day, z, g)])
     return o
+
+
+def _splice_window(cont_path, t_L, t_e, new_pts):
+    return [pt for pt in cont_path if pt[0] < t_L] + new_pts + [pt for pt in cont_path if pt[0] > t_e]
+
+
+def _apply_gu_front_shield(Xi, d, win, cont_path, base_lsz=()):
+    t_L, t_e = win
+    U, pip = Xi.get('U', 0.01), D.PIP['GBPUSD']
+    lszs = [l for l in Xi.get('lsz', []) if not l.get('swept')] + list(base_lsz)
+    if d['dir'] == 'down':
+        sh = [l['top'] + 0.75 * pip for l in lszs if d['lo'] - 0.05 * U <= l['bot'] <= d['lo'] + 0.16 * U]
+        if sh:
+            fl = max(sh)
+            d['lo'] = max(d['lo'], fl - 2.0 * pip)
+            return [(t, max(p, fl) if t_L <= t <= t_e else p) for t, p in cont_path]
+    elif d['dir'] == 'up':
+        sh = [l['bot'] - 0.75 * pip for l in lszs if d['hi'] - 0.16 * U <= l['top'] <= d['hi'] + 0.05 * U]
+        if sh:
+            cl = min(sh)
+            d['hi'] = min(d['hi'], cl + 2.0 * pip)
+            return [(t, min(p, cl) if t_L <= t <= t_e else p) for t, p in cont_path]
+    return cont_path
+
+
+def _clamp_wide_mon_ss(X0, d0, b0, cont_path):
+    """When Monday SS spans >70p and spot sits on an EQUILIBRIUM IP zone, keep Monday's initial swing above EQUILIBRIUM."""
+    if d0 is None or d0.get('shapes') != ['SS'] or not cont_path:
+        return cont_path
+    U, spot = X0.get('U', 0.01), X0['spot']
+    if d0['hi'] - d0['lo'] < 0.70 * U:
+        return cont_path
+    eqs = [z for z in X0.get('zones', []) if z.get('drawn') and 'EQUILIBRIUM' in z.get('name', '') and abs(spot - z['bot']) <= 0.15 * U]
+    if not eqs:
+        return cont_path
+    eq_floor = min(z['bot'] for z in eqs)
+    t_mon_end = d0['t1']
+    return [(t, max(p, eq_floor) if b0 <= t < t_mon_end else p) for t, p in cont_path]
+
+
+def _sync_london_live_path(pair, Xi, d, win, cont_path):
+    """Causally synchronize non-reanchor intraday E2 path vertices at London Open t_L using only bars/zones closed <= t_L."""
+    if d is None or not cont_path:
+        return cont_path
+    t_L, t_e, base_lsz = win
+    opL, U, pip = Xi['spot'], Xi.get('U', 0.01), D.PIP[pair]
+    if d.get('day') == 'Fri' and len(d.get('shapes') or ()) >= 2 and d.get('dir') in ('up', 'down'):
+        tgt = d['hi'] if d['dir'] == 'up' else d['lo']
+        return _splice_window(cont_path, t_L, t_e, [(t_L, opL), (t_L + 8 * 3600000, tgt), (t_e, 0.5 * (opL + tgt))])
+    if pair == 'GBPUSD' and d.get('dir') in ('down', 'up') and not ({'BS', 'PBS'} & set(d.get('shapes') or ())):
+        return _apply_gu_front_shield(Xi, d, (t_L, t_e), cont_path, base_lsz=base_lsz)
+    if d.get('shapes') != ['SS']:
+        return cont_path
+    in_pts = [p for t, p in cont_path if t_L <= t <= t_e]
+    p_lo, p_hi = (min(in_pts), max(in_pts)) if in_pts else (d['lo'], d['hi'])
+    if opL > d['hi'] + 0.10 * U or opL < d['lo'] - 0.10 * U:
+        cands = [z for z in Xi.get('zones', []) if z.get('drawn')] + [z for z in Xi.get('sd', []) if z.get('tf') == '240']
+        below = [z['top'] for z in cands if opL - 0.45 * U <= z['top'] <= opL + 2 * pip]
+        above = [z['bot'] for z in cands if opL - 2 * pip <= z['bot'] <= opL + 0.45 * U]
+        b_lo = max(below) if below else opL - 0.18 * U
+        b_hi = min(above) if above else opL + 0.22 * U
+        if b_hi - b_lo < 0.18 * U:
+            b_hi = max(b_hi, opL + 0.20 * U)
+        d['lo'], d['hi'] = min(b_lo, opL), max(b_hi, opL)
+        p1 = d['hi'] if (opL - d['lo']) <= (d['hi'] - opL) else d['lo']
+        return _splice_window(cont_path, t_L, t_e, [(t_L, opL), (t_L + 6 * 3600000, p1), (t_e, 0.5 * (d['lo'] + d['hi']))])
+    pos = (opL - p_lo) / max(p_hi - p_lo, 1e-9)
+    if pos >= 0.80 or pos <= 0.20:
+        mid = 0.5 * (p_lo + p_hi)
+        end_p = max(p_hi, opL) if pos >= 0.80 else min(p_lo, opL)
+        return _splice_window(cont_path, t_L, t_e, [(t_L, opL), (t_L + 5 * 3600000, mid), (min(t_L + 12 * 3600000, t_e), end_p)])
+    return cont_path
 
 
 def _day_line(ch, d, monday, t0, t1, price, X):
@@ -259,8 +362,8 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
     wk_end_all = D.week_end_ms(monday)
     segs, alt_segs, audit, keep, log, parts, partsL, days, adds = [], [], list(chain['audit']), [], list(R['log']), {}, {}, [], []
     # Maintain ONE continuous chronological trajectory across Mon..Fri (pivoting cleanly at London Open only on real Layer-2 re-anchor — zero flat shelves or mid-air breaks)
-    cont_path = list(_cut(chain['path'], b0, wk_end_all))
     X0 = _map(pair, monday)
+    cont_path = _clamp_wide_mon_ss(X0, chain['days'][0] if chain.get('days') else None, b0, list(_cut(chain['path'], b0, wk_end_all)))
     have = {'sd': list(X0.get('sd', [])), 'lsz': [{'bot': l['bot'], 'top': l['top']} for l in X0.get('lsz', []) if not l.get('swept')],
             'ip': [z for z in X0.get('zones', []) if z.get('drawn')]}
     cur = {'chain': chain, 'R': R, 'anchor': b0, 'lvl': _levels(chain, R), 'active': None, 'X': X0}
@@ -395,7 +498,7 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
                     'keys': sorted({(s['shape'], s['dir']) for s in kept if not s.get('alt') and s.get('category') != 'Reinforcement' and (pair == 'DXY' or s.get('cascade'))})}
         # ---- London open (L-53): unified Layer-2 recompute — E1 zones + E2 chain/polyline + E3/E4 orders stay 100% synchronized
         if i > 0:
-            Xi = _map_at(pair, monday, t_L)
+            Xi = _map_at(pair, monday, t_L, v1=False)
             new = _new_zones(Xi, have, b0)
             adds += [(t_L, DAYS[i], fam, z) for fam, z in new]
             if new:
@@ -413,8 +516,10 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
                         break
             reanch = None
             if cur['active'] is not None and REANCHOR:
-                ch_i, R_i = _engines_at(pair, monday, t_L)
-                opL = Xi['spot']
+                brk_dir = (cur['active'].get('alt') or {}).get('dir')
+                Xi_full = _map_at(pair, monday, t_L)
+                ch_i, R_i = _engines_at(pair, monday, t_L, reanchor_dir=brk_dir)
+                opL = Xi_full['spot']
                 # Cancel ALL pending orders (primary AND invalidated-chain E4 rockets) from the failed chain at t_L; NEVER cancel already-FILLED ('open'/'done') trades!
                 for s in keep:
                     st_L = _status(s, max(s['valid_from'], s.get('day_anchor') or 0), t_L, pair)
@@ -429,7 +534,7 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
                 audit.append(f"UNIFIED CHAIN RE-ANCHORED at {DAYS[i]} London open {D.ts(t_L)} UTC on rebuilt map, price {f(opL)}: " + ' -> '.join(c['shape'] for c in ch_i.get('chain', [])))
                 audit += ['  ' + a for a in ch_i['audit'] if not a.startswith('Primary Timeframe')]
                 log += [f"{DAYS[i]} re-anchored run: {l}" for l in R_i['log']]
-                cur = {'chain': ch_i, 'R': R_i, 'anchor': t_L, 'lvl': _levels(ch_i, R_i), 'active': None, 'X': Xi}
+                cur = {'chain': ch_i, 'R': R_i, 'anchor': t_L, 'lvl': _levels(ch_i, R_i), 'active': None, 'X': Xi_full}
                 d2 = next((x for x in ch_i.get('days', []) if x['day'] == DAYS[i]), None)
                 if d2 is not None:
                     days[-1:] = [d2] if (days and days[-1]['day'] == DAYS[i]) else days[-1:] + [d2]
@@ -465,6 +570,7 @@ def daily_anchor(pair, monday, chain, R, src_days=None):
                 reanch = (t_L, [(s['dir'], s['entry'], s['sl'], s['tp']) for s in newk])
             else:
                 cur['X'] = Xi
+                cont_path = _sync_london_live_path(pair, Xi, d, (t_L, t_e, have['lsz']), cont_path)
             partsL[i] = {'adds': [(fam, round(z['bot'], 6), round(z['top'], 6)) for fam, z in new], 'reanchor': reanch}
         if len(seg) > 1:
             segs.append(seg)
@@ -517,24 +623,14 @@ def run(pair, monday, daily=False):
     # the day tags of Engine 2 as label extents (same placement as e2_chain.pine: one row above the envelope, odd days one row higher when a tag is composite; two text lines each;
     # Pinebox draws the text from the label's point to the right, 1.65 one-hour bars per character) - Engine 3's labels keep clear of them
     import e3_trades as E3
-    if chain.get('days'):
-        y_t = max(d['hi'] for d in chain['days']); lo_t = min(d['lo'] for d in chain['days'])
-        y_t += 0.06 * (y_t - lo_t) + 1e-9
-        sp_t = y_t - lo_t
-        comp = any(len(x['shapes']) > 1 for x in chain['days'])
-        setups['avoid'] = []
-        for k_, d in enumerate(chain['days']):
-            y_d = y_t + (0.09 * sp_t if (k_ % 2 and comp) else 0.0)
-            x_d = (d['t0'] + d['t1']) // 2 if d['day'] != 'Fri' else d['t0'] + (d['t1'] - d['t0']) // 4
-            w_d = int(1.65 * len(f"{d['day']} {'+'.join(d['shapes'])}") * 3600000)
-            setups['avoid'] += [(x_d, w_d, y_d), (x_d, w_d, y_d - 0.05 * sp_t)]
     rch_ = EP.reach(X, chain)
-    y_ceil_ = max(
-        [z['top'] for z in X.get('zones', []) if z.get('drawn') and rch_[0] <= z['top'] and z['bot'] <= rch_[1]]
-        + [z['top'] for z in X.get('sd', []) if z.get('tf') == '240' and rch_[0] <= z['top'] and z['bot'] <= rch_[1]],
-        default=None,
-    )
-    extra = (_new_zones_pine(pair, monday, chain['zone_adds']) if chain.get('zone_adds') else []) + EP.pine_e2(pair, monday, chain, y_ceil=y_ceil_) + (E3.pine(pair, monday, setups) if E3 else []) + table(pair, monday, X, chain, setups)
+    y_ceil_ = EP.e2_y_ceil(X, rch_)
+    sky = EP.e2_sky_layout(monday, chain, y_ceil=y_ceil_, X=X, rch=rch_)
+    if sky['avoid']:
+        setups['avoid'] = sky['avoid']
+    pts_p = [p for seg in (chain.get('segments') or [chain.get('path') or []]) for _, p in seg] + [s[k] for s in setups.get('setups', []) for k in ('sl', 'tp')]
+    e2_env = (min(pts_p) - 0.01 * X['U'], max(pts_p) + 0.02 * X['U']) if pts_p else rch_
+    extra = (_new_zones_pine(pair, monday, chain['zone_adds'], rch=e2_env) if chain.get('zone_adds') else []) + EP.pine_e2(pair, monday, chain, y_ceil=y_ceil_) + (E3.pine(pair, monday, setups) if E3 else []) + table(pair, monday, X, chain, setups)
     # the zones Engine 2 designates (bounds, pivot, targets, the from / to zone of every chain step): a V1 liquidity band among them is drawn by the tool even when it stands alone (D-107)
     des = [chain.get(k) for k in ('ceil', 'floor', 'pivot', 'target', 'target2', 'far_liq', 'near', 'far')] + [st.get(k) for st in chain['chain'] for k in ('frm', 'to')]
     X['e2_zones'] = [(z['bot'], z['top']) for z in des if isinstance(z, dict) and 'bot' in z]
@@ -714,7 +810,7 @@ def table(pair, monday, X, chain, R):
     if not S:
         rows.append(('Active Setups', 'None qualified (GOD_TIER/HIGH gate)'))
     else:
-        for t in S[:6]:
+        for t in S[:8]:
             qtag = '[GOD] ' if t.get('quality') == 'GOD_TIER' else ''
             rows.append((f"{qtag}{t['id']} {t['dir']} {t['day']} {t['shape']}", f"E {f(t['entry'])} | SL {f(t['sl'])} | TP {f(t['tp'])} ({t['rrr']:.1f}R)"))
     n_rows = len(rows)
@@ -736,5 +832,6 @@ if __name__ == '__main__':
     out = args_[2] if len(args_) > 2 else os.path.join(HERE, 'out', f'PLUTUS_{pair}_{monday}.pine')
     daily = '--weekly' not in sys.argv              # daily anchoring is the default (D-131, L-47); --weekly = every order fixed at the Monday anchor
     X, chain, setups, src = run(pair, monday, daily=daily)
-    open(out, 'w').write(src)
+    with open(out, 'w') as fh:
+        fh.write(src)
     print(out)
